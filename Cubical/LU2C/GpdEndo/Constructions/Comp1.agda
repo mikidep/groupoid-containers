@@ -3,16 +3,16 @@ open import Cubical.Foundations.Prelude
 open import Cubical.WildCat.Functor
 open import Cubical.LU2C.Pseudofunctor 
 
-module Cubical.LU2C.GpdEndo.Constructions.Comp1 {ℓ : Level} where
+module Cubical.LU2C.GpdEndo.Constructions.Comp1 (ℓ : Level) where
 
 open import Prelude.Shapes using (Triangle; Hex)
 open import Cubical.WildCat.AsLU2C.Instances
   renaming (_⋆_ to infixr 15 _⋆_)
 
 open import Cubical.LU2C.Base 
-open import Cubical.LU2C.GpdEndo.Base {ℓ = ℓ}
-open import Cubical.LU2C.GpdEndo.Constructions.Comp0 {ℓ = ℓ}
-open import Cubical.LU2C.GpdEndo.NatTrans.Base {ℓ = ℓ}
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open GpdEndo using () renaming (str to ⟨_⟩)
@@ -56,8 +56,10 @@ module _ {F F′ G G′ : GpdEndo}
 
   private module Goal where
     open import Prelude.ExtraGpdLaws
-    open import Prelude.Reassoc
-    open import Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence {ℓ}
+    -- BEGIN VIBE
+    open import Reflection.Reassoc
+    -- END VIBE
+    open import Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence ℓ
     open import Cubical.WildCat.AsLU2C.NaturalTransformation.Properties
       {F = G.str} {G = G′.str} using (N-hom-nat)
 
@@ -95,13 +97,15 @@ module _ {F F′ G G′ : GpdEndo}
       N-ob = N-ob
       N-hom = N-hom
 
+    -- BEGIN VIBE
+    -- TODO: check vibe
     isPseudo-id : ∀ {x}
       → αβ□ (id {x = x .fst}) ∙ αβ₀ x ◃ F′G′.F-id
         ≡ FG.F-id ▹ αβ₀ x
     isPseudo-id {x} =
       αβ□ (id {x = x .fst})
       ∙ αβ₀ x ◃ F′G′.F-id
-          ≡⟨ reass₁ ⟩
+          ≡⟨ reassoc! ⟩
       G.F□ (α□ id) ▹ β₀ (F′₀ x)
       ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ id) ∙ β₀ (F′₀ x) ◃ G′₂ F′.F-id)
         ∙ β₀ (F′₀ x) ◃ G′.F-id)
@@ -117,39 +121,14 @@ module _ {F F′ G G′ : GpdEndo}
       G.F□ (α□ id) ▹ β₀ (F′₀ x)
       ∙ G₁ (α₀ x) ◃ (G₂ F′.F-id ▹ β₀ (F′₀ x)
         ∙ G.F-id ▹ β₀ (F′₀ x))
-          ≡⟨ reass₂ ⟩
+          ≡⟨ reassoc! ⟩
       (G.F□ (α□ id) ∙ G₁ (α₀ x) ◃ (G₂ F′.F-id ∙ G.F-id))
       ▹ β₀ (F′₀ x)
           ≡⟨ cong (_▹ β₀ (F′₀ x)) (map-id {F = F} {F′} α G {x}) ⟩
       FG.F-id ▹ αβ₀ x
           ∎
-      where
-      reass₁ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          (↑ G.F□ (α□ id) ▹′ β₀ (F′₀ x)
-            ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ id))
-          ∙′ G₁ (α₀ x) ◃′ β₀ (F′₀ x) ◃′ (↑ G′₂ F′.F-id
-            ∙′ ↑ G′.F-id)
-        target =
-          ↑ G.F□ (α□ id) ▹′ β₀ (F′₀ x)
-          ∙′ G₁ (α₀ x) ◃′ ((↑ β□ (F′₁ id)
-              ∙′ β₀ (F′₀ x) ◃′ ↑ G′₂ F′.F-id)
-            ∙′ β₀ (F′₀ x) ◃′ ↑ G′.F-id)
 
-      reass₂ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          ↑ G.F□ (α□ id) ▹′ β₀ (F′₀ x)
-          ∙′ G₁ (α₀ x) ◃′ (↑ G₂ F′.F-id ▹′ β₀ (F′₀ x)
-            ∙′ ↑ G.F-id ▹′ β₀ (F′₀ x))
-        target =
-          (↑ G.F□ (α□ id)
-            ∙′ G₁ (α₀ x) ◃′ (↑ G₂ F′.F-id
-              ∙′ ↑ G.F-id)) ▹′ β₀ (F′₀ x)
-
+    -- TODO: check vibe
     isPseudo-seq : ∀ {x y z}
       (f : HGpd [ x , y ])
       (g : HGpd [ y , z ])
@@ -159,7 +138,7 @@ module _ {F F′ G G′ : GpdEndo}
         ∙ αβ□ f ▹ F′G′.F₁ g
     isPseudo-seq {x} {y} {z} f g =
       αβ□ (f ⋆ g) ∙ αβ₀ x ◃ F′G′.F-seq f g
-          ≡⟨ reass₁ ⟩
+          ≡⟨ reassoc! ⟩
       G.F□ (α□ (f ⋆ g)) ▹ β₀ (F′₀ z)
       ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ (f ⋆ g)) ∙ β₀ (F′₀ x) ◃ G′₂ (F′.F-seq f g))
         ∙ β₀ (F′₀ x) ◃ G′.F-seq (F′₁ f) (F′₁ g))
@@ -176,7 +155,7 @@ module _ {F F′ G G′ : GpdEndo}
       ∙ G₁ (α₀ x) ◃ (G₂ (F′.F-seq f g) ▹ β₀ (F′₀ z)
         ∙ G.F-seq (F′₁ f) (F′₁ g) ▹ β₀ (F′₀ z)
         ∙ G₁ (F′₁ f) ◃ β□ (F′₁ g) ∙ β□ (F′₁ f) ▹ G′₁ (F′₁ g))
-          ≡⟨ reass₂ ⟩
+          ≡⟨ reassoc! ⟩
       (G.F□ (α□ (f ⋆ g))
         ∙ G₁ (α₀ x) ◃ (G₂ (F′.F-seq f g) ∙ G.F-seq (F′₁ f) (F′₁ g))) ▹ β₀ (F′₀ z)
       ∙ G₁ (α₀ x) ◃ G₁ (F′₁ f) ◃ β□ (F′₁ g)
@@ -186,7 +165,7 @@ module _ {F F′ G G′ : GpdEndo}
         ∙ G₁ (F₁ f) ◃ G.F□ (α□ g) ∙ G.F□ (α□ f) ▹ G₁ (F′₁ g)) ▹ β₀ (F′₀ z)
       ∙ G₁ (α₀ x) ◃ G₁ (F′₁ f) ◃ β□ (F′₁ g)
       ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
-          ≡⟨ reass₃ ⟩
+          ≡⟨ reassoc! ⟩
       FG.F-seq f g ▹ G₁ (α₀ z) ▹ β₀ (F′₀ z)
       ∙ G₁ (F₁ f) ◃ G.F□ (α□ g) ▹ β₀ (F′₀ z)
       ∙ (G.F□ (α□ f) ▹ G₁ (F′₁ g) ▹ β₀ (F′₀ z)
@@ -198,73 +177,13 @@ module _ {F F′ G G′ : GpdEndo}
       ∙ (G₁ (F₁ f) ◃ G₁ (α₀ y) ◃ β□ (F′₁ g)
         ∙ G.F□ (α□ f) ▹ β₀ (F′₀ y) ▹ G′₁ (F′₁ g))
       ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
-          ≡⟨ reass₄ ⟩
+          ≡⟨ reassoc! ⟩
       FG.F-seq f g ▹ αβ₀ z
       ∙ FG.F₁ f ◃ αβ□ g
       ∙ αβ□ f ▹ F′G′.F₁ g
           ∎
-      where
-      reass₁ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          (↑ G.F□ (α□ (f ⋆ g)) ▹′ β₀ (F′₀ z)
-            ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ (f ⋆ g)))
-          ∙′ G₁ (α₀ x) ◃′ β₀ (F′₀ x) ◃′ (↑ G′₂ (F′.F-seq f g)
-            ∙′ ↑ G′.F-seq (F′₁ f) (F′₁ g))
-        target =
-          ↑ G.F□ (α□ (f ⋆ g)) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (α₀ x) ◃′ ((↑ β□ (F′₁ (f ⋆ g))
-              ∙′ β₀ (F′₀ x) ◃′ ↑ G′₂ (F′.F-seq f g))
-            ∙′ β₀ (F′₀ x) ◃′ ↑ G′.F-seq (F′₁ f) (F′₁ g))
 
-      reass₂ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          ↑ G.F□ (α□ (f ⋆ g)) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (α₀ x) ◃′ (↑ G₂ (F′.F-seq f g) ▹′ β₀ (F′₀ z)
-            ∙′ ↑ G.F-seq (F′₁ f) (F′₁ g) ▹′ β₀ (F′₀ z)
-            ∙′ G₁ (F′₁ f) ◃′ ↑ β□ (F′₁ g)
-            ∙′ ↑ β□ (F′₁ f) ▹′ G′₁ (F′₁ g))
-        target =
-          (↑ G.F□ (α□ (f ⋆ g))
-            ∙′ G₁ (α₀ x) ◃′ (↑ G₂ (F′.F-seq f g)
-              ∙′ ↑ G.F-seq (F′₁ f) (F′₁ g))) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (α₀ x) ◃′ G₁ (F′₁ f) ◃′ ↑ β□ (F′₁ g)
-          ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ f) ▹′ G′₁ (F′₁ g)
-
-      reass₃ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          (↑ FG.F-seq f g ▹′ G₁ (α₀ z)
-            ∙′ G₁ (F₁ f) ◃′ ↑ G.F□ (α□ g)
-            ∙′ ↑ G.F□ (α□ f) ▹′ G₁ (F′₁ g)) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (α₀ x) ◃′ G₁ (F′₁ f) ◃′ ↑ β□ (F′₁ g)
-          ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ f) ▹′ G′₁ (F′₁ g)
-        target =
-          ↑ FG.F-seq f g ▹′ G₁ (α₀ z) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (F₁ f) ◃′ ↑ G.F□ (α□ g) ▹′ β₀ (F′₀ z)
-          ∙′ (↑ G.F□ (α□ f) ▹′ G₁ (F′₁ g) ▹′ β₀ (F′₀ z)
-            ∙′ G₁ (α₀ x) ◃′ G₁ (F′₁ f) ◃′ ↑ β□ (F′₁ g))
-          ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ f) ▹′ G′₁ (F′₁ g)
-
-      reass₄ = reassoc source target refl
-        where
-        source target : Term _ _
-        source =
-          ↑ FG.F-seq f g ▹′ G₁ (α₀ z) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (F₁ f) ◃′ ↑ G.F□ (α□ g) ▹′ β₀ (F′₀ z)
-          ∙′ (G₁ (F₁ f) ◃′ G₁ (α₀ y) ◃′ ↑ β□ (F′₁ g)
-            ∙′ ↑ G.F□ (α□ f) ▹′ β₀ (F′₀ y) ▹′ G′₁ (F′₁ g))
-          ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ f) ▹′ G′₁ (F′₁ g)
-        target =
-          ↑ FG.F-seq f g ▹′ G₁ (α₀ z) ▹′ β₀ (F′₀ z)
-          ∙′ G₁ (F₁ f) ◃′ (↑ G.F□ (α□ g) ▹′ β₀ (F′₀ z)
-            ∙′ G₁ (α₀ y) ◃′ ↑ β□ (F′₁ g))
-          ∙′ (↑ G.F□ (α□ f) ▹′ β₀ (F′₀ y)
-            ∙′ G₁ (α₀ x) ◃′ ↑ β□ (F′₁ f)) ▹′ G′₁ (F′₁ g)
+    -- END VIBE
 
   open GpdEndoTransConv {F = F ⨾₀ G} {F′ ⨾₀ G′}
 

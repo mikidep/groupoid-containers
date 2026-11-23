@@ -4,12 +4,12 @@ open import Cubical.WildCat.Functor
 
 open import Cubical.LU2C.GpdEndo.Base
 
-module Cubical.LU2C.GpdEndo.Constructions.Id {ℓ : Level}
+module Cubical.LU2C.GpdEndo.Constructions.Id (ℓ : Level)
   where
 
-open GpdEndoConv
+open GpdEndoConv ℓ
 
-Id : GpdEndo {ℓ}
+Id : GpdEndo ℓ
 Id .fst = idWildFunctor _
 Id .snd = fromStrict record where
   F-IdL f = refl

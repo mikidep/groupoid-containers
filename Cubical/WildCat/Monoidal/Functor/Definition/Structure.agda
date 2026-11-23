@@ -17,8 +17,8 @@ module Cubical.WildCat.Monoidal.Functor.Definition.Structure
 private
   C = MC .fst
   D = MD .fst
-  module MC = isMonoidalWildCat (MC .snd)
-  module MD = isMonoidalWildCat (MD .snd)
+  module MC = IsMonoidalWildCat (MC .snd)
+  module MD = IsMonoidalWildCat (MD .snd)
 
 record MonoidalFunctorStr 
   : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD')) where

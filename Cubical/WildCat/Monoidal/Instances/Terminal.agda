@@ -24,9 +24,9 @@ open WildFunctor
 open WildNatTrans
 open WildNatIso
 open wildIsIso
-open isMonoidalWildCat
+open IsMonoidalWildCat
 
-isMonoidalTerminal : isMonoidalWildCat Terminal
+isMonoidalTerminal : IsMonoidalWildCat Terminal
 isMonoidalTerminal ._⊗_ .F-ob _ = _
 isMonoidalTerminal ._⊗_ .F-hom _ = _
 isMonoidalTerminal ._⊗_ .F-id = refl

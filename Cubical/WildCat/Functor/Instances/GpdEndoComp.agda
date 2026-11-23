@@ -3,12 +3,14 @@ open import Cubical.Foundations.Function
 
 open import Cubical.WildCat.Product
 open import Cubical.WildCat.Functor
-open import Cubical.WildCat.Instances.GpdEndo renaming (GpdEndo to GpdEndoC)
+open import Cubical.WildCat.Instances.GpdEndo
 
-open import Cubical.LU2C.GpdEndo.Constructions.Comp0 {ℓ-zero}
-open import Cubical.LU2C.GpdEndo.Constructions.Comp1
-open import Cubical.LU2C.GpdEndo.Base
-open import Cubical.LU2C.GpdEndo.NatTrans.Base
+open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ-zero
+-- BEGIN VIBE
+open import Cubical.LU2C.GpdEndo.Constructions.Comp1 ℓ-zero
+open import Cubical.LU2C.GpdEndo.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+-- END VIBE
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp where
 
@@ -29,7 +31,7 @@ import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence as Coherence
 
 -- BEGIN VIBE
 -- TODO: check vibe
-compWild : WildFunctor (GpdEndoC × GpdEndoC) GpdEndoC
+compWild : WildFunctor (GpdEndoWildCat × GpdEndoWildCat) GpdEndoWildCat
 compWild .F-ob = uncurry _⨾₀_
 compWild .F-hom {F , G} {F′ , G′} = uncurry (_⨾₁_ {F = F} {F′} {G} {G′})
 compWild .F-id {F , G} = GpdEndoTrans≡ {F = F ⨾₀ G} {G = F ⨾₀ G}

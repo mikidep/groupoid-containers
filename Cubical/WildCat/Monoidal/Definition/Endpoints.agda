@@ -46,9 +46,11 @@ open WildNatTrans (trans ⊗assoc)
 -- In the schematic composites below, 1_F is the 
 -- identity natural transformation on F.
 
+⊗triangleₗₗ = (idF M ×₁ 𝟙⊗_) ⨾ _⊗_
+
 -- (E ◃ ⊗assoc) ⋆ ((⊗rUnit ×₂ 1_(idF M)) ▹ _⊗_)
 -- where E(a , b) = (a , 𝟙 , b) and E(f , g) = (f , id , g).
-⊗triangleₗ : WildNatTrans (M × M) M ((idF M ×₁ 𝟙⊗_) ⨾ _⊗_) _⊗_
+⊗triangleₗ : WildNatTrans (M × M) M ⊗triangleₗₗ _⊗_
 ⊗triangleₗ .N-ob (a , b) = ⊗as₀ (a , 𝟙 , b) ⋆ ⊗rU₀ a ⊗₁ id
 ⊗triangleₗ .N-hom {(a , b)} {(a′ , b′)} (f , g) =
   sym (⋆Assoc _ _ _)

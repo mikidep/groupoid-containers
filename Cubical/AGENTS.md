@@ -16,6 +16,19 @@
 - Try using the reassoc! macro from Reflection.Reassoc whenever applicable, reverting to the manual reassoc from Prelude.Reassoc when this fails.
 - When typechecking a module becomes too time or RAM intensive, split intensive parts out in helper modules, to better take advantage of Agda's caching.
 - Explicit usages of reassoc go in separate files to keep the proofs clean
+- When dealing with functors and the like, use my notation modules and always give local names to components on 0-, 1- and 2-cells, as in:
+
+```agda
+open F using (F₀; F₁; F₂)
+
+open G using () renaming 
+  ( F₀ to G₀
+  ; F₁ to G₁
+  ; F₂ to G₂
+  )
+
+open α using () renaming (N-ob to α₀; N-hom to α□)
+```
 
 ## Diagrams
 

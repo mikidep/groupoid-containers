@@ -1,7 +1,9 @@
 open import Cubical.Foundations.Prelude
 
-open import Cubical.LU2C.GpdEndo.Base
-open import Cubical.LU2C.GpdEndo.NatTrans.Base
+-- BEGIN VIBE
+open import Cubical.LU2C.GpdEndo.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+-- END VIBE
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence where
 
@@ -10,7 +12,10 @@ open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
-open import Prelude.Reassoc
+-- BEGIN VIBE
+open import Reflection.Reassoc
+import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Reassoc as Reassoc
+-- END VIBE
 open import Cubical.WildCat.AsLU2C.Instances
 open NotHGpd
 
@@ -85,7 +90,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
           {h = α₀ x ⋆ α′₀ x} {k = F″₁ f} (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y) ▹ β′₀ (F″₀ y)
       ∙ G₁ (α₀ x ⋆ α′₀ x) ◃ (β□ (F″₁ f) ▹ β′₀ (F″₀ y) ∙ β₀ (F″₀ x) ◃ β′□ (F″₁ f)))
     ∙ component x ▹ G″₁ (F″₁ f)
-      ≡⟨ reass₁ ⟩
+      ≡⟨ reassoc! ⟩
     (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y)
       ∙ G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y)
       ∙ G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y)
@@ -119,59 +124,10 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
     ∙ (G₁ (α₀ x) ⋆ β₀ (F′₀ x)) ◃ (G′.F□ {f = F′₁ f} {g = α′₀ y} {h = α′₀ x} {k = F″₁ f} (α′□ f) ▹ β′₀ (F″₀ y)
           ∙ G′₁ (α′₀ x) ◃ β′□ (F″₁ f))
       ∎
+    -- BEGIN VIBE
     where
-    -- TODO: check vibe
-    reass₁ = reassoc source target refl
-      where
-      source =
-        ((↑ (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)))
-            ∙′ ↑ (G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f))
-            ∙′ ↑ (G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f))) ▹′ β₀ (F″₀ y) ▹′ β′₀ (F″₀ y)
-          ∙′ G₁ (α₀ x ⋆ α′₀ x) ◃′ (↑ (β□ (F″₁ f) ▹ β′₀ (F″₀ y)) ∙′ ↑ (β₀ (F″₀ x) ◃ β′□ (F″₁ f))))
-        ∙′ (↑ (G.F-seq (α₀ x) (α′₀ x) ▹ β₀ (F″₀ x) ▹ β′₀ (F″₀ x))
-            ∙′ ↑ (G₁ (α₀ x) ◃ β□ (α′₀ x) ▹ β′₀ (F″₀ x))) ▹′ G″₁ (F″₁ f)
-      target =
-        (↑ (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y))
-          ∙′ ↑ (G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f)) ▹′ β₀ (F″₀ y)
-          ∙′ ↑ (G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y))
-          ∙′ ↑ (G₁ (α₀ x ⋆ α′₀ x) ◃ β□ (F″₁ f))) ▹′ β′₀ (F″₀ y)
-        ∙′ ↑ (G₁ (α₀ x ⋆ α′₀ x) ◃ β₀ (F″₀ x) ◃ β′□ (F″₁ f))
-        ∙′ (↑ (G.F-seq (α₀ x) (α′₀ x) ▹ β₀ (F″₀ x)) ∙′ ↑ (G₁ (α₀ x) ◃ β□ (α′₀ x))) ▹′ β′₀ (F″₀ x) ▹′ G″₁ (F″₁ f)
-    -- TODO: check vibe
-    reass₂ = reassoc source target refl
-      where
-      source =
-        (↑ (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y))
-          ∙′ ↑ (G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f)) ▹′ β₀ (F″₀ y)
-          ∙′ ↑ (G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y))
-          ∙′ ↑ (G₁ (α₀ x ⋆ α′₀ x) ◃ β□ (F″₁ f))) ▹′ β′₀ (F″₀ y)
-        ∙′ (↑ (G.F-seq (α₀ x) (α′₀ x) ▹ β₀ (F″₀ x)) ∙′ ↑ (G₁ (α₀ x) ◃ β□ (α′₀ x))) ▹′ G′₁ (F″₁ f) ▹′ β′₀ (F″₀ y)
-        ∙′ ↑ (G₁ (α₀ x) ◃ β₀ (F′₀ x) ◃ G′₁ (α′₀ x) ◃ β′□ (F″₁ f))
-      target =
-        ((↑ (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y))
-            ∙′ ↑ (G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f)) ▹′ β₀ (F″₀ y)
-            ∙′ ↑ (G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y))
-            ∙′ ↑ (G₁ (α₀ x ⋆ α′₀ x) ◃ β□ (F″₁ f)))
-          ∙′ (↑ (G.F-seq (α₀ x) (α′₀ x) ▹ β₀ (F″₀ x)) ∙′ ↑ (G₁ (α₀ x) ◃ β□ (α′₀ x))) ▹′ G′₁ (F″₁ f)) ▹′ β′₀ (F″₀ y)
-        ∙′ ↑ (G₁ (α₀ x) ◃ β₀ (F′₀ x) ◃ G′₁ (α′₀ x) ◃ β′□ (F″₁ f))
-    -- TODO: check vibe
-    reass₃ = reassoc source target refl
-      where
-      source =
-        (G₁ (F₁ f) ◃′ (↑ (G.F-seq (α₀ y) (α′₀ y) ▹ β₀ (F″₀ y)) ∙′ ↑ (G₁ (α₀ y) ◃ β□ (α′₀ y)))
-          ∙′ ((↑ (sym (G.F-seq (F₁ f) (α₀ y))) ∙′ ↑ (G₂ (α□ f)) ∙′ ↑ (G.F-seq (α₀ x) (F′₁ f))) ▹′ β₀ (F′₀ y)
-              ∙′ ↑ (G₁ (α₀ x) ◃ β□ (F′₁ f))) ▹′ G′₁ (α′₀ y)
-          ∙′ G₁ (α₀ x) ◃′ β₀ (F′₀ x) ◃′ (↑ (sym (G′.F-seq (F′₁ f) (α′₀ y))) ∙′ ↑ (G′₂ (α′□ f)) ∙′ ↑ (G′.F-seq (α′₀ x) (F″₁ f)))) ▹′ β′₀ (F″₀ y)
-        ∙′ ↑ (G₁ (α₀ x) ◃ β₀ (F′₀ x) ◃ G′₁ (α′₀ x) ◃ β′□ (F″₁ f))
-      target =
-        G₁ (F₁ f) ◃′ (↑ (G.F-seq (α₀ y) (α′₀ y) ▹ β₀ (F″₀ y) ▹ β′₀ (F″₀ y))
-            ∙′ ↑ (G₁ (α₀ y) ◃ β□ (α′₀ y) ▹ β′₀ (F″₀ y)))
-        ∙′ ((↑ (sym (G.F-seq (F₁ f) (α₀ y)))
-              ∙′ ↑ (G₂ (α□ f))
-              ∙′ ↑ (G.F-seq (α₀ x) (F′₁ f))) ▹′ β₀ (F′₀ y)
-            ∙′ ↑ (G₁ (α₀ x) ◃ β□ (F′₁ f))) ▹′ (G′₁ (α′₀ y) ⋆ β′₀ (F″₀ y))
-        ∙′ (G₁ (α₀ x) ⋆ β₀ (F′₀ x)) ◃′ ((↑ (sym (G′.F-seq (F′₁ f) (α′₀ y)))
-                ∙′ ↑ (G′₂ (α′□ f))
-                ∙′ ↑ (G′.F-seq (α′₀ x) (F″₁ f))) ▹′ β′₀ (F″₀ y)
-              ∙′ ↑ (G′₁ (α′₀ x) ◃ β′□ (F″₁ f)))
+    -- Keep the resource-heavy steps explicit.
+    open Reassoc.CompSeq.Naturality {F} {F′} {F″} {G} {G′} {G″}
+      α β α′ β′ {x} {y} f using (reass₂; reass₃)
+    -- END VIBE
   -- END VIBE

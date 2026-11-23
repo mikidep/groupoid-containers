@@ -21,8 +21,8 @@ module Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
   (mStr : MonoidalFunctorStr MC MD F) where
 
 private
-  module MC = isMonoidalWildCat (MC .snd)
-  module MD = isMonoidalWildCat (MD .snd)
+  module MC = IsMonoidalWildCat (MC .snd)
+  module MD = IsMonoidalWildCat (MD .snd)
   module F = WildFunctor F
   module ⊗D = WildFunctor MD._⊗_
   C = MC .fst

@@ -9,18 +9,22 @@
   wrappers such as whiskering and a functor's action on paths. Other paths are
   atoms. Like Prelude.Reassoc, this does not itself cancel inverse paths.
   Supplied proofs use Prelude.Reassoc's normal forms: right-associated paths
-  with a final refl. See ReassocTests.CurrentCases for the existing examples.
+  with a final refl. See Reflection.ReassocTests for regression examples.
+
+  Shared subterms remain opaque on the first attempt. Only if necessary do we
+  unfold and distribute them; normalising the goal's type is the last resort.
 -}
 module Reflection.Reassoc where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function using (_$_; flip)
-open import Cubical.Data.List.Base using (List; []; _∷_; [_])
+open import Cubical.Data.List.Base using (List; []; _∷_; [_]; _++_)
 open import Cubical.Data.Nat.Base using (ℕ; zero; suc; _+_; _∸_)
 open import Cubical.Data.Unit.Base using (Unit; tt)
 open import Cubical.Data.Bool using (Bool; true; false; if_then_else_)
 open import Cubical.Data.Sigma using (_×_; _,_; fst; snd)
 open import Reflection.Base
+open import Reflection.Reassoc.Syntax using (sameSyntax)
 import Agda.Builtin.Reflection as R
 import Prelude.Reassoc as Q
 
@@ -225,25 +229,66 @@ private
       merge p q >>= λ variation →
       R.returnTC (variation , R.arg i t′ ∷ ts′) } }
 
+  shared : R.Term → List R.Term → Bool
+  shared _ [] = false
+  shared p (q ∷ qs) = if sameSyntax p q then true else shared p qs
+
+  -- Only split visible concatenations. A common subtree may remain an atom,
+  -- even when it hides a composite under several functors or whiskers.
+  frontier : ℕ → R.Term → List R.Term
+  frontier zero p = [ p ]
+  frontier (suc fuel) p@(R.def n args) with R.primQNameEquality n (quote _∙_) | visible args
+  ... | true | q ∷ r ∷ [] = frontier fuel q ++ frontier fuel r
+  ... | _ | _ = [ p ]
+  frontier _ p = [ p ]
+
+  -- Reuse the already elaborated carriers of a mapped path. Leaving these
+  -- as fresh implicit metas makes checking nested function paths expensive.
+  pathType : R.Term → R.TC (R.Term × R.Term)
+  pathType p = R.noConstraints (R.inferType p) >>= λ where
+    (R.def n (harg ℓ ∷ harg A ∷ _)) →
+      if R.primQNameEquality n (quote _≡_) then R.returnTC (ℓ , A) else cannotFactor
+    (R.def n (harg ℓ ∷ varg (R.lam _ (R.abs _ A)) ∷ _)) →
+      if R.primQNameEquality n (quote PathP) then
+        liftTC (ℓ ,_) (strengthen 1 0 A) else cannotFactor
+    _ → cannotFactor
+
+  hiddenArg : R.Term → R.Arg R.Term
+  hiddenArg t = R.arg (R.arg-info R.hidden (R.modality R.relevant R.quantity-ω)) t
+
+  -- An inline lambda may not reveal its codomain without an expected type.
+  -- Its known domain still pins the binders when we check the congruence.
+  typedMapPath : R.Term → R.Term → R.Term → R.Term → R.TC R.Term
+  typedMapPath original f p p′ =
+    pathType p >>= λ { (ℓ , A) →
+    (pathType original <|> R.returnTC (R.unknown , R.unknown)) >>= λ { (ℓ′ , B) →
+    R.returnTC (R.def (quote congTerm)
+      (hiddenArg ℓ ∷ hiddenArg ℓ′ ∷ hiddenArg A ∷ hiddenArg B ∷ p′ v∷ f v∷ [])) } }
+
   -- Fuel bounds unfolding of user definitions, not just the surface syntax.
   mutual
-    reify : ℕ → R.Term → R.TC R.Term
-    reify zero _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
-    reify (suc fuel) p@(R.lam _ _) = reifyHead fuel p p
-    reify (suc fuel) p@(R.var _ _) = leaf p
-    -- reduce rechecks its argument: avoid repeatedly checking entire composites.
-    reify (suc fuel) p@(R.def n _) =
-      if R.primQNameEquality n (quote _∙_) then reifyHead fuel p p else
-      if R.primQNameEquality n (quote cong) then reifyHead fuel p p else
-      if R.primQNameEquality n (quote congS) then reifyHead fuel p p else
-      if R.primQNameEquality n (quote cong₂) then reifyHead fuel p p else
-      if R.primQNameEquality n (quote refl) then reifyHead fuel p p else
-      if R.primQNameEquality n (quote sym) then reifyHead fuel p p else
-      inspect p >>= reifyHead fuel p
-    reify (suc fuel) p = inspect p >>= reifyHead fuel p
+    reify : List R.Term → ℕ → R.Term → R.TC R.Term
+    reify _ zero _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
+    reify frozen fuel p =
+      if shared p frozen then leaf p else expand frozen fuel p
 
-    reifyHead : ℕ → R.Term → R.Term → R.TC R.Term
-    reifyHead fuel original (R.def n args) =
+    expand : List R.Term → ℕ → R.Term → R.TC R.Term
+    expand _ zero _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
+    expand frozen (suc fuel) p@(R.lam _ _) = reifyHead frozen fuel p p
+    expand frozen (suc fuel) p@(R.var _ _) = leaf p
+    -- reduce rechecks its argument: avoid repeatedly checking entire composites.
+    expand frozen (suc fuel) p@(R.def n _) =
+      if R.primQNameEquality n (quote _∙_) then reifyHead frozen fuel p p else
+      if R.primQNameEquality n (quote cong) then reifyHead frozen fuel p p else
+      if R.primQNameEquality n (quote congS) then reifyHead frozen fuel p p else
+      if R.primQNameEquality n (quote cong₂) then reifyHead frozen fuel p p else
+      if R.primQNameEquality n (quote refl) then reifyHead frozen fuel p p else
+      if R.primQNameEquality n (quote sym) then reifyHead frozen fuel p p else
+      inspect p >>= reifyHead frozen fuel p
+    expand frozen (suc fuel) p = inspect p >>= reifyHead frozen fuel p
+
+    reifyHead : List R.Term → ℕ → R.Term → R.Term → R.TC R.Term
+    reifyHead frozen fuel original (R.def n args) =
       (if R.primQNameEquality n (quote _∙_) then composition (visible args) else
       if R.primQNameEquality n (quote refl) then R.returnTC (R.con (quote Q.refl′) []) else
       if R.primQNameEquality n (quote cong) then congruence (visible args) else
@@ -253,13 +298,13 @@ private
       where
       composition : List R.Term → R.TC R.Term
       composition (p ∷ q ∷ []) =
-        reify fuel p >>= λ p′ →
-        reify fuel q >>= λ q′ →
+        reify frozen fuel p >>= λ p′ →
+        reify frozen fuel q >>= λ q′ →
         R.returnTC (R.con (quote Q._∙′_) (p′ v∷ q′ v∷ []))
       composition _ = leaf original
 
       congruence : List R.Term → R.TC R.Term
-      congruence (f ∷ p ∷ []) = liftTC (mapPath f) (reify fuel p)
+      congruence (f ∷ p ∷ []) = reify frozen fuel p >>= mapped original f p
       congruence _ = leaf original
 
       binary : List R.Term → R.TC R.Term
@@ -267,21 +312,32 @@ private
         reflexive p >>= λ pRefl →
         if pRefl then (
           endpoints p >>= λ { (x , _) →
-          liftTC (mapPath (R.def (quote _$_) (f v∷ x v∷ []))) (reify fuel q) })
+          reify frozen fuel q >>= mapped original (R.def (quote _$_) (f v∷ x v∷ [])) q })
         else (
           reflexive q >>= λ qRefl →
           if qRefl then (
             endpoints q >>= λ { (y , _) →
-            liftTC (mapPath (R.def (quote flip) (f v∷ y v∷ []))) (reify fuel p) })
+            reify frozen fuel p >>= mapped original (R.def (quote flip) (f v∷ y v∷ [])) p })
           else leaf original)
       binary _ = leaf original
-    reifyHead fuel original (R.lam R.visible (R.abs _ body)) =
+    reifyHead frozen fuel original (R.lam R.visible (R.abs _ body)) =
       (scan fuel 0 body >>= λ where
         (varying p , body′) →
-          liftTC (mapPath (vlam "x" body′)) (reify fuel p)
+          reify frozen fuel p >>= mapped original (vlam "x" body′) p
         (constant , _) → R.returnTC (R.con (quote Q.refl′) []))
       <|> leaf original
-    reifyHead _ original _ = leaf original
+    reifyHead _ _ original _ = leaf original
+
+    -- A congruence of one atom is still one atom. Keeping its original
+    -- elaborated term avoids rebuilding nested whiskers and their implicit
+    -- category arguments. Congruences over composites still distribute.
+    mapped : R.Term → R.Term → R.Term → R.Term → R.TC R.Term
+    mapped original f p p′@(R.con n _) =
+      if R.primQNameEquality n (quote Q.↑_) then leaf original else
+      if R.primQNameEquality n (quote Q.refl′) then R.returnTC p′ else
+      (typedMapPath original f p p′ <|> R.returnTC (mapPath f p′))
+    mapped original f p p′ =
+      typedMapPath original f p p′ <|> R.returnTC (mapPath f p′)
 
     leaf : R.Term → R.TC R.Term
     leaf p = waitForMetas p >> R.returnTC (atom p)
@@ -290,11 +346,23 @@ reassocMacro : R.Term → R.Term → R.TC Unit
 reassocMacro proof hole = R.withNormalisation false (
   solve (R.inferType hole) <|> solve (normalisedType hole))
   where
+  -- Never accept a generated proof with residual higher-order constraints:
+  -- these otherwise accumulate and prevent the next fallback from running.
+  attempt : List R.Term → List R.Term → R.Term → R.Term → R.TC Unit
+  attempt frozenP frozenQ p q =
+    reify frozenP 256 p >>= λ p′ →
+    reify frozenQ 256 q >>= λ q′ →
+    R.noConstraints (R.unify hole (R.def (quote Q.reassoc) (p′ v∷ q′ v∷ proof v∷ [])))
+
   solve : R.TC R.Type → R.TC Unit
-  solve ty = ty >>= pathEnds >>= λ { (p , q) →
-    reify 256 p >>= λ p′ →
-    reify 256 q >>= λ q′ →
-    R.unify hole (R.def (quote Q.reassoc) (p′ v∷ q′ v∷ proof v∷ [])) }
+  solve ty = ty >>= λ ty →
+    -- The family of a PathP goal may still depend on an inferred component
+    -- path (e.g. while checking a record's unit laws). Wait for that path
+    -- instead of rejecting constraints that belong to the caller.
+    waitForMetas ty >> pathEnds ty >>= λ { (p , q) →
+    -- A common composite may also occur distributed elsewhere in the goal.
+    -- Retry without freezing it before resorting to normalising the goal.
+    attempt (frontier 256 q) (frontier 256 p) p q <|> attempt [] [] p q }
 
 -- Generate a function whose ordinary argument is the normal-form witness.
 -- Quoting that witness as a macro argument elaborates it too early: the
@@ -312,12 +380,12 @@ reassocWithMacro hole = R.withNormalisation false (
   solve ty = ty >>= λ where
     (R.meta m _) → R.blockTC (R.blockerMeta m)
     (R.pi dom (R.abs _ ty)) →
-      pathEnds ty >>= λ { (p , q) →
+      waitForMetas ty >> pathEnds ty >>= λ { (p , q) →
       strengthen 1 0 p >>= λ p →
       strengthen 1 0 q >>= λ q →
-      reify 256 p >>= λ p′ →
-      reify 256 q >>= λ q′ →
-      R.unify hole (R.def (quote Q.reassoc) (p′ v∷ q′ v∷ [])) }
+      reify [] 256 p >>= λ p′ →
+      reify [] 256 q >>= λ q′ →
+      R.noConstraints (R.unify hole (R.def (quote Q.reassoc) (p′ v∷ q′ v∷ []))) }
     _ → R.typeError [ R.strErr "reassoc-with: expected a normal-form proof argument" ]
 
 macro

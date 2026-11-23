@@ -28,12 +28,16 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
 
   open WildNatTrans
   open import Cubical.Foundations.Path
-  open import Prelude.Reassoc
+  -- BEGIN VIBE
+  open import Reflection.Reassoc
+  -- END VIBE
 
   open import Cubical.LU2C.Properties
     using (⋆IdL-nat; ⋆IdL-⋆; ⋆IdR-nat; ⋆IdR-⋆; ⋆Assoc-nat)
 
   -- The laws are pointwise on components; naturality uses the LU2C coherences.
+  -- BEGIN VIBE
+  -- TODO: check vibe
   WildFunctWC : WildCat _ _
   WildFunctWC .W.ob = WildFunctor C (D.str)
   WildFunctWC .W.Hom[_,_] F G = WildNatTrans _ _ F G
@@ -54,7 +58,8 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
       (sym (D.⋆Assoc (F₁ f) D.id (α₀ y)) 
         ∙ D.⋆IdR (F₁ f) ▹ α₀ y)
       ∙ α□ f
-        ≡⟨ reass₁ ⟩
+        ≡⟨ reassoc-with
+          (∙l ∙l (sym (shuffleSymL {q = D.⋆IdL (F₁ f) ▹ α₀ y} refl))) ⟩
       sym (D.⋆Assoc (F₁ f) D.id (α₀ y))
       ∙ (D.⋆IdR (F₁ f) ∙ sym (D.⋆IdL (F₁ f))) ▹ α₀ y
       ∙ D.⋆IdL (F₁ f) ▹ α₀ y
@@ -91,14 +96,6 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
         ∙ sym (D.⋆Assoc D.id (α₀ x) (G₁ f)))
       ∙ D.⋆IdL (α₀ x) ▹ G₁ f
         ∎
-      where
-      reass₁ = reassoc
-        ((↑ (sym (D.⋆Assoc (F₁ f) D.id (α₀ y)))
-          ∙′ ↑ (D.⋆IdR (F₁ f)) ▹′ α₀ y) ∙′ ↑ (α□ f))
-        (↑ (sym (D.⋆Assoc (F₁ f) D.id (α₀ y)))
-          ∙′ (↑ (D.⋆IdR (F₁ f)) ∙′ ↑ (sym (D.⋆IdL (F₁ f)))) ▹′ α₀ y
-          ∙′ ↑ (D.⋆IdL (F₁ f)) ▹′ α₀ y ∙′ ↑ (α□ f))
-        (∙l ∙l (sym (shuffleSymL {q = D.⋆IdL (F₁ f) ▹ α₀ y} refl)))
   WildFunctWC .W.⋆IdR {x = F} {y = G} α = makeNatTransPath
     (funExt λ x → D.⋆IdR (α₀ x))
     λ f → compPath→Square (aux f)
@@ -124,7 +121,8 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
       ∙ α□ f ▹ D.id
       ∙ D.⋆Assoc (α₀ x) (G₁ f) D.id
       ∙ α₀ x ◃ D.⋆IdR (G₁ f)
-        ≡⟨ reass₁ ⟩
+        ≡⟨ reassoc-with
+          (∙l ∙l ∙l ∙l (sym (shuffleSymL {q = α₀ x ◃ D.⋆IdL (G₁ f)} refl))) ⟩
       sym (D.⋆Assoc (F₁ f) (α₀ y) D.id)
       ∙ α□ f ▹ D.id
       ∙ D.⋆Assoc (α₀ x) (G₁ f) D.id
@@ -147,18 +145,6 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
         ∙ sym (D.⋆Assoc (α₀ x) D.id (G₁ f)))
       ∙ D.⋆IdR (α₀ x) ▹ G₁ f
         ∎
-      where
-      reass₁ = reassoc
-        (↑ (sym (D.⋆Assoc (F₁ f) (α₀ y) D.id))
-          ∙′ ↑ (α□ f) ▹′ D.id
-          ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) D.id)
-          ∙′ α₀ x ◃′ ↑ (D.⋆IdR (G₁ f)))
-        (↑ (sym (D.⋆Assoc (F₁ f) (α₀ y) D.id))
-          ∙′ ↑ (α□ f) ▹′ D.id
-          ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) D.id)
-          ∙′ α₀ x ◃′ (↑ (D.⋆IdR (G₁ f)) ∙′ ↑ (sym (D.⋆IdL (G₁ f))))
-          ∙′ α₀ x ◃′ ↑ (D.⋆IdL (G₁ f)))
-        (∙l ∙l ∙l ∙l (sym (shuffleSymL {q = α₀ x ◃ D.⋆IdL (G₁ f)} refl)))
   WildFunctWC .W.⋆Assoc {u = F} {v = G} {w = H} {x = K} α β γ = makeNatTransPath
     (funExt λ x → D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x))
     λ f → compPath→Square (aux f)
@@ -189,7 +175,7 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
               ∙ β₀ x ◃ γ□ f
               ∙ sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
             ∙ sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          ≡⟨ reass₁ ⟩
+          ≡⟨ reassoc! ⟩
         (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y) ▹ γ₀ y
           ∙ D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y)
           ∙ F₁ f ◃ D.⋆Assoc (α₀ y) (β₀ y) (γ₀ y))
@@ -257,7 +243,8 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
           ∙ β₀ x ◃ γ□ f
           ∙ sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
         ∙ sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))
-          ≡⟨ reass₂ ⟩
+          ≡⟨ reassoc-with
+            (∙l ∙l ∙l (shuffleSymL {q = sym (α₀ x ◃ D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y))} refl)) ⟩
         α□ f ▹ β₀ y ▹ γ₀ y
         ∙ D.⋆Assoc (α₀ x) (G₁ f) (β₀ y) ▹ γ₀ y
         ∙ (D.⋆Assoc (α₀ x) (G₁ f ⋆ β₀ y) (γ₀ y)
@@ -294,7 +281,7 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
         ∙ α₀ x ◃ β₀ x ◃ γ□ f
         ∙ α₀ x ◃ sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))
         ∙ sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))
-          ≡⟨ reass₃ ⟩
+          ≡⟨ reassoc! ⟩
         α□ f ▹ β₀ y ▹ γ₀ y
         ∙ D.⋆Assoc (α₀ x) (G₁ f) (β₀ y) ▹ γ₀ y
         ∙ (α₀ x ◃ β□ f) ▹ γ₀ y
@@ -327,7 +314,10 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
             ∙ α₀ x ◃ D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
         ∙ α₀ x ◃ sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))
         ∙ sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))
-          ≡⟨ reass₄ ⟩
+          ≡⟨ reassoc-with
+            (∙l ∙l ∙l ∙l ∙l ∙l ∙l ∙l
+              (∙l (shuffleSymL {q = sym (α₀ x ◃ D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))} refl)
+              ∙ shuffleSymL {q = sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))} refl)) ⟩
         α□ f ▹ β₀ y ▹ γ₀ y
         ∙ D.⋆Assoc (α₀ x) (G₁ f) (β₀ y) ▹ γ₀ y
         ∙ (α₀ x ◃ β□ f) ▹ γ₀ y
@@ -336,7 +326,9 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
         ∙ (α₀ x ⋆ β₀ x) ◃ γ□ f
         ∙ sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f))
         ∙ D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x) ▹ K₁ f
-          ≡⟨ reass₅ ⟩
+          ≡⟨ reassoc-with
+            (sym (shuffleSymL {q = sym (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y) ▹ γ₀ y)} refl)
+            ∙ ∙l (sym (shuffleSymL {q = sym (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))} refl))) ⟩
         D.⋆Assoc (F₁ f) (α₀ y) (β₀ y) ▹ γ₀ y
         ∙ D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y)
         ∙ ((sym (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))
@@ -350,117 +342,4 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
             ∙ sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f)))
           ∙ D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x) ▹ K₁ f)
           ∎
-        where
-        reass₁ = reassoc
-          (↑ (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y)) ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))
-            ∙′ (F₁ f ◃′ ↑ (D.⋆Assoc (α₀ y) (β₀ y) (γ₀ y))
-              ∙′ (↑ (sym (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y ⋆ γ₀ y)))
-                ∙′ ↑ (α□ f) ▹′ (β₀ y ⋆ γ₀ y)
-                ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y ⋆ γ₀ y))
-                ∙′ α₀ x ◃′ (↑ (sym (D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y)))
-                  ∙′ ↑ (β□ f) ▹′ γ₀ y
-                  ∙′ ↑ (D.⋆Assoc (β₀ x) (H₁ f) (γ₀ y))
-                  ∙′ β₀ x ◃′ ↑ (γ□ f)
-                  ∙′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))))
-                ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))))
-          ((↑ (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y)) ▹′ γ₀ y
-              ∙′ ↑ (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))
-              ∙′ F₁ f ◃′ ↑ (D.⋆Assoc (α₀ y) (β₀ y) (γ₀ y)))
-            ∙′ ↑ (sym (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y ⋆ γ₀ y)))
-            ∙′ ↑ (α□ f) ▹′ (β₀ y ⋆ γ₀ y)
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y ⋆ γ₀ y))
-            ∙′ α₀ x ◃′ (↑ (sym (D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y)))
-              ∙′ ↑ (β□ f) ▹′ γ₀ y
-              ∙′ ↑ (D.⋆Assoc (β₀ x) (H₁ f) (γ₀ y))
-              ∙′ β₀ x ◃′ ↑ (γ□ f)
-              ∙′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          refl
-        reass₂ = reassoc
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ (↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-              ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f ⋆ β₀ y) (γ₀ y))
-              ∙′ α₀ x ◃′ ↑ (D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y)))
-            ∙′ α₀ x ◃′ (↑ (sym (D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y)))
-              ∙′ ↑ (β□ f) ▹′ γ₀ y
-              ∙′ ↑ (D.⋆Assoc (β₀ x) (H₁ f) (γ₀ y))
-              ∙′ β₀ x ◃′ ↑ (γ□ f)
-              ∙′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (↑ (D.⋆Assoc (α₀ x) (G₁ f ⋆ β₀ y) (γ₀ y))
-              ∙′ α₀ x ◃′ (↑ (β□ f) ▹′ γ₀ y))
-            ∙′ α₀ x ◃′ ↑ (D.⋆Assoc (β₀ x) (H₁ f) (γ₀ y))
-            ∙′ α₀ x ◃′ β₀ x ◃′ ↑ (γ□ f)
-            ∙′ α₀ x ◃′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          (∙l ∙l ∙l (shuffleSymL {q = sym (α₀ x ◃ D.⋆Assoc (G₁ f) (β₀ y) (γ₀ y))} refl))
-        reass₃ = reassoc
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (α₀ x ◃′ ↑ (β□ f)) ▹′ γ₀ y
-            ∙′ (↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f) ▹ γ₀ y))
-              ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-              ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f ⋆ γ₀ y)))
-            ∙′ α₀ x ◃′ β₀ x ◃′ ↑ (γ□ f)
-            ∙′ α₀ x ◃′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (α₀ x ◃′ ↑ (β□ f)) ▹′ γ₀ y
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f) ▹ γ₀ y))
-            ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-            ∙′ (↑ (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f ⋆ γ₀ y))
-              ∙′ α₀ x ◃′ β₀ x ◃′ ↑ (γ□ f))
-            ∙′ α₀ x ◃′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          refl
-        reass₄ = reassoc
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (α₀ x ◃′ ↑ (β□ f)) ▹′ γ₀ y
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f) ▹ γ₀ y))
-            ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-            ∙′ ((α₀ x ⋆ β₀ x) ◃′ ↑ (γ□ f)
-              ∙′ (↑ (sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f)))
-                ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x)) ▹′ K₁ f
-                ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))
-                ∙′ α₀ x ◃′ ↑ (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))))
-            ∙′ α₀ x ◃′ ↑ (sym (D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))))
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (α₀ x ◃′ ↑ (β□ f)) ▹′ γ₀ y
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f) ▹ γ₀ y))
-            ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-            ∙′ (α₀ x ⋆ β₀ x) ◃′ ↑ (γ□ f)
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x)) ▹′ K₁ f)
-          (∙l ∙l ∙l ∙l ∙l ∙l ∙l ∙l
-            (∙l (shuffleSymL {q = sym (α₀ x ◃ D.⋆Assoc (β₀ x) (γ₀ x) (K₁ f))} refl)
-            ∙ shuffleSymL {q = sym (D.⋆Assoc (α₀ x) (β₀ x ⋆ γ₀ x) (K₁ f))} refl))
-        reass₅ = reassoc
-          (↑ (α□ f) ▹′ β₀ y ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y)) ▹′ γ₀ y
-            ∙′ (α₀ x ◃′ ↑ (β□ f)) ▹′ γ₀ y
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f) ▹ γ₀ y))
-            ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-            ∙′ (α₀ x ⋆ β₀ x) ◃′ ↑ (γ□ f)
-            ∙′ ↑ (sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f)))
-            ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x)) ▹′ K₁ f)
-          (↑ (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y)) ▹′ γ₀ y
-            ∙′ ↑ (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))
-            ∙′ ((↑ (sym (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y)))
-                ∙′ (↑ (sym (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y)))
-                  ∙′ ↑ (α□ f) ▹′ β₀ y
-                  ∙′ ↑ (D.⋆Assoc (α₀ x) (G₁ f) (β₀ y))
-                  ∙′ α₀ x ◃′ ↑ (β□ f)
-                  ∙′ ↑ (sym (D.⋆Assoc (α₀ x) (β₀ x) (H₁ f)))) ▹′ γ₀ y
-                ∙′ ↑ (D.⋆Assoc (α₀ x ⋆ β₀ x) (H₁ f) (γ₀ y))
-                ∙′ (α₀ x ⋆ β₀ x) ◃′ ↑ (γ□ f)
-                ∙′ ↑ (sym (D.⋆Assoc (α₀ x ⋆ β₀ x) (γ₀ x) (K₁ f))))
-              ∙′ ↑ (D.⋆Assoc (α₀ x) (β₀ x) (γ₀ x)) ▹′ K₁ f))
-          (sym (shuffleSymL {q = sym (D.⋆Assoc (F₁ f) (α₀ y) (β₀ y) ▹ γ₀ y)} refl)
-          ∙ ∙l (sym (shuffleSymL {q = sym (D.⋆Assoc (F₁ f) (α₀ y ⋆ β₀ y) (γ₀ y))} refl)))
+  -- END VIBE

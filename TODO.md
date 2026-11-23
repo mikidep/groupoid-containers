@@ -8,3 +8,5 @@
 - control if https://arxiv.org/abs/2212.03146 was extended to LU2C
 
 - Lavorare nella cat. immagine di Wild Funct.
+
+- Ask Chad about S-multicat for some cartesian club S

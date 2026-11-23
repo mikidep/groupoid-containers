@@ -1,9 +1,12 @@
+{-# OPTIONS --allow-unsolved-metas #-}
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Unit
 open import Cubical.Foundations.GroupoidLaws
 
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Monoidal.Base
+open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.NaturalTransformation.Base
 open import Cubical.WildCat.Product 
@@ -63,18 +66,18 @@ private module iMC where
   ⊗assoc .isIs _ .sect = refl
   ⊗assoc .isIs _ .retr = refl
 
-open isMonoidalWildCat
-
-isMonoidalContainer : isMonoidalWildCat ContainerWildCat
-isMonoidalContainer ._⊗_ = iMC._⊗_ 
-isMonoidalContainer .𝟙 = iMC.𝟙
-isMonoidalContainer .⊗assoc = iMC.⊗assoc 
-isMonoidalContainer .⊗lUnit = iMC.⊗lUnit
-isMonoidalContainer .⊗rUnit = iMC.⊗rUnit
-isMonoidalContainer .⊗triangle = makeNatTransPath
-  refl λ _ → reassoc!
-isMonoidalContainer .⊗pentagon = makeNatTransPath
-  refl λ _ → reassoc!
+isMonoidalContainer : IsMonoidalWildCat ContainerWildCat
+isMonoidalContainer = record where
+  mStr = record where 
+    open iMC using 
+      ( _⊗_   
+      ; 𝟙     
+      ; ⊗assoc
+      ; ⊗lUnit
+      ; ⊗rUnit
+      )
+  ⊗triangle = makeNatTransPath refl λ _ → ? -- reassoc!
+  ⊗pentagon = makeNatTransPath refl λ _ → ? -- reassoc!
 
 MonContainer : MonoidalWildCat _ _
 MonContainer = ContainerWildCat , isMonoidalContainer

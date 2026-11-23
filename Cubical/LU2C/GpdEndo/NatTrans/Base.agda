@@ -1,10 +1,8 @@
-{-# OPTIONS --allow-unsolved-metas #-}
-
 open import Cubical.Foundations.Prelude
 
 open import Cubical.WildCat.Functor using (WildNatTrans)
 
-module Cubical.LU2C.GpdEndo.NatTrans.Base {ℓ : Level} where
+module Cubical.LU2C.GpdEndo.NatTrans.Base (ℓ : Level) where
 
 open import Prelude.Shapes using (Triangle; Hex)
 open import Cubical.WildCat.AsLU2C.Instances
@@ -12,7 +10,7 @@ open import Cubical.WildCat.AsLU2C.Instances
 open import Cubical.LU2C.Base 
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
-open import Cubical.LU2C.GpdEndo.Base {ℓ = ℓ}
+open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open NotHGpd
@@ -84,11 +82,56 @@ module _ {F G : GpdEndo} where
         ≡ F.F-id ▹ α₀ x 
     Square→N-hom-id {x} = PathP→compPathL∙∙
 
-    fromStrict : IsGpdEndoTrans α → IsPseudonat {F = F.str} {G = G.str} α
-    fromStrict = ?
+    -- BEGIN VIBE
+    open import Cubical.Foundations.GroupoidLaws using (rUnit)
+    open import Prelude.ExtraGpdLaws using (∙l_)
+    open import Reflection.Reassoc using (reassoc!)
 
+    private
+      -- TODO: check vibe
+      seq-coherence : ∀ {x y z}
+        (f : HGpd [ x , y ]) (g : HGpd [ y , z ])
+        → F.F-seq f g ▹ α₀ z
+          ∙ refl
+          ∙ F₁ f ◃ α□ g
+          ∙ refl
+          ∙ α□ f ▹ G₁ g
+          ∙ refl
+          ≡ F.F-seq f g ▹ α₀ z
+          ∙ F₁ f ◃ α□ g
+          ∙ α□ f ▹ G₁ g
+      seq-coherence {x} {y} {z} f g = reassoc!
+
+    -- TODO: check vibe
+    fromStrict : IsGpdEndoTrans α → IsPseudonat {F = F.str} {G = G.str} α
+    fromStrict strict .IsPseudonat.N-hom-id {x} =
+      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id ∙ refl
+          ≡⟨ ∙l sym (rUnit _) ⟩
+      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id
+          ≡⟨ IsGpdEndoTrans.N-hom-id strict {x} ⟩
+      F.F-id ▹ α₀ x
+          ≡⟨ rUnit _ ⟩
+      F.F-id ▹ α₀ x ∙ refl
+          ∎
+    fromStrict strict .IsPseudonat.N-hom-seq {x} {y} {z} f g =
+      IsGpdEndoTrans.N-hom-seq strict {x} {y} {z} f g
+      ∙ sym (seq-coherence {x} {y} {z} f g)
+
+    -- TODO: check vibe
     toStrict : IsPseudonat {F = F.str} {G = G.str} α → IsGpdEndoTrans α
-    toStrict = ?
+    toStrict pseudo .IsGpdEndoTrans.N-hom-id {x} =
+      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id
+          ≡⟨ ∙l rUnit _ ⟩
+      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id ∙ refl
+          ≡⟨ IsPseudonat.N-hom-id pseudo {x} ⟩
+      F.F-id ▹ α₀ x ∙ refl
+          ≡⟨ sym (rUnit _) ⟩
+      F.F-id ▹ α₀ x
+          ∎
+    toStrict pseudo .IsGpdEndoTrans.N-hom-seq {x} {y} {z} f g =
+      IsPseudonat.N-hom-seq pseudo {x} {y} {z} f g
+      ∙ seq-coherence {x} {y} {z} f g
+    -- END VIBE
 
   module GpdEndoTrans (α : PseudonatTrans {C = HGpd} {HGpd} F G) where
     open Σ α using () renaming (fst to str) public

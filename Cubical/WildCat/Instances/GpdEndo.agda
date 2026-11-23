@@ -8,8 +8,8 @@ open import Cubical.WildCat.Instances.WildFunctLU2C
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.FullSub
 
-open import Cubical.LU2C.GpdEndo.NatTrans.Base
-import Cubical.LU2C.GpdEndo.NatTrans.Constructions as NC
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero as NC
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero

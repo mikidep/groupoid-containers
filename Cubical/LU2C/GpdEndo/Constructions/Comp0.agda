@@ -13,7 +13,7 @@ open import Cubical.LU2C.Pseudofunctor
 open import Cubical.LU2C.GpdEndo.Base
 
 module Cubical.LU2C.GpdEndo.Constructions.Comp0
-  {ℓ : Level} (F G : GpdEndo {ℓ = ℓ}) where
+  (ℓ : Level) (F G : GpdEndo ℓ) where
 
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.AsLU2C.Instances
@@ -22,10 +22,10 @@ open import Cubical.WildCat.AsLU2C.Functor.Properties
 open LU2C HGpd using () renaming (str to ⟨HGpd⟩)
 open NotHGpd
 
-open GpdEndoConv
+open GpdEndoConv ℓ
 
-private module F = GpdEndo F
-private module G = GpdEndo G
+private module F = GpdEndo _ F
+private module G = GpdEndo _ G
 
 open F using (F₀; F₁; F₂)
 open G using () renaming 
@@ -49,7 +49,7 @@ private module Goal where
 
   open IsPseudoGpdEndo
 
-  isPseudoGpdEndo : IsPseudoGpdEndo str
+  isPseudoGpdEndo : IsPseudoGpdEndo _ str
 
   isPseudoGpdEndo .F-IdL {x} f = 
     (G₂ F.F-id ∙ G.F-id) ▹ G₁ (F₁ f)
@@ -153,7 +153,7 @@ private module Goal where
   isPseudofunctor : IsPseudofunctor str
   isPseudofunctor = fromStrict isPseudoGpdEndo
 
-_⨾₀_ : GpdEndo
+_⨾₀_ : GpdEndo ℓ
 _⨾₀_ .fst = Goal.str
 _⨾₀_ .snd = Goal.isPseudofunctor
 

@@ -16,11 +16,10 @@ open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero 
 open import Cubical.WildCat.Instances.GpdEndo 
-  renaming (GpdEndo to GpdEndoWC)
-open import Cubical.LU2C.GpdEndo.Base {ℓ-zero}
-open import Cubical.LU2C.GpdEndo.Constructions {ℓ-zero}
-open import Cubical.LU2C.GpdEndo.NatTrans.Base {ℓ-zero}
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions {ℓ-zero}
+open import Cubical.LU2C.GpdEndo.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
 
 open import Cubical.WildCat.AsLU2C.Instances
 open import Prelude.Reassoc
@@ -34,10 +33,10 @@ module _ (F : GpdEndo) where
 
   private module F = GpdEndo F
 
-  iMG-lUnit-ob : GpdEndoTrans (Id ⨾₀ F) F
-  iMG-lUnit-ob .fst .N-ob X = idfun _
-  iMG-lUnit-ob .fst .N-hom f = refl
-  iMG-lUnit-ob .snd = fromStrict {F = Id ⨾₀ F} {F} strictGoal
+  ⊗lUnit-ob : GpdEndoTrans (Id ⨾₀ F) F
+  ⊗lUnit-ob .fst .N-ob X = idfun _
+  ⊗lUnit-ob .fst .N-hom f = refl
+  ⊗lUnit-ob .snd = fromStrict {F = Id ⨾₀ F} {F} strictGoal
     where
     strictGoal : _
     strictGoal .N-hom-id {x} = reassoc!
@@ -48,22 +47,24 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
     renaming (N-ob to α₀; N-hom to α□)
 
   private
-    λ₀ = iMG-lUnit-ob
+    λ₀ = ⊗lUnit-ob
     module F = GpdEndo F
     module G = GpdEndo G
 
   open NotHGpd
-  open NotWC GpdEndoWC
+  open NotWC GpdEndoWildCat
 
-  iMG-lUnit-hom : 
+  ⊗lUnit-hom : 
     _⋆_ {x = Id ⨾₀ F} {Id ⨾₀ G} {G} 
       (_⨾₁_ {F = Id} {Id} {F} {G} (idPseudonatTrans Id) α) 
       (λ₀ G) 
     ≡ _⋆_ {x = Id ⨾₀ F} {F} {G} (λ₀ F) α
-  iMG-lUnit-hom = GpdEndoTrans≡ {F = Id ⨾₀ F} {G} 
+  ⊗lUnit-hom = GpdEndoTrans≡ {F = Id ⨾₀ F} {G} 
     (funExt λ x → F.F-id ▹ α₀ x) 
     λ f → compPath→Square (aux f)
     where
+    -- BEGIN VIBE
+    -- TODO: check vibe
     aux : ∀ {x y} (f : HGpd [ x , y ]) → _
     aux {x} {y} f =
       F.F₁ f ◃ F.F-id ▹ α₀ y
@@ -73,32 +74,26 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
       ∙ refl ∙ α□ f
           ≡⟨ ∙l ∙r sym (rCancel (F.F-seq id f ▹ α₀ y)) ⟩
       sym (F.F-seq f id) ▹ α₀ y
-      ∙ (F.F-seq id f ▹ α₀ y
-        ∙ sym (F.F-seq id f) ▹ α₀ y)
+      ∙ (F.F-seq id f ▹ α₀ y ∙ sym (F.F-seq id f) ▹ α₀ y)
       ∙ α□ f
           ≡⟨ ∙l ∙r ∙l cong (_▹ α₀ y) (sym (F.F-IdL f)) ⟩
       sym (F.F-seq f id) ▹ α₀ y
-      ∙ (F.F-seq id f ▹ α₀ y
-        ∙ F.F-id ▹ F.F₁ f ▹ α₀ y)
+      ∙ (F.F-seq id f ▹ α₀ y ∙ F.F-id ▹ F.F₁ f ▹ α₀ y)
       ∙ α□ f
           ≡⟨ reassoc! ⟩
       sym (F.F-seq f id) ▹ α₀ y
       ∙ F.F-seq id f ▹ α₀ y
-      ∙ (F.F-id ▹ F.F₁ f ▹ α₀ y
-        ∙ α□ f)
+      ∙ (F.F-id ▹ F.F₁ f ▹ α₀ y ∙ α□ f)
           ≡⟨ ∙l ∙l sym (whisk-interchange (F.F-id {x = x .fst}) (α□ f)) ⟩
       sym (F.F-seq f id) ▹ α₀ y
       ∙ F.F-seq id f ▹ α₀ y
-      ∙ (F.F₁ id ◃ α□ f
-        ∙ F.F-id ▹ α₀ x ▹ G.F₁ f)
+      ∙ (F.F₁ id ◃ α□ f ∙ F.F-id ▹ α₀ x ▹ G.F₁ f)
           ≡⟨ reassoc! ⟩
-      ((sym (F.F-seq f id) ▹ α₀ y
-        ∙ refl
-        ∙ F.F-seq id f ▹ α₀ y
-        ∙ F.F₁ id ◃ α□ f)
-        ∙ refl)
+      ((F.F□ {f = f} {id} {id} {f} refl ▹ α₀ y
+        ∙ F.F₁ id ◃ α□ f) ∙ refl)
       ∙ F.F-id ▹ α₀ x ▹ G.F₁ f
           ∎
+    -- END VIBE
 
 module _ (F : GpdEndo) where
   open WildNatTrans
@@ -108,25 +103,25 @@ module _ (F : GpdEndo) where
 
   private module F = GpdEndo F
 
-  iMG-lUnit-isIs : wildIsIso {C = GpdEndoWC}
-    {x = Id ⨾₀ F} {y = F} (iMG-lUnit-ob F)
-  iMG-lUnit-isIs .inv' .fst .N-ob _ = idfun _
-  iMG-lUnit-isIs .inv' .fst .N-hom _ = refl
-  iMG-lUnit-isIs .inv' .snd = fromStrict {F = F} {Id ⨾₀ F} strictGoal
+  ⊗lUnit-isIs : wildIsIso {C = GpdEndoWildCat}
+    {x = Id ⨾₀ F} {y = F} (⊗lUnit-ob F)
+  ⊗lUnit-isIs .inv' .fst .N-ob _ = idfun _
+  ⊗lUnit-isIs .inv' .fst .N-hom _ = refl
+  ⊗lUnit-isIs .inv' .snd = fromStrict {F = F} {Id ⨾₀ F} strictGoal
     where
     strictGoal : _
     strictGoal .N-hom-id {x} = reassoc!
     strictGoal .N-hom-seq f g = reassoc!
-  iMG-lUnit-isIs .sect = GpdEndoTrans≡ {F = F} {G = F}
+  ⊗lUnit-isIs .sect = GpdEndoTrans≡ {F = F} {G = F}
     refl λ f → reassoc!
-  iMG-lUnit-isIs .retr = GpdEndoTrans≡ {F = Id ⨾₀ F} {G = Id ⨾₀ F}
+  ⊗lUnit-isIs .retr = GpdEndoTrans≡ {F = Id ⨾₀ F} {G = Id ⨾₀ F}
     refl λ f → reassoc!
 
-iMG-lUnit : WildNatIso GpdEndoWC GpdEndoWC
+⊗lUnit : WildNatIso GpdEndoWildCat GpdEndoWildCat
   (restrFunctorₗ compWild Id)
-  (idWildFunctor GpdEndoWC)
-iMG-lUnit = record where
+  (idWildFunctor GpdEndoWildCat)
+⊗lUnit = record where
   trans = record where
-    N-ob = iMG-lUnit-ob
-    N-hom = iMG-lUnit-hom
-  isIs = iMG-lUnit-isIs
+    N-ob = ⊗lUnit-ob
+    N-hom = ⊗lUnit-hom
+  isIs = ⊗lUnit-isIs

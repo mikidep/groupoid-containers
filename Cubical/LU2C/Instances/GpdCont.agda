@@ -5,24 +5,21 @@ open import Cubical.LU2C.Base
 
 open import Cubical.WildCat.Instances.GpdCont
 
+open import Cubical.WildCat.AsLU2C.Instances
+
 module Cubical.LU2C.Instances.GpdCont where
 
 open import Cubical.Foundations.GroupoidLaws
 
-open LU2CSyntax {{...}}
+GpdContLU2C : LU2C _ _
+GpdContLU2C = record where
+  str = GpdContWildCat
+  isLU2C = record where
+    triangle _ _ = sym (lUnit _)
+    pentagon _ _ _ _ = cong (refl ∙_) (sym (lUnit _))
+    isGpdHom {a = (F , isGpdF)} {b = (G , isGpdG)} = isGpd⇒ isGpdF isGpdG
 
-module _ where
-  open IsLU2C
-
-  isLU2CGpdCont : IsLU2C GpdContWildCat
-  isLU2CGpdCont .triangle _ _ = sym (lUnit _)
-  isLU2CGpdCont .pentagon _ _ _ _ = cong (refl ∙_) (sym (lUnit _))
-  isLU2CGpdCont .isGpdHom {a = (F , isGpdF)} {b = (G , isGpdG)} = isGpd⇒ isGpdF isGpdG
-
-  GpdContLU2C : LU2C _ _
-  GpdContLU2C = record where
-    str = GpdContWildCat
-    isLU2C = isLU2CGpdCont
+-- TODO: take care of this
 
 -- module Extent where
 --   open import Cubical.LU2C.Copresheaf ℓ-zero as CPsh

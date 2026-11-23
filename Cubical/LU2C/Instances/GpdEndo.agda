@@ -4,8 +4,8 @@ module Cubical.LU2C.Instances.GpdEndo (ℓ : Level) where
 
 open import Cubical.LU2C.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base {ℓ-zero}
-open import Cubical.LU2C.GpdEndo.NatTrans.Base {ℓ-zero}
+open import Cubical.LU2C.GpdEndo.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws

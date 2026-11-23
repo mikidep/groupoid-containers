@@ -18,15 +18,13 @@ import Cubical.LU2C.GpdEndo.Constructions.Comp1
 import Cubical.LU2C.GpdEndo.Constructions.Id
 import Cubical.LU2C.GpdEndo.NatTrans.Base
 import Cubical.LU2C.GpdEndo.NatTrans.Constructions
-import Cubical.LU2C.Instances.Copresheaf
 import Cubical.LU2C.Instances.FromSetCat
 import Cubical.LU2C.Instances.GpdCont
+import Cubical.LU2C.Instances.GpdEndo
 import Cubical.LU2C.Instances.Groupoids
 import Cubical.LU2C.Instances.Walking
 import Cubical.LU2C.Instances.WildFunctor
-import Cubical.LU2C.Isomorphism
 import Cubical.LU2C.Product.Base
-import Cubical.LU2C.Product.Copresheaf
 import Cubical.LU2C.Properties
 import Cubical.LU2C.PropRestricts
 import Cubical.LU2C.Pseudofunctor
@@ -44,7 +42,6 @@ import Cubical.WildCat.Functor.Instances.GpdEndoComp
 import Cubical.WildCat.Instances.Container
 import Cubical.WildCat.Instances.GpdCont
 import Cubical.WildCat.Instances.GpdEndo
-import Cubical.WildCat.Instances.Pseudofunctors
 import Cubical.WildCat.Instances.WildCopresheaf
 import Cubical.WildCat.Instances.WildFunctLU2C
 import Cubical.WildCat.Monoidal.Base
@@ -56,8 +53,8 @@ import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
 import Cubical.WildCat.Monoidal.Functor.Definition.IsMonoidal
 import Cubical.WildCat.Monoidal.Functor.Definition.Structure
 import Cubical.WildCat.Monoidal.Instances.Container
-import Cubical.WildCat.Monoidal.Instances.Container.Extent
-import Cubical.WildCat.Monoidal.Instances.GpdCont
+-- import Cubical.WildCat.Monoidal.Instances.Container.Extent
+-- import Cubical.WildCat.Monoidal.Instances.GpdCont
 import Cubical.WildCat.Monoidal.Instances.GpdEndo
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit

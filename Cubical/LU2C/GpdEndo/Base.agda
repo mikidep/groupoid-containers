@@ -4,7 +4,7 @@ open import Cubical.Foundations.Path
 
 open import Cubical.WildCat.Functor
 
-module Cubical.LU2C.GpdEndo.Base {ℓ : Level} where
+module Cubical.LU2C.GpdEndo.Base (ℓ : Level) where
 
 open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor

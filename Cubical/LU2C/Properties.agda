@@ -8,7 +8,9 @@ open import Cubical.Foundations.Function
   using (homotopyNatural)
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
-open import Prelude.Reassoc
+-- BEGIN VIBE
+open import Reflection.Reassoc
+-- END VIBE
 
 module Cubical.LU2C.Properties {ℓ ℓ′ : Level} where 
   
@@ -100,6 +102,8 @@ module _ (C : LU2C ℓ ℓ′) where
 
   -- Johnson Yau 2020, prop. 2.2.4
 
+  -- BEGIN VIBE
+  -- TODO: check vibe
   ⋆IdL-⋆ : 
     {x y z : C₀} 
     (f : C [ x , y ]) 
@@ -116,7 +120,7 @@ module _ (C : LU2C ℓ ℓ′) where
     goal =
       ⋆Assoc id id f ▹ g ∙ ⋆Assoc id (id ⋆ f) g
         ∙ id ◃ (⋆Assoc id f g ∙ ⋆IdL (f ⋆ g))
-        ≡⟨ reass₁ ⟩
+        ≡⟨ reassoc! ⟩
       (⋆Assoc id id f ▹ g ∙ ⋆Assoc id (id ⋆ f) g
         ∙ id ◃ ⋆Assoc id f g) ∙ id ◃ ⋆IdL (f ⋆ g)
         ≡⟨ ∙r (pentagon id id f g) ⟩
@@ -131,24 +135,14 @@ module _ (C : LU2C ℓ ℓ′) where
       (⋆IdR id ▹ f) ▹ g ∙ ⋆Assoc id f g
         ≡⟨ ∙r cong (_▹ g) (sym (triangle id f)) ⟩
       (⋆Assoc id id f ∙ id ◃ ⋆IdL f) ▹ g ∙ ⋆Assoc id f g
-        ≡⟨ reass₂ ⟩
+        ≡⟨ reassoc! ⟩
       ⋆Assoc id id f ▹ g ∙ (id ◃ ⋆IdL f) ▹ g ∙ ⋆Assoc id f g
         ≡⟨ ∙l (sym (⋆Assoc-nat refl (⋆IdL f) refl)) ⟩
       ⋆Assoc id id f ▹ g ∙ ⋆Assoc id (id ⋆ f) g
         ∙ id ◃ (⋆IdL f ▹ g)
         ∎
-      where
-      reass₁ = reassoc
-        (↑ (⋆Assoc id id f ▹ g) ∙′ ↑ (⋆Assoc id (id ⋆ f) g)
-          ∙′ id ◃′ (↑ (⋆Assoc id f g) ∙′ ↑ (⋆IdL (f ⋆ g))))
-        ((↑ (⋆Assoc id id f ▹ g) ∙′ ↑ (⋆Assoc id (id ⋆ f) g)
-          ∙′ ↑ (id ◃ ⋆Assoc id f g)) ∙′ ↑ (id ◃ ⋆IdL (f ⋆ g))) 
-        refl
-      reass₂ = reassoc
-        ((↑ (⋆Assoc id id f) ∙′ ↑ (id ◃ ⋆IdL f)) ▹′ g ∙′ ↑ (⋆Assoc id f g))
-        (↑ (⋆Assoc id id f ▹ g) ∙′ ↑ ((id ◃ ⋆IdL f) ▹ g) ∙′ ↑ (⋆Assoc id f g)) 
-        refl
 
+  -- TODO: check vibe
   ⋆IdR-⋆ :
     {x y z : C₀}
     (f : C [ x , y ])
@@ -162,7 +156,7 @@ module _ (C : LU2C ℓ ℓ′) where
       ≡ ⋆IdR (f ⋆ g) ▹ id ∙ ⋆Assoc f g id
     goal =
       (⋆Assoc f g id ∙ f ◃ ⋆IdR g) ▹ id ∙ ⋆Assoc f g id
-        ≡⟨ reass₁ ⟩
+        ≡⟨ reassoc! ⟩
       ⋆Assoc f g id ▹ id ∙ (f ◃ ⋆IdR g) ▹ id ∙ ⋆Assoc f g id
         ≡⟨ ∙l (sym (⋆Assoc-nat refl (⋆IdR g) refl)) ⟩
       ⋆Assoc f g id ▹ id ∙ ⋆Assoc f (g ⋆ id) id
@@ -170,7 +164,7 @@ module _ (C : LU2C ℓ ℓ′) where
         ≡⟨ ∙l ∙l cong (f ◃_) (sym (triangle g id)) ⟩
       ⋆Assoc f g id ▹ id ∙ ⋆Assoc f (g ⋆ id) id
         ∙ f ◃ (⋆Assoc g id id ∙ g ◃ ⋆IdL id)
-        ≡⟨ reass₂ ⟩
+        ≡⟨ reassoc! ⟩
       (⋆Assoc f g id ▹ id ∙ ⋆Assoc f (g ⋆ id) id
         ∙ f ◃ ⋆Assoc g id id) ∙ f ◃ (g ◃ ⋆IdL id)
         ≡⟨ ∙r (pentagon f g id id) ⟩
@@ -186,14 +180,4 @@ module _ (C : LU2C ℓ ℓ′) where
         ≡⟨ ∙r (triangle (f ⋆ g) id) ⟩
       ⋆IdR (f ⋆ g) ▹ id ∙ ⋆Assoc f g id
         ∎
-      where
-      reass₁ = reassoc
-        ((↑ (⋆Assoc f g id) ∙′ ↑ (f ◃ ⋆IdR g)) ▹′ id ∙′ ↑ (⋆Assoc f g id))
-        (↑ (⋆Assoc f g id ▹ id) ∙′ ↑ ((f ◃ ⋆IdR g) ▹ id) ∙′ ↑ (⋆Assoc f g id)) 
-        refl
-      reass₂ = reassoc
-        (↑ (⋆Assoc f g id ▹ id) ∙′ ↑ (⋆Assoc f (g ⋆ id) id)
-          ∙′ f ◃′ (↑ (⋆Assoc g id id) ∙′ ↑ (g ◃ ⋆IdL id)))
-        ((↑ (⋆Assoc f g id ▹ id) ∙′ ↑ (⋆Assoc f (g ⋆ id) id)
-          ∙′ ↑ (f ◃ ⋆Assoc g id id)) ∙′ ↑ (f ◃ (g ◃ ⋆IdL id))) 
-        refl
+  -- END VIBE

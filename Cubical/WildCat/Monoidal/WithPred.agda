@@ -14,7 +14,7 @@ private variable ℓ'' : Level
 
 open Σ MC renaming (fst to C; snd to isMonC)
 
-private module iMC = isMonoidalWildCat isMonC
+private module iMC = IsMonoidalWildCat isMonC
 
 open WildCat C using () renaming (ob to C₀)
 
@@ -28,7 +28,7 @@ record isMonPred (P : ℙ C₀) : Type ℓ where
     
 module _ (P : ℙ C₀) (isMonP : isMonPred P) where
   open isMonPred isMonP
-  open isMonoidalWildCat
+  open IsMonoidalWildCat
   open WildFunctor
   open WildNatTrans
   open WildNatIso
@@ -37,7 +37,7 @@ module _ (P : ℙ C₀) (isMonP : isMonPred P) where
   -- Could be defined as a smarter construction without
   -- introducing extra paths? Perhaps...
 
-  isMonFullSub : isMonoidalWildCat (FullSubWildCat C P)
+  isMonFullSub : IsMonoidalWildCat (FullSubWildCat C P)
   isMonFullSub ._⊗_ .F-ob ((x , isx) , (y , isy)) = 
     iMC._⊗_ .F-ob (x , y) , P⊗ isx isy
   isMonFullSub ._⊗_ .F-hom = iMC._⊗_ .F-hom
