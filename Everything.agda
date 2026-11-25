@@ -11,6 +11,7 @@ import Cubical.Container.Monoid.Equivalence.To
 import Cubical.Container.Monoid.PsMndCont
 import Cubical.Container.Path
 import Cubical.LU2C.Base
+import Cubical.LU2C.Computation
 import Cubical.LU2C.GpdEndo.Base
 import Cubical.LU2C.GpdEndo.Constructions
 import Cubical.LU2C.GpdEndo.Constructions.Comp0

@@ -18,11 +18,16 @@ module _ {ℓ ℓ' : Level} (C : Category ℓ ℓ') where
   open Category
   open IsLU2C
 
+  -- BEGIN VIBE
+  -- TODO: check vibe
   AsLU2C : LU2C ℓ ℓ'
-  AsLU2C .str = AsWildCat C
-  AsLU2C .isLU2C .triangle _ _ = C .isSetHom _ _ _ _
-  AsLU2C .isLU2C .pentagon _ _ _ _ = C .isSetHom _ _ _ _
-  AsLU2C .isLU2C .isGpdHom = isSet→isGroupoid (C .isSetHom)
+  AsLU2C = mkLU2C record where
+    str = AsWildCat C
+    isLU2C = record where
+      triangle _ _ = C .isSetHom _ _ _ _
+      pentagon _ _ _ _ = C .isSetHom _ _ _ _
+      isGpdHom = isSet→isGroupoid (C .isSetHom)
+  -- END VIBE
 
 module _ {ℓC ℓC' ℓD ℓD' : Level} {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D) where
 

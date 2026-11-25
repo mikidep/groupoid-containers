@@ -57,4 +57,21 @@ module _
   {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} 
   (F G : Pseudofunctor C D) where
 
-  PseudonatTrans = Σ (WildNatTrans _ _ (F .fst) (G .fst)) IsPseudonat
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  TransParts = Σ (WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)) IsPseudonat
+  opaque
+    -- TODO: check vibe
+    PseudonatTrans : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
+    PseudonatTrans = TransParts
+
+module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} {F G : Pseudofunctor C D} where
+  opaque
+    unfolding PseudonatTrans
+    -- TODO: check vibe
+    mkPseudonatTrans : TransParts F G → PseudonatTrans F G
+    mkPseudonatTrans α = α
+    -- TODO: check vibe
+    transParts : PseudonatTrans F G → TransParts F G
+    transParts α = α
+  -- END VIBE

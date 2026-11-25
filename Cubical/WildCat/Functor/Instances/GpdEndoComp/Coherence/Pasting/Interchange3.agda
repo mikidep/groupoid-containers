@@ -4,7 +4,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.LU2C.GpdEndo.Base ℓ-zero
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 
-open import Cubical.LU2C.Base
+open import Cubical.WildCat.Base using (WildCat; _[_,_])
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open import Cubical.Foundations.GroupoidLaws
@@ -23,11 +23,11 @@ open NotHGpd
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange3 {G G′ : GpdEndo}
   (β : GpdEndoTrans G G′)
-  {a₀ b₀ c₀ a₁ b₁ c₁ : LU2C.ob HGpd}
-  (top : HGpd [ a₀ , a₁ ]) (middle : HGpd [ b₀ , b₁ ])
-  (bottom : HGpd [ c₀ , c₁ ])
-  (upper₀ : HGpd [ a₀ , b₀ ]) (lower₀ : HGpd [ b₀ , c₀ ])
-  (upper₁ : HGpd [ a₁ , b₁ ]) (lower₁ : HGpd [ b₁ , c₁ ])
+  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdRaw}
+  (top : HGpdRaw [ a₀ , a₁ ]) (middle : HGpdRaw [ b₀ , b₁ ])
+  (bottom : HGpdRaw [ c₀ , c₁ ])
+  (upper₀ : HGpdRaw [ a₀ , b₀ ]) (lower₀ : HGpdRaw [ b₀ , c₀ ])
+  (upper₁ : HGpdRaw [ a₁ , b₁ ]) (lower₁ : HGpdRaw [ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 

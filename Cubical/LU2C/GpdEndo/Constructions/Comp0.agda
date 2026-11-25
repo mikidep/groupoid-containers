@@ -19,7 +19,7 @@ open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.AsLU2C.Instances
 open import Cubical.WildCat.AsLU2C.Functor.Properties
 
-open LU2C HGpd using () renaming (str to ⟨HGpd⟩)
+private ⟨HGpd⟩ = HGpdRaw
 open NotHGpd
 
 open GpdEndoConv ℓ
@@ -153,7 +153,15 @@ private module Goal where
   isPseudofunctor : IsPseudofunctor str
   isPseudofunctor = fromStrict isPseudoGpdEndo
 
-_⨾₀_ : GpdEndo ℓ
-_⨾₀_ .fst = Goal.str
-_⨾₀_ .snd = Goal.isPseudofunctor
+-- BEGIN VIBE
+-- TODO: check vibe
+compEndoWild : WildFunctor HGpdRaw HGpdRaw
+compEndoWild = Goal.str
+
+opaque
+  unfolding LU2C.str mkLU2C
+  -- TODO: check vibe
+  _⨾₀_ : GpdEndo ℓ
+  _⨾₀_ = mkPseudofunctor {C = HGpd} {HGpd} (compEndoWild , Goal.isPseudofunctor)
+-- END VIBE
 

@@ -12,8 +12,9 @@ module Cubical.LU2C.Instances.Groupoids (ℓ : Level) where
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.FullSub
 
+HGpdRaw = FullSubWildCat (TypeCat ℓ) (λ X → Lift (isGroupoid X)) 
 private
-  ⟨HGpd⟩ = FullSubWildCat (TypeCat ℓ) (λ X → Lift (isGroupoid X)) 
+  ⟨HGpd⟩ = HGpdRaw
   module ⟨HGpd⟩ = WildCat ⟨HGpd⟩
 
 open import Reflection.InferSigma using (inferΣ)

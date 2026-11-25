@@ -7,7 +7,8 @@ open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence where
 
-open import Cubical.LU2C.Base
+open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open import Cubical.Foundations.GroupoidLaws
@@ -56,7 +57,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal-β : ∀ {x y} (f : HGpd [ x , y ])
+  goal-β : ∀ {x y} (f : HGpdRaw [ x , y ])
     → (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y)
         ∙ G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y)
         ∙ G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y)
@@ -75,7 +76,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal : ∀ {x y} (f : HGpd [ x , y ])
+  goal : ∀ {x y} (f : HGpdRaw [ x , y ])
     → (G.F□ {f = F₁ f} {g = α₀ y ⋆ α′₀ y}
           {h = α₀ x ⋆ α′₀ x} {k = F″₁ f} (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y) ▹ β′₀ (F″₀ y)
         ∙ G₁ (α₀ x ⋆ α′₀ x) ◃ (β□ (F″₁ f) ▹ β′₀ (F″₀ y) ∙ β₀ (F″₀ x) ◃ β′□ (F″₁ f)))

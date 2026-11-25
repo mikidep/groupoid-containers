@@ -56,8 +56,10 @@ module _ where
   open import Cubical.Foundations.GroupoidLaws
   open import Cubical.Foundations.HLevels
 
-  Walking : LU2C _ _
-  Walking .str = record where
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  walkingParts : MkLU2C {ℓ-zero} {ℓ-zero}
+  walkingParts .MkLU2C.str = record where
     open Walking using 
       ( ob
       ; Hom[_,_]
@@ -67,16 +69,21 @@ module _ where
       ; ⋆IdR
       ; ⋆Assoc
       )
-  Walking .isLU2C .triangle {(𝟘)} {(𝟘)} {(𝟘)} _ _ = lUnit _
-  Walking .isLU2C .triangle {(𝟘)} {(𝟘)} {(𝟙)} _ _ = lUnit _
-  Walking .isLU2C .triangle {(𝟘)} {(𝟙)} {(𝟙)} _ _ = lUnit _
-  Walking .isLU2C .triangle {(𝟙)} {(𝟙)} {(𝟙)} _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} _ _ _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} _ _ _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  Walking .isLU2C .pentagon {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  Walking .isLU2C .isGpdHom {(𝟘)} {(𝟘)} = isSet→isGroupoid isSetUnit
-  Walking .isLU2C .isGpdHom {(𝟘)} {(𝟙)} = isSet→isGroupoid isSetUnit
-  Walking .isLU2C .isGpdHom {(𝟙)} {(𝟙)} = isSet→isGroupoid isSetUnit
+  walkingParts .MkLU2C.isLU2C .triangle {(𝟘)} {(𝟘)} {(𝟘)} _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .triangle {(𝟘)} {(𝟘)} {(𝟙)} _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .triangle {(𝟘)} {(𝟙)} {(𝟙)} _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .triangle {(𝟙)} {(𝟙)} {(𝟙)} _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .pentagon {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  walkingParts .MkLU2C.isLU2C .isGpdHom {(𝟘)} {(𝟘)} = isSet→isGroupoid isSetUnit
+  walkingParts .MkLU2C.isLU2C .isGpdHom {(𝟘)} {(𝟙)} = isSet→isGroupoid isSetUnit
+  walkingParts .MkLU2C.isLU2C .isGpdHom {(𝟙)} {(𝟙)} = isSet→isGroupoid isSetUnit
+
+  -- TODO: check vibe
+  Walking : LU2C ℓ-zero ℓ-zero
+  Walking = mkLU2C walkingParts
+  -- END VIBE

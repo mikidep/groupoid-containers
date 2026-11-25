@@ -46,12 +46,34 @@ module _ {ℓC ℓC'} (WC : WildCat ℓC ℓC') where
       isGpdHom : ∀ {a b} → isGroupoid (Hom[ a , b ])
 
 module _ (ℓC ℓC' : Level) where
-  record LU2C : Type (ℓ-suc (ℓ-max ℓC ℓC')) where
+  opaque
+    LU2C : Type (ℓ-suc (ℓ-max ℓC ℓC')) 
+    LU2C = Σ (WildCat ℓC ℓC') IsLU2C
+
+module _ {ℓC ℓC' : Level} where
+  record MkLU2C : Type (ℓ-suc (ℓ-max ℓC ℓC')) where
     field
       str : WildCat ℓC ℓC'
       isLU2C : IsLU2C str
+
+  opaque 
+    unfolding LU2C
+    mkLU2C : MkLU2C → LU2C ℓC ℓC'
+    mkLU2C mk = record where
+      open MkLU2C mk renaming (str to fst; isLU2C to snd)
+
+  module LU2C (lu2c : LU2C ℓC ℓC') where
+    opaque 
+      unfolding LU2C
+      -- open Σ lu2c renaming (fst to str; snd to isLU2C) public
+      str : WildCat ℓC ℓC'
+      str = lu2c .fst
+      isLU2C : IsLU2C str
+      isLU2C = lu2c .snd
     open WildCat str public
     open IsLU2C isLU2C public
+
+module _ {ℓC ℓC' : Level} where
 
 open LU2C
 
@@ -61,8 +83,6 @@ module _ {ℓC ℓC' : Level} where
   _[_,_] = Hom[_,_]
 
 module Not2C {ℓC ℓC'} (C : LU2C ℓC ℓC') where
-  private module C = LU2C C
-
   instance
-    NotC : Notation C.str
+    NotC : Notation (str C)
     NotC = record { }

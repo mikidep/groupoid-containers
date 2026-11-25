@@ -8,7 +8,8 @@ import Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence.Reassoc as Reassoc
 
 module Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence (ℓ : Level) where
 
-open import Cubical.LU2C.Base
+open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
@@ -67,7 +68,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
     ∎
 
   -- TODO: check vibe
-  map-seq : ∀ {x y z} (f : HGpd [ x , y ]) (g : HGpd [ y , z ])
+  map-seq : ∀ {x y z} (f : HGpdRaw [ x , y ]) (g : HGpdRaw [ y , z ])
     → G.F□ (α□ (f ⋆ g))
       ∙ G₁ (α₀ x) ◃ (G₂ (F′.F-seq f g) ∙ G.F-seq (F′₁ f) (F′₁ g))
       ≡ (G₂ (F.F-seq f g) ∙ G.F-seq (F₁ f) (F₁ g)) ▹ G₁ (α₀ z)

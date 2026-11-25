@@ -53,66 +53,74 @@ open WildNatTrans
 open WildFunctor
 open import Cubical.WildCat.Monoidal.Definition.Endpoints MonoidalStrGpdEndo
 
-isMonoidalGpdEndo : IsMonoidalWildCat GpdEndoWildCat
-isMonoidalGpdEndo .mStr = MonoidalStrGpdEndo
 -- BEGIN VIBE
--- TODO: check vibe
-isMonoidalGpdEndo .⊗triangle = makeNatTransPath
-  (funExt (uncurry goal-ob))
-  λ { {F , G} {F′ , G′} (α , β) →
-    compPath→Square (goal-hom {F} {G} {F′} {G′} α β) }
-  where
+opaque
+  unfolding LUnit.⊗lUnit LUnit.⊗lUnit-ob LUnit.⊗lUnit-isIs
+    RUnit.⊗rUnit RUnit.⊗rUnit-ob RUnit.⊗rUnit-isIs
+    Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-isIs compWild GpdEndoTrans.parts
   -- TODO: check vibe
-  goal-ob : (F G : GpdEndo)
-    → ⊗triangleₗ .N-ob (F , G) ≡ ⊗triangleᵣ .N-ob (F , G)
-  -- END VIBE
-  goal-ob F G = GpdEndoTrans≡ 
-    {F = ⊗triangleₗₗ .F-ob (F , G)}
-    {G = compWild .F-ob (F , G)}
-    refl 
-    -- BEGIN VIBE
-    -- TODO: check vibe
-    λ {x} {y} f → Square→compPath 
-      let 
-        goal = 
-          sym (refl ∙ G.F-seq (F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F₁ f) 
-              ≡⟨ ? ⟩ 
-          (sym (G.F-seq (F₁ f) id) ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl
-              ∎
-      in goal
-      -- let
-      --   goal : sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f) 
-      --     ≡ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
-      --   sq : sym (refl ∙ G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f) 
-      --     ≡ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
-      --   sq = ∙r cong sym (sym (lUnit _)) ∙ ?
-      -- in sq 
-      -- refl ∙ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
-      --     ≡⟨ triangle-ob-reassoc (G.F-seq (F.F₁ f) id) (G.F-seq id (F.F₁ f)) ⟩
-      -- ((sym (G.F-seq (F.F₁ f) id) ∙ refl) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
-      --     ≡⟨ ∙r ∙r sym (symDistr refl (G.F-seq (F.F₁ f) id)) ⟩
-      -- (sym (refl ∙ G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
-      --     ∎
+  isMonoidalGpdEndo : IsMonoidalWildCat GpdEndoWildCat
+  isMonoidalGpdEndo .mStr = MonoidalStrGpdEndo
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  isMonoidalGpdEndo .⊗triangle = makeNatTransPath
+    (funExt (uncurry goal-ob))
+    λ { {F , G} {F′ , G′} (α , β) →
+      compPath→Square (goal-hom {F} {G} {F′} {G′} α β) }
     where
-    module F = GpdEndo F
-    module G = GpdEndo G
-    open F using (F₀; F₁; F₂)
+    -- TODO: check vibe
+    goal-ob : (F G : GpdEndo)
+      → ⊗triangleₗ .N-ob (F , G) ≡ ⊗triangleᵣ .N-ob (F , G)
+    -- END VIBE
+    goal-ob F G = GpdEndoTrans≡ 
+      {F = ⊗triangleₗₗ .F-ob (F , G)}
+      {G = compWild .F-ob (F , G)}
+      refl 
+      -- BEGIN VIBE
+      -- TODO: check vibe
+      λ {x} {y} f → Square→compPath 
+        let 
+          goal = 
+            sym (refl ∙ G.F-seq (F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F₁ f) 
+                ≡⟨ ? ⟩ 
+            (sym (G.F-seq (F₁ f) id) ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl
+                ∎
+        in goal
+        -- let
+        --   goal : sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f) 
+        --     ≡ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
+        --   sq : sym (refl ∙ G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f) 
+        --     ≡ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
+        --   sq = ∙r cong sym (sym (lUnit _)) ∙ ?
+        -- in sq 
+        -- refl ∙ (sym (G.F-seq (F.F₁ f) id) ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
+        --     ≡⟨ triangle-ob-reassoc (G.F-seq (F.F₁ f) id) (G.F-seq id (F.F₁ f)) ⟩
+        -- ((sym (G.F-seq (F.F₁ f) id) ∙ refl) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
+        --     ≡⟨ ∙r ∙r sym (symDistr refl (G.F-seq (F.F₁ f) id)) ⟩
+        -- (sym (refl ∙ G.F-seq (F.F₁ f) id) ∙ refl ∙ refl ∙ G.F-seq id (F.F₁ f)) ∙ refl
+        --     ∎
+      where
+      module F = GpdEndo F
+      module G = GpdEndo G
+      open F using (F₀; F₁; F₂)
+      -- END VIBE
+
+    -- BEGIN VIBE
+    open NotWC GpdEndoWildCat
+
+    -- TODO: check vibe
+    goal-hom : ∀ {F G F′ G′ : GpdEndo}
+      (α : GpdEndoTrans F F′) (β : GpdEndoTrans G G′)
+      → (⊗triangleₗₗ .F-hom (α , β) ◃ goal-ob F′ G′)
+        ∙ ⊗triangleᵣ .N-hom (α , β)
+      ≡ ⊗triangleₗ .N-hom (α , β)
+        ∙ (goal-ob F G ▹ compWild .F-hom (α , β))
+    goal-hom {F} {G} {F′} {G′} α β = {! !}
     -- END VIBE
 
-  -- BEGIN VIBE
-  open NotWC GpdEndoWildCat
+  isMonoidalGpdEndo .⊗pentagon = {! !}
+-- END VIBE
 
-  -- TODO: check vibe
-  goal-hom : ∀ {F G F′ G′ : GpdEndo}
-    (α : GpdEndoTrans F F′) (β : GpdEndoTrans G G′)
-    → (⊗triangleₗₗ .F-hom (α , β) ◃ goal-ob F′ G′)
-      ∙ ⊗triangleᵣ .N-hom (α , β)
-    ≡ ⊗triangleₗ .N-hom (α , β)
-      ∙ (goal-ob F G ▹ compWild .F-hom (α , β))
-  goal-hom {F} {G} {F′} {G′} α β = {! !}
-  -- END VIBE
-
-isMonoidalGpdEndo .⊗pentagon = {! !}
 
 
 --   isMonoidalGpdEndo : IsMonoidalWildCat GpdEndoWildCat

@@ -21,6 +21,6 @@ module _
   where
 
   PropRestricts : LU2C _ _
-  PropRestricts = record where
+  PropRestricts = mkLU2C record where
     str = FullSubWildCat WC P
     isLU2C = restricts

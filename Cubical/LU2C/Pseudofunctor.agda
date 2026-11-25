@@ -45,14 +45,26 @@ module _ {C : WildCat ℓC ℓC'} {D : WildCat ℓD ℓD'} where
           ∙ F-seq f (g ⋆ h)
           ∙ F₁ f ◃ F-seq g h
 
+-- BEGIN VIBE
 module _ (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') where
-  open LU2C using (str)
-  Pseudofunctor = Σ _ (IsPseudofunctor {C = C .str} {D .str})
+  -- TODO: check vibe
+  FunctorParts = Σ _ (IsPseudofunctor {C = LU2C.str C} {LU2C.str D})
+  opaque
+    -- TODO: check vibe
+    Pseudofunctor : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
+    Pseudofunctor = FunctorParts
 
-module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'}
-  where
-
+module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} where
+  opaque
+    unfolding Pseudofunctor
+    -- TODO: check vibe
+    mkPseudofunctor : FunctorParts C D → Pseudofunctor C D
+    mkPseudofunctor F = F
+    -- TODO: check vibe
+    functorParts : Pseudofunctor C D → FunctorParts C D
+    functorParts F = F
   module Pseudofunctor (F : Pseudofunctor C D) where
-    open Σ F renaming (fst to str; snd to isPseudofunctor) public
+    open Σ (functorParts F) renaming (fst to str; snd to isPseudofunctor) public
     open NotF str public
     open IsPseudofunctor isPseudofunctor public
+-- END VIBE

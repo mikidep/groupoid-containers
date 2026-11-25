@@ -23,7 +23,7 @@ open import Reflection.Reassoc
 
 open NotHGpd
 
-private ⟨_⟩ = fst
+private ⟨_⟩ = GpdEndo.str
 
 open GpdEndoTransConv
 
@@ -37,11 +37,14 @@ module _ (F : GpdEndo) where
     N-hom _ = refl
   {-# INLINE idWildNatTrans #-}
 
-  idPseudonatTrans : GpdEndoTrans F F
-  idPseudonatTrans .fst = idWildNatTrans
-  idPseudonatTrans .snd = fromStrict {F = F} {F} record where
-    N-hom-id {x} = sym (lUnit _)
-    N-hom-seq f g = reassoc!
+  -- BEGIN VIBE
+  opaque
+    -- TODO: check vibe
+    idPseudonatTrans : GpdEndoTrans F F
+    idPseudonatTrans = mkEndoTrans idWildNatTrans (fromStrict {F = F} {F} record where
+      N-hom-id {x} = sym (lUnit _)
+      N-hom-seq f g = reassoc!)
+  -- END VIBE
 
 module _ {F G H : GpdEndo}
   (α : GpdEndoTrans F G)
@@ -73,52 +76,55 @@ module _ {F G H : GpdEndo}
     N-hom {x} {y} f = α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f
   {-# INLINE compWildNatTrans #-}
 
-  compPseudonatTrans : GpdEndoTrans F H
-  compPseudonatTrans .fst = compWildNatTrans
-  compPseudonatTrans .snd = fromStrict {F = F} {H} record where
-    N-hom-id {x} =
-        (α□ id ▹ β₀ x ∙ α₀ x ◃ β□ id) ∙ α₀ x ◃ β₀ x ◃ H.F-id
-      ≡⟨ reassoc! ⟩
-        α□ id ▹ β₀ x ∙ α₀ x ◃ (β□ id ∙ β₀ x ◃ H.F-id)
-      ≡⟨ ∙l cong (α₀ x ◃_) (β.N-hom-id) ⟩
-        α□ id ▹ β₀ x ∙ α₀ x ◃ G.F-id ▹ β₀ x
-      ≡⟨ reassoc! ⟩
-        (α□ id ∙ α₀ x ◃ G.F-id) ▹ β₀ x
-      ≡⟨ cong (_▹ β₀ x) (α.N-hom-id) ⟩
-        F.F-id ▹ α₀ x ▹ β₀ x
-      ∎
-    N-hom-seq {x} {y} {z} f g =
-        (α□ (f ⋆ g) ▹ β₀ z ∙ α₀ x ◃ β□ (f ⋆ g))
-        ∙ α₀ x ◃ β₀ x ◃ H.F-seq f g
-      ≡⟨ reassoc! ⟩
-        α□ (f ⋆ g) ▹ β₀ z
-        ∙ α₀ x ◃ (β□ (f ⋆ g) ∙ β₀ x ◃ H.F-seq f g)
-      ≡⟨ ∙l cong (α₀ x ◃_) (β.N-hom-seq f g) ⟩
-        α□ (f ⋆ g) ▹ β₀ z
-        ∙ α₀ x ◃ (G.F-seq f g ▹ β₀ z
-          ∙ G₁ f ◃ β□ g ∙ β□ f ▹ H₁ g)
-      ≡⟨ reassoc! ⟩
-        (α□ (f ⋆ g) ∙ α₀ x ◃ G.F-seq f g) ▹ β₀ z
-        ∙ α₀ x ◃ G₁ f ◃ β□ g
-        ∙ α₀ x ◃ β□ f ▹ H₁ g
-      ≡⟨ ∙r cong (_▹ β₀ z) (α.N-hom-seq f g) ⟩
-        (F.F-seq f g ▹ α₀ z 
-          ∙ F₁ f ◃ α□ g ∙ α□ f ▹ G₁ g) ▹ β₀ z
-        ∙ α₀ x ◃ G₁ f ◃ β□ g
-        ∙ α₀ x ◃ β□ f ▹ H₁ g
-      ≡⟨ reassoc! ⟩
-        F.F-seq f g ▹ α₀ z ▹ β₀ z
-        ∙ F₁ f ◃ α□ g ▹ β₀ z
-        ∙ (α□ f ▹ G₁ g ▹ β₀ z ∙ α₀ x ◃ G₁ f ◃ β□ g)
-        ∙ α₀ x ◃ β□ f ▹ H₁ g
-      ≡⟨ ∙l ∙l ∙r sym (whisk-interchange (α□ f) (β□ g)) ⟩
-        F.F-seq f g ▹ α₀ z ▹ β₀ z
-        ∙ F₁ f ◃ α□ g ▹ β₀ z
-        ∙ (F₁ f ◃ α₀ y ◃ β□ g
-          ∙ α□ f ▹ β₀ y ▹ H₁ g)
-        ∙ α₀ x ◃ β□ f ▹ H₁ g
-      ≡⟨ reassoc! ⟩
-        F.F-seq f g ▹ α₀ z ▹ β₀ z
-        ∙ F₁ f ◃ (α□ g ▹ β₀ z ∙ α₀ y ◃ β□ g)
-        ∙ (α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f) ▹ H₁ g
-      ∎
+  -- BEGIN VIBE
+  opaque
+    -- TODO: check vibe
+    compPseudonatTrans : GpdEndoTrans F H
+    compPseudonatTrans = mkEndoTrans compWildNatTrans (fromStrict {F = F} {H} record where
+      N-hom-id {x} =
+          (α□ id ▹ β₀ x ∙ α₀ x ◃ β□ id) ∙ α₀ x ◃ β₀ x ◃ H.F-id
+        ≡⟨ reassoc! ⟩
+          α□ id ▹ β₀ x ∙ α₀ x ◃ (β□ id ∙ β₀ x ◃ H.F-id)
+        ≡⟨ ∙l cong (α₀ x ◃_) (β.N-hom-id) ⟩
+          α□ id ▹ β₀ x ∙ α₀ x ◃ G.F-id ▹ β₀ x
+        ≡⟨ reassoc! ⟩
+          (α□ id ∙ α₀ x ◃ G.F-id) ▹ β₀ x
+        ≡⟨ cong (_▹ β₀ x) (α.N-hom-id) ⟩
+          F.F-id ▹ α₀ x ▹ β₀ x
+        ∎
+      N-hom-seq {x} {y} {z} f g =
+          (α□ (f ⋆ g) ▹ β₀ z ∙ α₀ x ◃ β□ (f ⋆ g))
+          ∙ α₀ x ◃ β₀ x ◃ H.F-seq f g
+        ≡⟨ reassoc! ⟩
+          α□ (f ⋆ g) ▹ β₀ z
+          ∙ α₀ x ◃ (β□ (f ⋆ g) ∙ β₀ x ◃ H.F-seq f g)
+        ≡⟨ ∙l cong (α₀ x ◃_) (β.N-hom-seq f g) ⟩
+          α□ (f ⋆ g) ▹ β₀ z
+          ∙ α₀ x ◃ (G.F-seq f g ▹ β₀ z
+            ∙ G₁ f ◃ β□ g ∙ β□ f ▹ H₁ g)
+        ≡⟨ reassoc! ⟩
+          (α□ (f ⋆ g) ∙ α₀ x ◃ G.F-seq f g) ▹ β₀ z
+          ∙ α₀ x ◃ G₁ f ◃ β□ g
+          ∙ α₀ x ◃ β□ f ▹ H₁ g
+        ≡⟨ ∙r cong (_▹ β₀ z) (α.N-hom-seq f g) ⟩
+          (F.F-seq f g ▹ α₀ z 
+            ∙ F₁ f ◃ α□ g ∙ α□ f ▹ G₁ g) ▹ β₀ z
+          ∙ α₀ x ◃ G₁ f ◃ β□ g
+          ∙ α₀ x ◃ β□ f ▹ H₁ g
+        ≡⟨ reassoc! ⟩
+          F.F-seq f g ▹ α₀ z ▹ β₀ z
+          ∙ F₁ f ◃ α□ g ▹ β₀ z
+          ∙ (α□ f ▹ G₁ g ▹ β₀ z ∙ α₀ x ◃ G₁ f ◃ β□ g)
+          ∙ α₀ x ◃ β□ f ▹ H₁ g
+        ≡⟨ ∙l ∙l ∙r sym (whisk-interchange (α□ f) (β□ g)) ⟩
+          F.F-seq f g ▹ α₀ z ▹ β₀ z
+          ∙ F₁ f ◃ α□ g ▹ β₀ z
+          ∙ (F₁ f ◃ α₀ y ◃ β□ g
+            ∙ α□ f ▹ β₀ y ▹ H₁ g)
+          ∙ α₀ x ◃ β□ f ▹ H₁ g
+        ≡⟨ reassoc! ⟩
+          F.F-seq f g ▹ α₀ z ▹ β₀ z
+          ∙ F₁ f ◃ (α□ g ▹ β₀ z ∙ α₀ y ◃ β□ g)
+          ∙ (α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f) ▹ H₁ g
+        ∎)
+  -- END VIBE

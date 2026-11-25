@@ -18,22 +18,30 @@ open import Cubical.Foundations.GroupoidLaws
 open import Prelude.Square
 open import Prelude.ExtraGpdLaws
 
-_×_ :  (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') → LU2C _ _
-(C × D) .str = C .str W.× D .str 
-(C × D) .isLU2C .triangle _ _ = 
-  ΣSquare 
-    ( congFunct fst _ _ ∙ C .isLU2C .triangle _ _ 
-    , congFunct snd _ _ ∙ D .isLU2C .triangle _ _
-    )
-(C × D) .isLU2C .pentagon _ _ _ _ = 
-  ΣSquare 
-    ( congFunct fst _ _ 
-      ∙ ∙l congFunct fst _ _ 
-      ∙ C .isLU2C .pentagon _ _ _ _
-      ∙ sym (congFunct fst _ _)
-    , congFunct snd _ _ 
-      ∙ ∙l congFunct snd _ _ 
-      ∙ D .isLU2C .pentagon _ _ _ _
-      ∙ sym (congFunct snd _ _)
-    )
-(C × D) .isLU2C .isGpdHom = isGroupoid× (C .isGpdHom) (D .isGpdHom)
+-- BEGIN VIBE
+private
+  -- TODO: check vibe
+  productParts : (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') → MkLU2C
+  productParts C D .MkLU2C.str = LU2C.str C W.× LU2C.str D 
+  productParts C D .MkLU2C.isLU2C .triangle _ _ = 
+    ΣSquare 
+      ( congFunct fst _ _ ∙ (LU2C.isLU2C C) .triangle _ _ 
+      , congFunct snd _ _ ∙ (LU2C.isLU2C D) .triangle _ _
+      )
+  productParts C D .MkLU2C.isLU2C .pentagon _ _ _ _ = 
+    ΣSquare 
+      ( congFunct fst _ _ 
+        ∙ ∙l congFunct fst _ _ 
+        ∙ (LU2C.isLU2C C) .pentagon _ _ _ _
+        ∙ sym (congFunct fst _ _)
+      , congFunct snd _ _ 
+        ∙ ∙l congFunct snd _ _ 
+        ∙ (LU2C.isLU2C D) .pentagon _ _ _ _
+        ∙ sym (congFunct snd _ _)
+      )
+  productParts C D .MkLU2C.isLU2C .isGpdHom = isGroupoid× (LU2C.isGpdHom C) (LU2C.isGpdHom D)
+
+-- TODO: check vibe
+_×_ : (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') → LU2C _ _
+C × D = mkLU2C (productParts C D)
+-- END VIBE
