@@ -18,7 +18,6 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
 
--- open import Prelude.Reassoc
 open import Reflection.Reassoc
 
 open NotHGpd
@@ -28,23 +27,20 @@ private ⟨_⟩ = GpdEndo.str
 open GpdEndoTransConv
 
 module _ (F : GpdEndo) where
-
   -- this and the other are here because they are stricter
   -- than the general counterpart
   idWildNatTrans : WildNatTrans _ _ ⟨ F ⟩ ⟨ F ⟩
   idWildNatTrans = record where
     N-ob X = idfun _
     N-hom _ = refl
-  {-# INLINE idWildNatTrans #-}
+  -- {-# INLINE idWildNatTrans #-}
 
-  -- BEGIN VIBE
-  opaque
-    -- TODO: check vibe
-    idPseudonatTrans : GpdEndoTrans F F
-    idPseudonatTrans = mkEndoTrans idWildNatTrans (fromStrict {F = F} {F} record where
+  idGpdEndoTrans : GpdEndoTrans F F
+  idGpdEndoTrans = foldET record where
+    fst = idWildNatTrans 
+    snd = (record where
       N-hom-id {x} = sym (lUnit _)
       N-hom-seq f g = reassoc!)
-  -- END VIBE
 
 module _ {F G H : GpdEndo}
   (α : GpdEndoTrans F G)
@@ -53,8 +49,8 @@ module _ {F G H : GpdEndo}
   private module F = GpdEndo F
   private module G = GpdEndo G
   private module H = GpdEndo H
-  private module α = GpdEndoTrans {F = F} {G} α
-  private module β = GpdEndoTrans {F = G} {H} β
+  private module α = GpdEndoTrans α
+  private module β = GpdEndoTrans β
 
   open F using (F₀; F₁; F₂)
   open G using () renaming 
@@ -74,13 +70,13 @@ module _ {F G H : GpdEndo}
   compWildNatTrans = record where
     N-ob x = α₀ x ⋆ β₀ x
     N-hom {x} {y} f = α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f
-  {-# INLINE compWildNatTrans #-}
+  -- {-# INLINE compWildNatTrans #-}
 
+  compGpdEndoTrans : GpdEndoTrans F H
+  compGpdEndoTrans = foldET record where
+    fst = compWildNatTrans 
+    snd = record where
   -- BEGIN VIBE
-  opaque
-    -- TODO: check vibe
-    compPseudonatTrans : GpdEndoTrans F H
-    compPseudonatTrans = mkEndoTrans compWildNatTrans (fromStrict {F = F} {H} record where
       N-hom-id {x} =
           (α□ id ▹ β₀ x ∙ α₀ x ◃ β□ id) ∙ α₀ x ◃ β₀ x ◃ H.F-id
         ≡⟨ reassoc! ⟩
@@ -126,5 +122,5 @@ module _ {F G H : GpdEndo}
           F.F-seq f g ▹ α₀ z ▹ β₀ z
           ∙ F₁ f ◃ (α□ g ▹ β₀ z ∙ α₀ y ◃ β□ g)
           ∙ (α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f) ▹ H₁ g
-        ∎)
+        ∎
   -- END VIBE

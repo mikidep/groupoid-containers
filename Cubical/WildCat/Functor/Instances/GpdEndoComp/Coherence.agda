@@ -57,7 +57,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal-β : ∀ {x y} (f : HGpdRaw [ x , y ])
+  goal-β : ∀ {x y} (f : HGpdWC [ x , y ])
     → (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y)
         ∙ G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y)
         ∙ G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y)
@@ -76,7 +76,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal : ∀ {x y} (f : HGpdRaw [ x , y ])
+  goal : ∀ {x y} (f : HGpdWC [ x , y ])
     → (G.F□ {f = F₁ f} {g = α₀ y ⋆ α′₀ y}
           {h = α₀ x ⋆ α′₀ x} {k = F″₁ f} (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y) ▹ β′₀ (F″₀ y)
         ∙ G₁ (α₀ x ⋆ α′₀ x) ◃ (β□ (F″₁ f) ▹ β′₀ (F″₀ y) ∙ β₀ (F″₀ x) ◃ β′□ (F″₁ f)))

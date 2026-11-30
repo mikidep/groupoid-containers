@@ -12,7 +12,7 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit 
   (ℓ : Level) where
 
-open import Cubical.LU2C.Pseudofunctor using (functorParts; mkPseudofunctor)
+open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
@@ -36,13 +36,13 @@ module _ (F : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗rUnit-ob : GpdEndoTrans (F ⨾₀ Id) (F)
-    ⊗rUnit-ob = mkEndoTrans raw (fromStrict {F = F ⨾₀ Id} {F} {α = raw} strictGoal)
+    ⊗rUnit-ob = foldET raw (fromStrict {F = F ⨾₀ Id} {F} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str (F ⨾₀ Id)) (GpdEndo.str (F))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F ⨾₀ Id)) (GpdEndo.str (F))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 
@@ -66,7 +66,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts _⨾₁_ ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET _⨾₁_ ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗rUnit-hom :
       _⋆_ {x = F ⨾₀ Id} {G ⨾₀ Id} {G}
@@ -82,7 +82,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
       refl λ {x} {y} f → naturality {x} {y} f
       where
       -- TODO: check vibe
-      naturality : ∀ {x y} (f : HGpdRaw [ x , y ])
+      naturality : ∀ {x y} (f : HGpdWC [ x , y ])
         → (((refl ∙ α□ {x} {y} f ∙ refl) ∙ refl) ∙ refl) ≡ refl ∙ α□ {x} {y} f
       naturality f = reassoc!
     -- END VIBE
@@ -98,13 +98,13 @@ module _ (F : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗rUnit-inv : GpdEndoTrans (F) (F ⨾₀ Id)
-    ⊗rUnit-inv = mkEndoTrans raw (fromStrict {F = F} {F ⨾₀ Id} {α = raw} strictGoal)
+    ⊗rUnit-inv = foldET raw (fromStrict {F = F} {F ⨾₀ Id} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str (F)) (GpdEndo.str (F ⨾₀ Id))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F)) (GpdEndo.str (F ⨾₀ Id))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 

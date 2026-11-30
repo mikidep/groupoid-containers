@@ -23,11 +23,11 @@ open NotHGpd
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange2 {G G′ : GpdEndo}
   (β : GpdEndoTrans G G′)
-  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdRaw}
-  (top : HGpdRaw [ a₀ , a₁ ]) (middle : HGpdRaw [ b₀ , b₁ ])
-  (bottom : HGpdRaw [ c₀ , c₁ ])
-  (upper₀ : HGpdRaw [ a₀ , b₀ ]) (lower₀ : HGpdRaw [ b₀ , c₀ ])
-  (upper₁ : HGpdRaw [ a₁ , b₁ ]) (lower₁ : HGpdRaw [ b₁ , c₁ ])
+  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdWC}
+  (top : HGpdWC [ a₀ , a₁ ]) (middle : HGpdWC [ b₀ , b₁ ])
+  (bottom : HGpdWC [ c₀ , c₁ ])
+  (upper₀ : HGpdWC [ a₀ , b₀ ]) (lower₀ : HGpdWC [ b₀ , c₀ ])
+  (upper₁ : HGpdWC [ a₁ , b₁ ]) (lower₁ : HGpdWC [ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 

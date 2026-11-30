@@ -21,7 +21,7 @@ module _ {ℓ ℓ' : Level} (C : Category ℓ ℓ') where
   -- BEGIN VIBE
   -- TODO: check vibe
   AsLU2C : LU2C ℓ ℓ'
-  AsLU2C = mkLU2C record where
+  AsLU2C = foldC record where
     str = AsWildCat C
     isLU2C = record where
       triangle _ _ = C .isSetHom _ _ _ _

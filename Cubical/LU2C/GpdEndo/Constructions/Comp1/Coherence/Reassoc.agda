@@ -28,8 +28,8 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
   open G using () renaming (F₁ to G₁; F₂ to G₂)
   open α using () renaming (N-ob to α₀; N-hom to α□)
 
-  module Seq {x y z : WildCat.ob HGpdRaw}
-    (f : HGpdRaw [ x , y ]) (g : HGpdRaw [ y , z ]) where
+  module Seq {x y z : WildCat.ob HGpdWC}
+    (f : HGpdWC [ x , y ]) (g : HGpdWC [ y , z ]) where
     -- TODO: check vibe
     reass₂ = reassoc source target refl
       where

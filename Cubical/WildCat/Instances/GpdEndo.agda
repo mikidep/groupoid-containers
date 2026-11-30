@@ -13,14 +13,12 @@ open import Cubical.WildCat.Base
 
 open import Cubical.LU2C.GpdEndo.Base ℓ-zero
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero as NC
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open import Reflection.Reassoc
-
-open LU2C HGpd using () renaming (str to ⟨HGpd⟩)
 
 module Cubical.WildCat.Instances.GpdEndo where
 
@@ -45,75 +43,81 @@ assoc-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = 
 -- END VIBE
 -- BEGIN VIBE
 opaque
-  unfolding GpdEndoTrans.parts GpdEndo.str mkEndoTrans transParts mkPseudonatTrans NC.idPseudonatTrans NC.compPseudonatTrans
+  unfolding unfoldET foldET unfoldT
   -- TODO: check vibe
-  gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G) →
-    NC.compPseudonatTrans {F} {F} {G} (NC.idPseudonatTrans F) α ≡ α
-  gpdEndo-id-left {F} {G} α = GpdEndoTrans≡ {F = F} {G} {α = NC.compPseudonatTrans {F} {F} {G} (NC.idPseudonatTrans F) α} {β = α} refl λ f → sym (lUnit (GpdEndoTrans.N-hom {F = F} {G} α f))
+  gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G)
+    → compGpdEndoTrans (idGpdEndoTrans F) α ≡ α
+  gpdEndo-id-left {F} {G} α =
+    PseudonatTrans≡ 
+      {α = compGpdEndoTrans (idGpdEndoTrans F) α} {β = α}
+      refl λ {x} {y} f → sym (lUnit _)
+
   -- TODO: check vibe
-  gpdEndo-id-right : {F G : GpdEndo} (α : GpdEndoTrans F G) →
-    NC.compPseudonatTrans {F} {G} {G} α (NC.idPseudonatTrans G) ≡ α
-  gpdEndo-id-right {F} {G} α = GpdEndoTrans≡ {F = F} {G} {α = NC.compPseudonatTrans {F} {G} {G} α (NC.idPseudonatTrans G)} {β = α} refl λ f → sym (rUnit (GpdEndoTrans.N-hom {F = F} {G} α f))
-  -- TODO: check vibe
-  gpdEndo-associative-raw : {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
-    (γ : GpdEndoTrans H K) → GpdEndoTrans.str {F = F} {K} (NC.compPseudonatTrans {F} {H} {K} (NC.compPseudonatTrans {F} {G} {H} α β) γ)
-    ≡ GpdEndoTrans.str {F = F} {K} (NC.compPseudonatTrans {F} {G} {K} α (NC.compPseudonatTrans {G} {H} {K} β γ))
-  gpdEndo-associative-raw {F} {G} {H} {K} α β γ = rawPath
-    where
+  gpdEndo-id-right : {F G : GpdEndo} (α : GpdEndoTrans F G)
+    → compGpdEndoTrans α (idGpdEndoTrans G) ≡ α
+  gpdEndo-id-right {F} {G} α =
+    PseudonatTrans≡ 
+      {α = compGpdEndoTrans α (idGpdEndoTrans G)} {β = α}
+      refl λ {x} {y} f → sym (rUnit _)
+
+module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
+  (γ : GpdEndoTrans H K) where
+  private
     module F = GpdEndo F
     module G = GpdEndo G
     module H = GpdEndo H
     module K = GpdEndo K
-    module α = GpdEndoTrans {F = F} {G} α
-    module β = GpdEndoTrans {F = G} {H} β
-    module γ = GpdEndoTrans {F = H} {K} γ
+    open F using () renaming (F₁ to F₁)
+    open G using () renaming (F₁ to G₁)
+    open H using () renaming (F₁ to H₁)
+    open K using () renaming (F₁ to K₁)
+    module α = GpdEndoTrans α
+    module β = GpdEndoTrans β
+    module γ = GpdEndoTrans γ
     open α using () renaming (N-ob to α₀; N-hom to α□)
     open β using () renaming (N-ob to β₀; N-hom to β□)
     open γ using () renaming (N-ob to γ₀; N-hom to γ□)
 
     -- TODO: check vibe
     lhs rhs : GpdEndoTrans F K
-    lhs = NC.compPseudonatTrans {F} {H} {K} (NC.compPseudonatTrans {F} {G} {H} α β) γ
-    rhs = NC.compPseudonatTrans {F} {G} {K} α (NC.compPseudonatTrans {G} {H} {K} β γ)
-
-    module lhs = GpdEndoTrans {F = F} {K} lhs
-    module rhs = GpdEndoTrans {F = F} {K} rhs
+    lhs = compGpdEndoTrans (compGpdEndoTrans α β) γ
+    rhs = compGpdEndoTrans α (compGpdEndoTrans β γ)
 
     -- TODO: check vibe
-    hom : {x y : WildCat.ob HGpdRaw} (f : HGpdRaw [ x , y ])
-      → (α□ {x} {y} f ▹ β₀ y ∙ α₀ x ◃ β□ {x} {y} f) ▹ γ₀ y
-        ∙ (α₀ x ⋆ β₀ x) ◃ γ□ {x} {y} f
-      ≡ α□ {x} {y} f ▹ (β₀ y ⋆ γ₀ y)
-        ∙ α₀ x ◃ (β□ {x} {y} f ▹ γ₀ y ∙ β₀ x ◃ γ□ {x} {y} f)
+    hom : {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ])
+      → (α□ f ▹ β₀ y ∙ α₀ x ◃ β□  f) ▹ γ₀ y
+        ∙ (α₀ x ⋆ β₀ x) ◃ γ□ f
+      ≡ α□ f ▹ (β₀ y ⋆ γ₀ y)
+        ∙ α₀ x ◃ (β□ f ▹ γ₀ y ∙ β₀ x ◃ γ□ f)
     hom {x} {y} f = sym (assoc-pasting
-      {top = WildFunctor.F-hom F.str {x} {y} f}
-      {middle₁ = WildFunctor.F-hom G.str {x} {y} f}
-      {middle₂ = WildFunctor.F-hom H.str {x} {y} f}
-      {bottom = WildFunctor.F-hom K.str {x} {y} f}
+      {top     = F₁ f}
+      {middle₁ = G₁ f}
+      {middle₂ = H₁ f}
+      {bottom  = K₁ f}
       (α₀ x) (β₀ x) (γ₀ y) {α₀ y} {β₀ y} {γ₀ x}
-      (α□ {x} {y} f) (β□ {x} {y} f) (γ□ {x} {y} f))
+      (α□ f) (β□ f) (γ□ f))
+
+  opaque
+    unfolding unfoldET foldET unfoldT
+    -- TODO: check vibe
+    gpdEndo-associative-raw :
+      GpdEndoTrans.str lhs ≡ GpdEndoTrans.str rhs
+    gpdEndo-associative-raw =
+      makeNatTransPath refl hom
 
     -- TODO: check vibe
-    rawPath : lhs.str ≡ rhs.str
-    rawPath = makeNatTransPath {α = lhs.str} {β = rhs.str} refl
-      λ {x} {y} f → hom {x} {y} f
-
--- TODO: check vibe
-gpdEndo-associative : {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
-  (γ : GpdEndoTrans H K) → NC.compPseudonatTrans {F} {H} {K} (NC.compPseudonatTrans {F} {G} {H} α β) γ
-  ≡ NC.compPseudonatTrans {F} {G} {K} α (NC.compPseudonatTrans {G} {H} {K} β γ)
-gpdEndo-associative {F} {G} {H} {K} α β γ =
-  endoTransPath {F = F} {K}
-    {α = NC.compPseudonatTrans {F} {H} {K} (NC.compPseudonatTrans {F} {G} {H} α β) γ}
-    {β = NC.compPseudonatTrans {F} {G} {K} α (NC.compPseudonatTrans {G} {H} {K} β γ)}
-    (gpdEndo-associative-raw {F} {G} {H} {K} α β γ)
+    gpdEndo-associative : lhs ≡ rhs
+    gpdEndo-associative =
+      PseudonatTrans≡ 
+        (cong WildNatTrans.N-ob gpdEndo-associative-raw)
+        λ f i → WildNatTrans.N-hom (gpdEndo-associative-raw i) f
 
 GpdEndoWildCat : WildCat (ℓ-suc ℓ-zero) (ℓ-suc ℓ-zero)
 GpdEndoWildCat = record where
   ob = GpdEndo
   Hom[_,_] = GpdEndoTrans
-  id {x = F} = NC.idPseudonatTrans F
-  _⋆_ = NC.compPseudonatTrans
+  id {x = F} = idGpdEndoTrans F
+  _⋆_ = compGpdEndoTrans
   ⋆IdL = gpdEndo-id-left
   ⋆IdR = gpdEndo-id-right
   ⋆Assoc = gpdEndo-associative

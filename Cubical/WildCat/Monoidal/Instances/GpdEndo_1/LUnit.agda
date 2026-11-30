@@ -44,7 +44,7 @@ module _ (F : GpdEndo) where
 
 module _ {F G : GpdEndo} (α : PseudonatTrans F G) where
 
-  open LU2C HGpd using () renaming (str to ⟨HGpd⟩)
+  open LU2C HGpd using () renaming (str to HGpdWC)
 
   open LU2CSyn2C HGpd
   open LU2CSyn2C GpdEndoLU2C
@@ -57,7 +57,7 @@ module _ {F G : GpdEndo} (α : PseudonatTrans F G) where
     module F = Copresheaf F
     module G = Copresheaf G
 
-  open LU2CReassoc ⟨HGpd⟩
+  open LU2CReassoc HGpdWC
 
   iMG-lUnit-hom : (idPseudonatTrans idEndo ⊗₁ α) ⋆ λ₀ G ≡ λ₀ F ⋆ α
   iMG-lUnit-hom = PseudonatTrans≡ $ makeNatTransPath 

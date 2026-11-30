@@ -12,7 +12,7 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit 
   (ℓ : Level) where
 
-open import Cubical.LU2C.Pseudofunctor using (functorParts; mkPseudofunctor)
+open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero 
@@ -36,13 +36,13 @@ module _ (F : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗lUnit-ob : GpdEndoTrans (Id ⨾₀ F) (F)
-    ⊗lUnit-ob = mkEndoTrans raw (fromStrict {F = Id ⨾₀ F} {F} {α = raw} strictGoal)
+    ⊗lUnit-ob = foldET raw (fromStrict {F = Id ⨾₀ F} {F} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str (Id ⨾₀ F)) (GpdEndo.str (F))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (Id ⨾₀ F)) (GpdEndo.str (F))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 
@@ -66,7 +66,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts _⨾₁_ ⊗lUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET _⨾₁_ ⊗lUnit-ob Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗lUnit-hom : 
       _⋆_ {x = Id ⨾₀ F} {Id ⨾₀ G} {G} 
@@ -79,7 +79,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
       where
       -- BEGIN VIBE
       -- TODO: check vibe
-      aux : ∀ {x y} (f : HGpdRaw [ x , y ])
+      aux : ∀ {x y} (f : HGpdWC [ x , y ])
         → F.F₁ f ◃ F.F-id ▹ α₀ y ∙ refl ∙ α□ f
         ≡ ((F.F□ {f = f} {id} {id} {f} refl ▹ α₀ y
           ∙ F.F₁ id ◃ α□ f) ∙ refl)
@@ -124,13 +124,13 @@ module _ (F : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts ⊗lUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET ⊗lUnit-ob Id idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗lUnit-inv : GpdEndoTrans (F) (Id ⨾₀ F)
-    ⊗lUnit-inv = mkEndoTrans raw (fromStrict {F = F} {Id ⨾₀ F} {α = raw} strictGoal)
+    ⊗lUnit-inv = foldET raw (fromStrict {F = F} {Id ⨾₀ F} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str (F)) (GpdEndo.str (Id ⨾₀ F))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F)) (GpdEndo.str (Id ⨾₀ F))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 

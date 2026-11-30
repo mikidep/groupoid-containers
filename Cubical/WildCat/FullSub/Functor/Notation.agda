@@ -6,9 +6,9 @@ open import Cubical.WildCat.Functor
 open import Reflection.InferSigmaSndProbe
 
 module Cubical.WildCat.FullSub.Functor.Notation
-  {ℓC ℓC' ℓD ℓD' : Level}
+  {ℓ ℓC ℓC' ℓD ℓD' : Level}
   {C : WildCat ℓC ℓC'}
-  {P : _}
+  {P : ℙ {ℓ = ℓ} _}
   {D : WildCat ℓD ℓD'} 
   (F : WildFunctor (FullSubWildCat C P) D)
   where

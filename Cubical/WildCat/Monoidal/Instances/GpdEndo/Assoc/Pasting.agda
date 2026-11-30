@@ -5,7 +5,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (transParts; mkPseudonatTrans)
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
 open import Cubical.Foundations.Path
 open import Cubical.WildCat.Functor using (WildFunctor)
 open import Cubical.WildCat.Base using (WildCat; _[_,_])
@@ -43,11 +43,11 @@ whisker-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type}
 whisker-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = reassoc!
 
 module Pasting (H : GpdEndo)
-  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdRaw}
-  (top : HGpdRaw [ a₀ , a₁ ]) (middle : HGpdRaw [ b₀ , b₁ ])
-  (bottom : HGpdRaw [ c₀ , c₁ ])
-  (upper₀ : HGpdRaw [ a₀ , b₀ ]) (lower₀ : HGpdRaw [ b₀ , c₀ ])
-  (upper₁ : HGpdRaw [ a₁ , b₁ ]) (lower₁ : HGpdRaw [ b₁ , c₁ ])
+  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdWC}
+  (top : HGpdWC [ a₀ , a₁ ]) (middle : HGpdWC [ b₀ , b₁ ])
+  (bottom : HGpdWC [ c₀ , c₁ ])
+  (upper₀ : HGpdWC [ a₀ , b₀ ]) (lower₀ : HGpdWC [ b₀ , c₀ ])
+  (upper₁ : HGpdWC [ a₁ , b₁ ]) (lower₁ : HGpdWC [ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 
@@ -76,7 +76,7 @@ module Pasting (H : GpdEndo)
   square = symP (compPath→Square (sym comparison))
     where
     opaque
-      unfolding GpdEndoTrans.parts mkEndoTrans transParts mkPseudonatTrans idPseudonatTrans
+      unfolding GpdEndoTrans.unfoldET foldET unfoldT foldT idPseudonatTrans
       -- TODO: check vibe
       comparison :
         pasted-image ∙ H-seq {a₀} {b₀} {c₀} upper₀ lower₀ ▹ H₁ {c₀} {c₁} bottom

@@ -15,10 +15,10 @@ open import Cubical.LU2C.Instances.Groupoids ℓ
 
 -- BEGIN VIBE
 opaque
-  unfolding LU2C.str mkLU2C
+  unfolding LU2C.str foldC
   -- TODO: check vibe
   Id : GpdEndo ℓ
-  Id = mkPseudofunctor {C = HGpd} {HGpd} (idWildFunctor _ , fromStrict record where
+  Id = foldF {C = HGpd} {HGpd} (idWildFunctor _ , fromStrict record where
     F-IdL f = refl
     F-IdR f = refl
     F-Assoc f g h = refl)

@@ -43,5 +43,5 @@ private
 
 -- TODO: check vibe
 _×_ : (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') → LU2C _ _
-C × D = mkLU2C (productParts C D)
+C × D = foldC (productParts C D)
 -- END VIBE

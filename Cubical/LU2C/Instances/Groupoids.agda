@@ -12,18 +12,17 @@ module Cubical.LU2C.Instances.Groupoids (ℓ : Level) where
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.FullSub
 
-HGpdRaw = FullSubWildCat (TypeCat ℓ) (λ X → Lift (isGroupoid X)) 
-private
-  ⟨HGpd⟩ = HGpdRaw
-  module ⟨HGpd⟩ = WildCat ⟨HGpd⟩
+HGpdWC = FullSubWildCat (TypeCat ℓ) isGroupoid 
+
+private module HGpdWC = WildCat HGpdWC
 
 open import Reflection.InferSigma using (inferΣ)
-HGpdIsGpdHom : {@(tactic inferΣ ⟨HGpd⟩.ob) a b : ⟨HGpd⟩.ob}
-  → isGroupoid (⟨HGpd⟩.Hom[ a , b ])
-HGpdIsGpdHom {b = (X , lift isGpdX)} = isGroupoidΠ λ _ → isGpdX
+HGpdIsGpdHom : {@(tactic inferΣ HGpdWC.ob) a b : HGpdWC.ob}
+  → isGroupoid (HGpdWC.Hom[ a , b ])
+HGpdIsGpdHom {b = (X , isGpdX)} = isGroupoidΠ λ _ → isGpdX
 
 HGpd : LU2C (ℓ-suc ℓ) ℓ
-HGpd = PropRestricts (TypeCat ℓ) (λ X → Lift (isGroupoid X)) 
+HGpd = PropRestricts (TypeCat ℓ) isGroupoid  
   record where
   triangle f g = sym (lUnit _)
   pentagon f g h k = cong (refl ∙_) (sym (lUnit _))
@@ -34,12 +33,12 @@ module NotHGpd where
 
 module NotHGpdFunct {ℓD ℓD' : Level} 
   {D : WildCat ℓD ℓD'} 
-  (F : WildFunctor ⟨HGpd⟩ D)
+  (F : WildFunctor HGpdWC D)
   where
 
   open import Cubical.WildCat.FullSub.Functor.Notation
     {ℓD = ℓD} {ℓD'}
     {C = TypeCat ℓ}
-    {P = λ X → Lift (isGroupoid X)}
+    {P = isGroupoid}
     {D} F
     public

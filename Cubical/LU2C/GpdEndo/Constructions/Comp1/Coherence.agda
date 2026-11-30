@@ -68,7 +68,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
     ∎
 
   -- TODO: check vibe
-  map-seq : ∀ {x y z} (f : HGpdRaw [ x , y ]) (g : HGpdRaw [ y , z ])
+  map-seq : ∀ {x y z} (f : HGpdWC [ x , y ]) (g : HGpdWC [ y , z ])
     → G.F□ (α□ (f ⋆ g))
       ∙ G₁ (α₀ x) ◃ (G₂ (F′.F-seq f g) ∙ G.F-seq (F′₁ f) (F′₁ g))
       ≡ (G₂ (F.F-seq f g) ∙ G.F-seq (F₁ f) (F₁ g)) ▹ G₁ (α₀ z)

@@ -53,12 +53,12 @@ module _
 
   -- BEGIN VIBE
   opaque
-    unfolding PseudonatTrans transParts
+    unfolding PseudonatTrans unfoldT
     PseudonatTrans≡ : {α β : PseudonatTrans {C = C} {D} F G}
-      (N-ob≡ : (transParts {F = F} {G} α) .fst .N-ob ≡ (transParts {F = F} {G} β) .fst .N-ob)
+      (N-ob≡ : (unfoldT {F = F} {G} α) .fst .N-ob ≡ (unfoldT {F = F} {G} β) .fst .N-ob)
       (N-hom≡ : ∀ {x y} (f : C.Hom[ x , y ]) → 
         PathP (λ i → F₁ f ⋆ N-ob≡ i _ ≡ N-ob≡ i _ ⋆ G₁ f)
-          ((transParts {F = F} {G} α) .fst .N-hom f) ((transParts {F = F} {G} β) .fst .N-hom f))
+          ((unfoldT {F = F} {G} α) .fst .N-hom f) ((unfoldT {F = F} {G} β) .fst .N-hom f))
       → α ≡ β
     PseudonatTrans≡ N-ob≡ N-hom≡ = Σ≡Prop 
       (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
@@ -71,10 +71,10 @@ module _
       {r : α ≡ γ}
       {s : β ≡ δ}
       → (ob□ : Square 
-        (cong N-ob (cong (λ α → transParts {F = F} {G} α .fst) p)) 
-        (cong N-ob (cong (λ α → transParts {F = F} {G} α .fst) q)) 
-        (cong N-ob (cong (λ α → transParts {F = F} {G} α .fst) r)) 
-        (cong N-ob (cong (λ α → transParts {F = F} {G} α .fst) s)))
+        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) p)) 
+        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) q)) 
+        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) r)) 
+        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) s)))
       → Square p q r s
     PseudonatTrans□ ob□ = ΣSquareProp 
       (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})

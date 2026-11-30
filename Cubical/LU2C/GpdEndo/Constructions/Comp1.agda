@@ -66,13 +66,13 @@ module _ {F F′ G G′ : GpdEndo}
 
     -- BEGIN VIBE
     opaque
-      unfolding GpdEndo.str _⨾₀_ functorParts mkPseudofunctor
-      N-ob : ∀ x → HGpdRaw [ G₀ (F₀ x) , G′₀ (F′₀ x) ]
+      unfolding GpdEndo.str _⨾₀_ unfoldF foldF
+      N-ob : ∀ x → HGpdWC [ G₀ (F₀ x) , G′₀ (F′₀ x) ]
       N-ob x = G₁ (α₀ x) ⋆ β₀ (F′₀ x)
 
 
       N-hom
-        : ∀ {x y} (f : HGpdRaw [ x , y ])
+        : ∀ {x y} (f : HGpdWC [ x , y ])
         → G₁ (F₁ f) ⋆ G₁ (α₀ y) ⋆ β₀ (F′₀ y)
           ≡ G₁ (α₀ x) ⋆ β₀ (F′₀ x) ⋆ G′₁ (F′₁ f)
       N-hom {x} {y} f =
@@ -94,7 +94,7 @@ module _ {F F′ G G′ : GpdEndo}
         -- G₁ (α₀ x) ⋆ β₀ (F′₀ x) ⋆ G′₁ (F′₁ f)
         --     ∎
 
-      str : WildNatTrans HGpdRaw HGpdRaw ⟨ F ⨾₀ G ⟩ ⟨ F′ ⨾₀ G′ ⟩
+      str : WildNatTrans HGpdWC HGpdWC ⟨ F ⨾₀ G ⟩ ⟨ F′ ⨾₀ G′ ⟩
       str = record where
         N-ob = N-ob
         N-hom = N-hom
@@ -183,9 +183,9 @@ module _ {F F′ G G′ : GpdEndo}
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str _⨾₀_ functorParts mkPseudofunctor
+    unfolding GpdEndo.str _⨾₀_ unfoldF foldF
       Goal.str
     -- TODO: check vibe
     _⨾₁_ : GpdEndoTrans (F ⨾₀ G) (F′ ⨾₀ G′)
-    _⨾₁_ = mkEndoTrans Goal.str (fromStrict {α = Goal.str} Goal.strictGoal)
+    _⨾₁_ = foldET Goal.str (fromStrict {α = Goal.str} Goal.strictGoal)
   -- END VIBE

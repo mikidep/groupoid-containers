@@ -28,7 +28,7 @@ private
 
 open LU2CSyntax {{...}}
 
-open LU2C HGpd using () renaming (str to ⟨HGpd⟩)
+open LU2C HGpd using () renaming (str to HGpdWC)
 open LU2CSyn2C HGpd
 open LU2CSyn2C GpdEndoLU2C
   

@@ -3,6 +3,9 @@ open import Cubical.Foundations.Prelude
 open import Cubical.LU2C.Base
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
+-- BEGIN VIBE
+open import Prelude.Shapes.Pentagon using (funExtPentagon)
+-- END VIBE
 
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor
@@ -49,16 +52,13 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
       open WildNatTrans β renaming (N-ob to β₀; N-hom to β□)
       open WildNatTrans γ renaming (N-ob to γ₀; N-hom to γ□)
       open WildNatTrans δ renaming (N-ob to δ₀; N-hom to δ□)
-      open import Prelude.Square
       path = congFunct WildNatTrans.N-ob _ _ 
         ∙ ∙l congFunct WildNatTrans.N-ob _ _ 
-        ∙ funExtPentagon
+        ∙ funExtPentagon (λ x → D.pentagon (α₀ x) (β₀ x) (γ₀ x) (δ₀ x))
         ∙ sym (congFunct WildNatTrans.N-ob _ _)
-        where
-        funExtPentagon = funExtSquare λ x → D.pentagon (α₀ x) (β₀ x) (γ₀ x) (δ₀ x)
     parts .MkLU2C.isLU2C .isGpdHom = isGroupoidWildNatTransGpdHom D.isGpdHom
 
   -- TODO: check vibe
   WildFunctLU2C : LU2C _ _
-  WildFunctLU2C = mkLU2C parts
+  WildFunctLU2C = foldC parts
   -- END VIBE

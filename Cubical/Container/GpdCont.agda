@@ -3,14 +3,14 @@ open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Unit
 
-open import Cubical.Container.Base
+open import Cubical.Container.Base hiding (_⇒_)
 open import Cubical.Container.Constructions as CC
 open CC.Monoidal
 open CC.Extent
 
 module Cubical.Container.GpdCont where
 
-record IsGpdCont (F : Container) : Type₁ where
+record IsGpdCont (F : Container) : Type where
   open Container F
   field
     isGpdS : isGroupoid S
@@ -45,6 +45,7 @@ module _ {F G : Container}
   open import Cubical.Reflection.RecordEquiv
   open import Cubical.Foundations.Isomorphism
   open import Cubical.Foundations.Equiv
+  open import Cubical.Container.Base using (_⇒_)
 
   isGpd⇒ : isGroupoid (F ⇒ G)
   isGpd⇒ = isOfHLevelRespectEquiv 3
@@ -60,3 +61,32 @@ module _ {F G : Container}
   isGpd⨾ = record where
     isGpdS = isGpd⟦-⟧₀ isGpdG isGpdS
     isGpdP = isGroupoidΣ isGpdP′ λ _ → isGpdP
+
+GpdContΣ = Σ _ IsGpdCont
+
+opaque
+  GpdCont : Type₁ 
+  GpdCont = GpdContΣ
+
+  foldGC : GpdContΣ → GpdCont
+  foldGC F = F
+  unfoldGC : GpdCont → GpdContΣ
+  unfoldGC F = F
+
+module GpdCont (F : GpdCont) where
+  open Σ (unfoldGC F) renaming 
+    ( fst to str
+    ; snd to isGpdCont
+    ) public
+  open Container str public
+  open IsGpdCont isGpdCont public
+
+import Cubical.Container.Base as B
+
+_⇒_ : GpdCont → GpdCont → Type
+F ⇒ G = F .str B.⇒ G .str
+  where 
+    open GpdCont
+
+module _⇒_ {F G : GpdCont} (α : F ⇒ G) where
+  open B._⇒_ α public

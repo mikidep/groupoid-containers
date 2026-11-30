@@ -14,6 +14,7 @@
 
 - Use equational reasoning unless otherwise specified for proof obligations, i.e. equations between 2-cells
 - Try using the reassoc! macro from Reflection.Reassoc whenever applicable, reverting to the manual reassoc from Prelude.Reassoc when this fails.
+    - the reassoc lemmas in separate modules should be specialised to the cases in the main files, so that they can be brought into scope with minimal noise.
 - When typechecking a module becomes too time or RAM intensive, split intensive parts out in helper modules, to better take advantage of Agda's caching.
 - Explicit usages of reassoc go in separate files to keep the proofs clean
 - When dealing with functors and the like, use my notation modules and always give local names to components on 0-, 1- and 2-cells, as in:

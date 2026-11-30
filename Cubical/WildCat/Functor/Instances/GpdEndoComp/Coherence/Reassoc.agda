@@ -42,7 +42,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
   open β using () renaming (N-ob to β₀; N-hom to β□)
   open β′ using () renaming (N-ob to β′₀; N-hom to β′□)
 
-  module Naturality {x y : WildCat.ob HGpdRaw} (f : HGpdRaw [ x , y ]) where
+  module Naturality {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ]) where
     -- TODO: check vibe
     reass₂ = reassoc source target refl
       where

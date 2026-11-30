@@ -59,19 +59,19 @@ module _
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  TransParts = Σ (WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)) IsPseudonat
+  PseudonatTransΣ = Σ (WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)) IsPseudonat
   opaque
     -- TODO: check vibe
     PseudonatTrans : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
-    PseudonatTrans = TransParts
+    PseudonatTrans = PseudonatTransΣ
 
 module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} {F G : Pseudofunctor C D} where
   opaque
     unfolding PseudonatTrans
     -- TODO: check vibe
-    mkPseudonatTrans : TransParts F G → PseudonatTrans F G
-    mkPseudonatTrans α = α
+    foldT : PseudonatTransΣ F G → PseudonatTrans F G
+    foldT α = α
     -- TODO: check vibe
-    transParts : PseudonatTrans F G → TransParts F G
-    transParts α = α
+    unfoldT : PseudonatTrans F G → PseudonatTransΣ F G
+    unfoldT α = α
   -- END VIBE

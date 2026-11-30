@@ -15,8 +15,8 @@ open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero using (idPseudo
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp where
 
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (transParts; mkPseudonatTrans)
-open import Cubical.LU2C.Pseudofunctor using (functorParts; mkPseudofunctor)
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
+open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.WildCat.Base using (_[_,_])
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
@@ -35,8 +35,8 @@ import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence as Coherence
 -- BEGIN VIBE
 -- TODO: check vibe
 opaque
-  unfolding GpdEndo.str functorParts mkPseudofunctor GpdEndoTrans.parts _⨾₀_ _⨾₁_ mkEndoTrans idPseudonatTrans compPseudonatTrans
-    transParts mkPseudonatTrans
+  unfolding GpdEndo.str unfoldF foldF GpdEndoTrans.unfoldET _⨾₀_ _⨾₁_ foldET idPseudonatTrans compPseudonatTrans
+    unfoldT foldT
   compWild : WildFunctor (GpdEndoWildCat × GpdEndoWildCat) GpdEndoWildCat
   compWild .F-ob = uncurry _⨾₀_
   compWild .F-hom {F , G} {F′ , G′} = uncurry (_⨾₁_ {F = F} {F′} {G} {G′})
@@ -53,7 +53,7 @@ opaque
       ; F₂ to G₂
       )
     -- TODO: check vibe
-    goal : ∀ {x y} (f : HGpdRaw [ x , y ])
+    goal : ∀ {x y} (f : HGpdWC [ x , y ])
       → G₁ (F₁ f) ◃ G.F-id ∙ refl
       ≡ ((sym (G.F-seq (F₁ f) id)
         ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl)

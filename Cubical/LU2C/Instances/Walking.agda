@@ -85,5 +85,5 @@ module _ where
 
   -- TODO: check vibe
   Walking : LU2C ℓ-zero ℓ-zero
-  Walking = mkLU2C walkingParts
+  Walking = foldC walkingParts
   -- END VIBE

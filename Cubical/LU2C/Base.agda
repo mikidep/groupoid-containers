@@ -11,7 +11,7 @@ module Cubical.LU2C.Base where
 
 open import Cubical.Foundations.GroupoidLaws
 
-module _ {ℓC ℓC'} {WC : WildCat ℓC ℓC'} where
+module _ {ℓ ℓ'} {WC : WildCat ℓ ℓ'} where
   open WildCat WC using (ob; Hom[_,_])
   open NotWC WC
 
@@ -27,62 +27,57 @@ module _ {ℓC ℓC'} {WC : WildCat ℓC ℓC'} where
     where
     open import Prelude.Square
 
-module _ {ℓC ℓC'} (WC : WildCat ℓC ℓC') where
+module _ {ℓ ℓ'} (WC : WildCat ℓ ℓ') where
   open WildCat WC using (ob; Hom[_,_])
   open NotWC WC
 
-  record IsLU2C : Type (ℓ-max ℓC ℓC') where
+  record IsLU2C : Type (ℓ-max ℓ ℓ') where
     field
-      triangle  : {a b c : ob}
-                  (f : Hom[ a , b ]) (g : Hom[ b , c ])
-                  → ⋆Assoc f id g ∙ f ◃ ⋆IdL g
-                    ≡ ⋆IdR f ▹ g
-      pentagon  : {a b c d e : ob}
-                  (f : Hom[ a , b ]) (g : Hom[ b , c ])
-                  (h : Hom[ c , d ]) (i : Hom[ d , e ])
-                  → ⋆Assoc f g h ▹ i
-                      ∙ ⋆Assoc f (g ⋆ h) i ∙ f ◃ ⋆Assoc g h i
-                    ≡ ⋆Assoc (f ⋆ g) h i ∙ ⋆Assoc f g (h ⋆ i)
-      isGpdHom : ∀ {a b} → isGroupoid (Hom[ a , b ])
+      triangle : {x y z : ob}
+        (f : Hom[ x , y ]) (g : Hom[ y , z ])
+        → ⋆Assoc f id g 
+          ∙ f ◃ ⋆IdL g
+          ≡ ⋆IdR f ▹ g
+      pentagon : {x y z u v : ob}
+        (f : Hom[ x , y ]) (g : Hom[ y , z ])
+        (h : Hom[ z , u ]) (i : Hom[ u , v ])
+        → ⋆Assoc f g h ▹ i
+          ∙ ⋆Assoc f (g ⋆ h) i 
+          ∙ f ◃ ⋆Assoc g h i
+          ≡ ⋆Assoc (f ⋆ g) h i 
+          ∙ ⋆Assoc f g (h ⋆ i)
+      isGpdHom : ∀ {x y} → isGroupoid (Hom[ x , y ])
 
-module _ (ℓC ℓC' : Level) where
+module _ (ℓ ℓ' : Level) where
+
+  LU2CΣ = Σ (WildCat ℓ ℓ') IsLU2C
   opaque
-    LU2C : Type (ℓ-suc (ℓ-max ℓC ℓC')) 
-    LU2C = Σ (WildCat ℓC ℓC') IsLU2C
+    LU2C : Type (ℓ-suc (ℓ-max ℓ ℓ')) 
+    LU2C = LU2CΣ
 
-module _ {ℓC ℓC' : Level} where
-  record MkLU2C : Type (ℓ-suc (ℓ-max ℓC ℓC')) where
-    field
-      str : WildCat ℓC ℓC'
-      isLU2C : IsLU2C str
-
-  opaque 
+module _ {ℓ ℓ' : Level} where
+  open import Cubical.Foundations.Function
+  opaque
     unfolding LU2C
-    mkLU2C : MkLU2C → LU2C ℓC ℓC'
-    mkLU2C mk = record where
-      open MkLU2C mk renaming (str to fst; isLU2C to snd)
+    foldC : LU2CΣ ℓ ℓ' → LU2C ℓ ℓ'
+    foldC = idfun _
+    unfoldC : LU2C ℓ ℓ' → LU2CΣ ℓ ℓ'
+    unfoldC = idfun _
 
-  module LU2C (lu2c : LU2C ℓC ℓC') where
-    opaque 
-      unfolding LU2C
-      -- open Σ lu2c renaming (fst to str; snd to isLU2C) public
-      str : WildCat ℓC ℓC'
-      str = lu2c .fst
-      isLU2C : IsLU2C str
-      isLU2C = lu2c .snd
+  module LU2C (lu2c : LU2C ℓ ℓ') where
+    open Σ (unfoldC lu2c) 
+      renaming (fst to str; snd to isLU2C) public
     open WildCat str public
     open IsLU2C isLU2C public
 
-module _ {ℓC ℓC' : Level} where
-
 open LU2C
 
-module _ {ℓC ℓC' : Level} where
+module _ {ℓ ℓ' : Level} where
   -- Helpful syntax/notation
-  _[_,_] : (C : LU2C ℓC ℓC') → (x y : C .ob) → Type ℓC'
+  _[_,_] : (C : LU2C ℓ ℓ') → (x y : C .ob) → Type ℓ'
   _[_,_] = Hom[_,_]
 
-module Not2C {ℓC ℓC'} (C : LU2C ℓC ℓC') where
+module Not2C {ℓ ℓ'} (C : LU2C ℓ ℓ') where
   instance
     NotC : Notation (str C)
     NotC = record { }

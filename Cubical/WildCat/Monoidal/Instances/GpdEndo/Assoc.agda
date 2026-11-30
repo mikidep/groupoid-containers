@@ -12,7 +12,7 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc
   (ℓ : Level) where
 
-open import Cubical.LU2C.Pseudofunctor using (functorParts; mkPseudofunctor)
+open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
@@ -41,13 +41,13 @@ module _ (F G H : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗assoc-ob : GpdEndoTrans (F ⨾₀ (G ⨾₀ H)) ((F ⨾₀ G) ⨾₀ H)
-    ⊗assoc-ob = mkEndoTrans raw (fromStrict {F = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} {α = raw} strictGoal)
+    ⊗assoc-ob = foldET raw (fromStrict {F = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str (F ⨾₀ (G ⨾₀ H))) (GpdEndo.str ((F ⨾₀ G) ⨾₀ H))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F ⨾₀ (G ⨾₀ H))) (GpdEndo.str ((F ⨾₀ G) ⨾₀ H))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 
@@ -104,7 +104,7 @@ module _ {F G H F′ G′ H′ : GpdEndo}
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts _⨾₁_ ⊗assoc-ob idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET _⨾₁_ ⊗assoc-ob idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗assoc-hom :
       _⋆_ {x = F ⨾₀ (G ⨾₀ H)} {F′ ⨾₀ (G′ ⨾₀ H′)} {(F′ ⨾₀ G′) ⨾₀ H′}
@@ -131,18 +131,18 @@ module _ {F G H F′ G′ H′ : GpdEndo}
       module target = GpdEndoTrans {F = (F ⨾₀ G) ⨾₀ H} {(F′ ⨾₀ G′) ⨾₀ H′} target
 
       -- TODO: check vibe
-      Hβ : (X : WildCat.ob HGpdRaw)
-        → HGpdRaw [ H.F₀ (G₀ (F′₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
+      Hβ : (X : WildCat.ob HGpdWC)
+        → HGpdWC [ H.F₀ (G₀ (F′₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
       Hβ X = WildFunctor.F-hom H.str {G₀ (F′₀ X)} {G′₀ (F′₀ X)} (β₀ (F′₀ X))
 
       -- TODO: check vibe
-      HGα : (X : WildCat.ob HGpdRaw)
-        → HGpdRaw [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G₀ (F′₀ X)) ]
+      HGα : (X : WildCat.ob HGpdWC)
+        → HGpdWC [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G₀ (F′₀ X)) ]
       HGα X = WildFunctor.F-hom H.str {G₀ (F₀ X)} {G₀ (F′₀ X)} (G₁ (α₀ X))
 
       -- TODO: check vibe
-      Hαβ : (X : WildCat.ob HGpdRaw)
-        → HGpdRaw [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
+      Hαβ : (X : WildCat.ob HGpdWC)
+        → HGpdWC [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
       Hαβ X = WildFunctor.F-hom H.str {G₀ (F₀ X)} {G′₀ (F′₀ X)}
         (G₁ (α₀ X) ⋆ β₀ (F′₀ X))
 
@@ -155,7 +155,7 @@ module _ {F G H F′ G′ H′ : GpdEndo}
       component : ∀ x → source.N-ob x ≡ target.N-ob x
       component x = sym (H-comparison x) ▹ γ₀ (G′₀ (F′₀ x))
 
-      module _ {x y : WildCat.ob HGpdRaw} (f : HGpdRaw [ x , y ]) where
+      module _ {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ]) where
         private
           module Paste = Pasting H
             {a₀ = G₀ (F₀ x)} {b₀ = G₀ (F′₀ x)} {c₀ = G′₀ (F′₀ x)}
@@ -244,13 +244,13 @@ module _ (F G H : GpdEndo) where
 
   -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str functorParts mkPseudofunctor _⨾₀_ mkEndoTrans transParts mkPseudonatTrans GpdEndoTrans.parts ⊗assoc-ob idPseudonatTrans compPseudonatTrans
+    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET ⊗assoc-ob idPseudonatTrans compPseudonatTrans
     -- TODO: check vibe
     ⊗assoc-inv : GpdEndoTrans ((F ⨾₀ G) ⨾₀ H) (F ⨾₀ (G ⨾₀ H))
-    ⊗assoc-inv = mkEndoTrans raw (fromStrict {F = (F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} {α = raw} strictGoal)
+    ⊗assoc-inv = foldET raw (fromStrict {F = (F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} {α = raw} strictGoal)
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdRaw HGpdRaw (GpdEndo.str ((F ⨾₀ G) ⨾₀ H)) (GpdEndo.str (F ⨾₀ (G ⨾₀ H)))
+      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str ((F ⨾₀ G) ⨾₀ H)) (GpdEndo.str (F ⨾₀ (G ⨾₀ H)))
       raw .N-ob _ = idfun _
       raw .N-hom _ = refl
 

@@ -12,15 +12,15 @@ open import Cubical.WildCat.FullSub
 
 private
   variable
-    ℓC ℓC' ℓD ℓD' : Level
+    ℓ ℓC ℓC' : Level
 
 module _ 
   (WC : WildCat ℓC ℓC')
-  (P : ℙ (WC .WildCat.ob))
+  (P : ℙ {ℓ = ℓ} (WC .WildCat.ob))
   (restricts : IsLU2C (FullSubWildCat WC P))
   where
 
   PropRestricts : LU2C _ _
-  PropRestricts = mkLU2C record where
-    str = FullSubWildCat WC P
-    isLU2C = restricts
+  PropRestricts = foldC record where
+    fst = FullSubWildCat WC P
+    snd = restricts
