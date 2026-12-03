@@ -43,7 +43,7 @@ assoc-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = 
 -- END VIBE
 -- BEGIN VIBE
 opaque
-  unfolding unfoldET foldET unfoldT
+  unfolding foldET
   -- TODO: check vibe
   gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G)
     → compGpdEndoTrans (idGpdEndoTrans F) α ≡ α

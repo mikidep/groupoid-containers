@@ -137,6 +137,7 @@ module _ {F G : GpdEndo} where
 
 module _ (F G : GpdEndo) where
   GpdEndoTrans = PseudonatTrans F G
+  GpdEndoTransΣ = PseudonatTransΣ F G
 
 module _ {F G : GpdEndo} where
   open GpdEndoTransConv

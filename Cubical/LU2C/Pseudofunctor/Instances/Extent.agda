@@ -1,144 +1,119 @@
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
+open import Cubical.Container.Base using (Container)
 open import Cubical.Container.GpdCont
 open import Cubical.Container.Constructions as CC
 
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 open import Cubical.LU2C.Instances.GpdCont
 open import Cubical.LU2C.Instances.GpdEndo ℓ-zero
 open import Cubical.LU2C.GpdEndo.Base ℓ-zero
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
 
 module Cubical.LU2C.Pseudofunctor.Instances.Extent where
 
 open import Cubical.WildCat.Functor
 open import Cubical.Foundations.HLevels
 
--- open WildFunctor
-open CC.Extent
+-- open import Cubical.WildCat.AsLU2C.Instances
 
-Ext-ob : GpdCont → GpdEndo
-Ext-ob F = foldEF record where
-  private module F = GpdCont F
-  open F using (S; P; isGpdS; isGpdP)
-  fst = record where
-    F-ob (X , isGpdX) = record where
-      fst = ⟦ F.str ⟧₀ X
-      snd = isGpd⟦-⟧₀ F.isGpdCont isGpdX
-    F-hom = ⟦ F.str ⟧₁
-    F-id = refl
-    F-seq f g = refl
-  snd = record where
-    F-IdL f = refl
-    F-IdR f = refl
-    F-Assoc f g h = refl
+-- open Not2C GpdContLU2C
+-- open Not2C GpdEndoLU2C
 
-module _ {F G : GpdCont} (α : F ⇒ G) where
-  private module F = GpdCont F
-  private module G = GpdCont G
-  open G using () renaming 
-    ( S to S′
-    ; P to P′
-    )
-  open _⇒_ α
-    
+open CC.Extent hiding (Ext₁)
+
+module ExtentComps where
   open import Prelude.Utils
   open import Prelude.ExtraGpdLaws
 
-  -- open import Cubical.LU2C.Pseudofunctor using (unfoldF)
-  -- opaque
-  --   unfolding GpdEndo.str unfoldF foldEF
+  open import Cubical.WildCat.Instances.GpdEndo using
+    ( gpdEndo-id-left
+    ; gpdEndo-id-right
+    ; gpdEndo-associative
+    )
+  opaque
+    unfolding foldC foldEF foldET foldGC
+      gpdEndo-id-left
+      gpdEndo-id-right
+      gpdEndo-associative
+      PseudonatTrans≡
 
-  Ext-hom : GpdEndoTrans (Ext-ob F) (Ext-ob G)
-  Ext-hom = foldET pack
-    where
-    open WildNatTrans
-    open GpdEndo using (str)
-    opaque
-      unfolding foldEF
-      pack : Σ (WildNatTrans _ _ (str (Ext-ob F)) (str (Ext-ob G))) IsGpdEndoTrans
-      pack .fst .N-ob (X , _) (s , px) = σ s , π s » px
+    ⟨_⟩ : GpdCont → Container
+    ⟨ F ⟩ = unfoldGC F .fst
+      -- F.str where module F = GpdCont F
+
+    ⟦_⟧ : GpdCont → GpdEndo
+    ⟦ F ⟧ = foldEF record where
+      private module F = GpdCont F
+      open F using (S; P; isGpdS; isGpdP)
+      fst = record where
+        F-ob (X , isGpdX) = record where
+          fst = ⟦ ⟨ F ⟩ ⟧₀ X
+          snd = isGpd⟦-⟧₀ F.isGpdCont isGpdX
+        F-hom = ⟦ ⟨ F ⟩ ⟧₁
+        F-id = refl
+        F-seq f g = refl
+      snd = record where
+        F-IdL f = refl
+        F-IdR f = refl
+        F-Assoc f g h = refl
+
+    Ext₁ : {F G : GpdCont} (α : F ⇒ G) → GpdEndoTrans ⟦ F ⟧ ⟦ G ⟧
+    Ext₁ {F} {G} α = foldET pack
+      where
+      open _⇒_ α
+      open WildNatTrans
+      pack : Σ _ (IsGpdEndoTrans {F = ⟦ F ⟧} {G = ⟦ G ⟧})
+      pack .fst .N-ob (X , _) = CC.Extent.Ext₁ α X
       pack .fst .N-hom f = refl
       pack .snd = record where
         N-hom-id {x} = sym (lUnit _)
         N-hom-seq f g = ∙l lUnit _ 
 
--- open import Cubical.LU2C.Pseudofunctor
--- open Pseudofunctor using (str; isPseudofunctor)
--- open import Cubical.WildCat.Functor using (WildFunctor)
--- open import Cubical.WildCat.NaturalTransformation.Base
--- using () renaming (makeNatTransPath to WNatTrans≡)
--- open WildFunctor
--- open IsPseudofunctor
--- open import Cubical.Foundations.Path
+    private module M = CC.Morphisms
 
-open import Cubical.LU2C.Base using (foldC)
-opaque
-  unfolding foldC GpdCont
+    -- Give both transformations before refl: their projections agree, but
+    -- Agda cannot infer the transformations by identifying those projections.
+    F-id : {F : GpdCont} → Ext₁ (M.id {unfoldGC F .fst}) ≡ idGpdEndoTrans ⟦ F ⟧
+    F-id {F} = PseudonatTrans≡
+      {α = Ext₁ (M.id {unfoldGC F .fst})} {β = idGpdEndoTrans ⟦ F ⟧}
+      refl λ _ → refl
 
-  Extent : Pseudofunctor GpdContLU2C GpdEndoLU2C
-  Extent = foldF record where
-    fst = record  where
-      F-ob = Ext-ob
-      F-hom = Ext-hom
-      F-id = ?
-      F-seq = ?
-    snd = ?
+    F-seq : {F G H : GpdCont} (α : F ⇒ G) (β : G ⇒ H)
+      → Ext₁ (α M.⋆ β) ≡ compGpdEndoTrans (Ext₁ α) (Ext₁ β)
+    F-seq α β = PseudonatTrans≡
+      {α = Ext₁ (α M.⋆ β)} {β = compGpdEndoTrans (Ext₁ α) (Ext₁ β)}
+      refl λ _ → lUnit refl
+    
+    open import Cubical.Foundations.Path
+    open import Prelude.Square
 
--- Extent .str .F-ob = Ext-ob
--- Extent .str .F-hom = Ext-hom
--- Extent .str .F-id = CPsh.PseudonatTrans≡ (WNatTrans≡ refl (λ _ → refl))
--- Extent .str .F-seq _ _ = CPsh.PseudonatTrans≡ (WNatTrans≡ refl (λ _ → lUnit refl))
--- Extent .isPseudofunctor .F-IdL = PathP→compPathL (CPsh.PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl))
--- Extent .isPseudofunctor .F-IdR = PathP→compPathL (CPsh.PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl))
--- Extent .isPseudofunctor .F-Assoc = CPsh.PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl)
---
--- module _ {F G : GpdCont} (α : F ⇒ G) where
--- open GpdCont F
--- open GpdCont G using ()
---   renaming (
---     S to S′
---   ; P to P′
---   )
---
--- open import Cubical.Foundations.Isomorphism
--- open import Cubical.WildCat.Functor using (WildNatTrans)
--- open Iso
--- open WildNatTrans
--- open import Cubical.Foundations.HLevels
--- open import Cubical.Foundations.Structure using (⟨_⟩)
---
--- open Copresheaf (Ext-ob F)
---   using ()
---   renaming (
---     F₀ to ⟦F⟧;
---     F₁ to ⟦F⟧₁
---   )
--- open Copresheaf (Ext-ob G)
---   using ()
---   renaming (
---     F₀ to ⟦G⟧;
---     F₁ to ⟦G⟧₁
---   )
---
--- Ext-hom-inv :
---   CPsh.PseudonatTrans (Ext-ob F) (Ext-ob G)
---   → F ⇒ G
--- Ext-hom-inv α = CMor σ π
---   where
---   米→ :
---     (A : HGpd.ob)
---     → (∀ (X : HGpd.ob) → (HGpd.Hom[ A , X ]) → ⟨ ⟦G⟧ X ⟩)
---     → ⟨ ⟦G⟧ A ⟩
---   米→ A nat = nat A (idfun _)
---   goal : ∀ (s : S) → Σ S′ (λ σs → P′ σs → P s)
---   goal s =
---     米→
---       (P s , isGpdP)
---       λ X FP→X → α .fst .N-ob X (s , FP→X)
---   σ = goal » fst
---   π = goal » snd
---
+    str : WildFunctor (unfoldC GpdContLU2C .fst) (unfoldC GpdEndoLU2C .fst)
+    str = record where
+      F-ob = ⟦_⟧
+      F-hom = Ext₁
+      F-id = F-id
+      F-seq = F-seq
+
+    isPseudofunctor : IsPseudofunctor str
+    isPseudofunctor = record where
+      F-IdL α = PathP→compPathL
+        (PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl))
+      F-IdR α = PathP→compPathL
+        (PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl))
+      F-Assoc α β γ = 
+        PseudonatTrans□ (funExtSquare λ X → funExtSquare λ x → refl)
+
+Extent : Pseudofunctor GpdContLU2C GpdEndoLU2C
+Extent = foldF record where
+  open ExtentComps using () renaming
+    ( str to fst
+    ; isPseudofunctor to snd
+    )
+
 -- open import Cubical.Functions.FunExtEquiv
 -- open import Cubical.Data.Sigma
 -- open import Cubical.Foundations.Path
