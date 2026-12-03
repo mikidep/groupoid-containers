@@ -18,11 +18,6 @@ module Cubical.LU2C.Pseudofunctor.Instances.Extent where
 open import Cubical.WildCat.Functor
 open import Cubical.Foundations.HLevels
 
--- open import Cubical.WildCat.AsLU2C.Instances
-
--- open Not2C GpdContLU2C
--- open Not2C GpdEndoLU2C
-
 open CC.Extent hiding (Ext₁)
 
 module ExtentComps where
@@ -43,7 +38,6 @@ module ExtentComps where
 
     ⟨_⟩ : GpdCont → Container
     ⟨ F ⟩ = unfoldGC F .fst
-      -- F.str where module F = GpdCont F
 
     ⟦_⟧ : GpdCont → GpdEndo
     ⟦ F ⟧ = foldEF record where
@@ -114,63 +108,3 @@ Extent = foldF record where
     ; isPseudofunctor to snd
     )
 
--- open import Cubical.Functions.FunExtEquiv
--- open import Cubical.Data.Sigma
--- open import Cubical.Foundations.Path
--- isIso-Ext-hom : isIso (Ext-hom {F} {G})
--- isIso-Ext-hom .fst = Ext-hom-inv
--- isIso-Ext-hom .snd .fst α =
---   CPsh.PseudonatTrans≡ (WNatTrans≡
---     (funExt₂ λ {
---       X (s , v) →
---         sym (α□ v ≡$ (s , idfun _))
---     })
---     λ {X} {Y} f →
---       funExtSquare λ {
---         (s , v) →
---           let
---             Ps : hGroupoid _
---             Ps = P s , isGpdP
---             F₁v = ⟦F⟧₁ {x = Ps} {y = X} v
---             goal : α□ (v » f) ≡
---               F₁v ◃ α□ f ∙ α□ v ▹ ⟦G⟧₁ f
---             goal =
---                 α□ (v » f)
---               ≡⟨ rUnit _ ⟩
---                 α□ (v » f) ∙ refl
---               ≡⟨ α .snd .N-hom-seq v f ⟩
---                 refl ∙ F₁v ◃ α□ f ∙ α□ v ▹ ⟦G⟧₁ f
---               ≡⟨ sym (lUnit _ ) ⟩
---                 F₁v ◃ α□ f ∙ α□ v ▹ ⟦G⟧₁ f
---               ∎
---           in flipSquare 
---             {a₀₁ = α₀ Y (s , v » f)}
---             (compPathR→PathP∙∙ (
---             sym (α□ (v » f)) ≡$ (s , idfun (P s))
---           ≡⟨ cong (λ p → sym p ≡$ (s , idfun (P s))) goal ⟩
---             sym (F₁v ◃ α□ f ∙ α□ v ▹ ⟦G⟧₁ f)
---               ≡$ (s , idfun (P s))
---           ≡⟨ cong sym (congFunct (λ f → f (s , idfun (P s)))
---               (F₁v ◃ α□ f) (α□ v ▹ ⟦G⟧₁ f)) ⟩
---             sym (
---               (F₁v ◃ α□ f ≡$ (s , idfun (P s)))
---               ∙ (α□ v ▹ ⟦G⟧₁ f ≡$ (s , idfun (P s)))
---             )
---           ≡⟨ symDistr _ _ ⟩
---             sym (α□ v ▹ ⟦G⟧₁ f ≡$ (s , idfun (P s)))
---             ∙ sym (F₁v ◃ α□ f ≡$ (s , idfun (P s)))
---           ∎
---         ))
---       }
---     )
---   where
---   open import Cubical.Foundations.Path
---   open CPsh.IsPseudonat
---   α₀ = α .fst .N-ob
---   α□ = α .fst .N-hom
--- isIso-Ext-hom .snd .snd (CMor σ π) = refl
---
--- open import Cubical.Foundations.Equiv
---
--- Ext-hom-equiv : isEquiv (Ext-hom {F} {G})
--- Ext-hom-equiv = isIsoToIsEquiv isIso-Ext-hom

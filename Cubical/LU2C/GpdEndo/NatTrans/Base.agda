@@ -27,6 +27,9 @@ module _ {F G : GpdEndo} where
     ; F₂ to G₂
     )
 
+  open WildCat HGpdWC using () renaming
+    (Hom[_,_] to HGpd[_,_])
+
   record IsGpdEndoTrans (α : WildNatTrans _ _ F.str G.str) 
     : Type (ℓ-suc ℓ) where
     open WildNatTrans α using ()
@@ -37,36 +40,14 @@ module _ {F G : GpdEndo} where
           ∙ α₀ x ◃ G.F-id 
           ≡ F.F-id ▹ α₀ x 
       N-hom-seq : ∀ {x y z} 
-        (f : WildCat.Hom[_,_] HGpdWC x y)
-        (g : WildCat.Hom[_,_] HGpdWC y z)
+        (f : HGpd[ x , y ])
+        (g : HGpd[ y , z ])
         → α□ (f ⋆ g)
           ∙ α₀ x ◃ G.F-seq f g
           ≡ F.F-seq f g ▹ α₀ z
           ∙ F₁ f ◃ α□ g
           ∙ α□ f ▹ G₁ g
 
-  record IsGpdEndoTransSquare (α : WildNatTrans _ _ F.str G.str) 
-    : Type (ℓ-suc ℓ) where
-    open WildNatTrans α using ()
-      renaming (N-ob to α₀; N-hom to α□)
-    field
-      N-hom-id : ∀ {x} 
-        → Square 
-          (α□ (id {x = x .fst})) 
-          refl 
-          (F.F-id ▹ α₀ x) 
-          (α₀ x ◃ G.F-id) 
-      N-hom-seq : ∀ {x y z} 
-        (f : WildCat.Hom[_,_] HGpdWC x y)
-        (g : WildCat.Hom[_,_] HGpdWC y z)
-        → Hex
-          (α□ (f ⋆ g))
-          (α₀ x ◃ G.F-seq f g)
-          refl
-          (F.F-seq f g ▹ α₀ z)
-          (F₁ f ◃ α□ g)
-          (α□ f ▹ G₁ g)
-    
   module GpdEndoTransConv {α : WildNatTrans _ _ F.str G.str} where
     open WildNatTrans α using ()
       renaming (N-ob to α₀; N-hom to α□)

@@ -3,8 +3,10 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Equiv
 
-open import Cubical.Container.Base using (CMor′)
+
+open import Cubical.Container.Base using (CMor; CMor′)
 open import Cubical.Container.GpdCont
 
 open import Cubical.LU2C.Base
@@ -14,6 +16,12 @@ open import Cubical.LU2C.GpdEndo.Base ℓ-zero
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 open import Cubical.LU2C.Pseudofunctor.Instances.Extent 
 open import Cubical.LU2C.Instances.Groupoids ℓ-zero
+
+open import Cubical.Foundations.GroupoidLaws
+open import Cubical.Foundations.Path
+open import Cubical.Functions.FunExtEquiv
+open import Cubical.WildCat.AsLU2C.Instances
+open NotHGpd
 
 module Cubical.LU2C.Pseudofunctor.Instances.Extent.FullyFaithful
   {F G : GpdCont} 
@@ -73,42 +81,57 @@ opaque
       -- TODO: look into this
 
   -- Because opaque does not unfold in types
-  FullyFaithful-stmt : Type₁
-  FullyFaithful-stmt = isIso (Ext₁ {F} {G})
+  FullyFaithfulIso-stmt : Type₁
+  FullyFaithfulIso-stmt = isIso (Ext₁ {F} {G})
 
   open import Cubical.Data.Sigma
 
-  isIso-Ext₁ : FullyFaithful-stmt
+  isIso-Ext₁ : FullyFaithfulIso-stmt
   isIso-Ext₁ .fst = Ext₁⁻
   isIso-Ext₁ .snd .fst α = PseudonatTrans≡ 
-    (funExt₂ λ {
-      X (s , px) → sym (α□ px ≡$ (s , idfun _))
-    }) 
+    (funExt₂ λ { X (s , px) → sym (α□ px ≡$ (s , idfun _)) }) 
     λ {X} {Y} f → funExtSquare λ x → let
       s , px = x
       αPs = α₀ (P s , F.isGpdP)
       s,id = s , idfun (P s)
-      goal : Square
-        -- (cong (⟦G⟧₁ px) (α□ f ≡$ s,id))
-        (α□ f ≡$ (s , px))
-        (refl {x = ⟦G⟧₁ {isx = F.isGpdP} (px » f) (αPs s,id)})
-        (α□ (px » f) ≡$ s,id)
-        (cong (⟦G⟧₁ f) (α□ px ≡$ s,id))
-      goal = ?
+      goal' : Square
+        (⟦F⟧₁ {isx = F.isGpdP} px ◃ α□ f)
+        refl -- αPs ⋆ ⟦G⟧₁ (px » f)
+        (α□ (px » f))
+        (α□ px ▹ ⟦G⟧₁ f)
+      goal' = N-hom-seq-superstrict px f
+      goal = funExtSquare⁻ goal' s,id
       in symP goal
-        
     where
-    open import Cubical.Foundations.GroupoidLaws
-    open import Cubical.Foundations.Path
-    open import Cubical.Functions.FunExtEquiv
-    open import Cubical.WildCat.AsLU2C.Instances
-    open NotHGpd
+    open import Cubical.WildCat.Base
+    open WildCat HGpdWC using () renaming
+      (Hom[_,_] to HGpd[_,_])
     open import Prelude.Square
     open import Prelude.Utils
-    open GpdEndoTrans α using () renaming
+    module α = GpdEndoTrans α
+    open α using () renaming
       ( N-ob to α₀
       ; N-hom to α□
       )
-  isIso-Ext₁ .snd .snd = {! !}
+    -- TODO: We will generalise, we must generalise
+    N-hom-seq-superstrict : ∀ {x y z} 
+      (f : HGpd[ x , y ])
+      (g : HGpd[ y , z ])
+      → Square
+        (⟦F⟧₁ f ◃ α□ {y = z} g)
+        (refl {x = α₀ x ⋆ ⟦G⟧₁ (f ⋆ g)})
+        (α□ (f ⋆ g))
+        (α□ {y = y} f ▹ ⟦G⟧₁ g)
+    N-hom-seq-superstrict {x} {y} {z} f g = compPath→Square goal where 
+      goal : 
+        α□ (f ⋆ g) ∙ refl
+        ≡ ⟦F⟧₁ f ◃ α□ {y = z} g ∙ α□ {x} {y} f ▹ ⟦G⟧₁ g 
+      goal = α.N-hom-seq f g ∙ sym (lUnit _) 
 
+  isIso-Ext₁ .snd .snd (CMor σ π) = refl
 
+  FullyFaithful-stmt : Type₁
+  FullyFaithful-stmt = isEquiv (Ext₁ {F} {G})
+
+  Ext₁-equiv : FullyFaithful-stmt
+  Ext₁-equiv = isIsoToIsEquiv isIso-Ext₁
