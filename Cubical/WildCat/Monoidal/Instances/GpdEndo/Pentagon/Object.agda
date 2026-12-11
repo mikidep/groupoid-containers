@@ -72,10 +72,10 @@ module Object (F G H K : GpdEndo) where
       sᵧ = GHK.str .F-hom {Fy} {Fy} id
       tₓ = K.str .F-hom {HGFx} {HGFx} id
       tᵧ = K.str .F-hom {HGFy} {HGFy} id
-      A = fst (K.F₀ HGFx)
-      B = fst (K.F₀ HGFy)
-      A′ = fst (GHK.F₀ Fx)
-      B′ = fst (GHK.F₀ Fy)
+      A = Carrier (K.F₀ HGFx)
+      B = Carrier (K.F₀ HGFy)
+      A′ = Carrier (GHK.F₀ Fx)
+      B′ = Carrier (GHK.F₀ Fy)
       p = GHK.F-seq Ff id
       q = GHK.F-seq id Ff
       r = K.F-seq HGFf id
@@ -95,7 +95,7 @@ module Object (F G H K : GpdEndo) where
             (λ i z → K.str .F-id {HGFy} i (GHK.str .F-id {Fy} i (Kf z)))
             (λ i z → Kf (K.str .F-id {HGFx} i (GHK.str .F-id {Fx} i z)))
           sq = cancel-mapped-ids
-            {A = K.F₀ HGFx .fst} {B = K.F₀ HGFy .fst}
+            {A = Carrier (K.F₀ HGFx)} {B = Carrier (K.F₀ HGFy)}
             {f = Kf} {a = sₓ} {a′ = tₓ} {b = sᵧ} {b′ = tᵧ}
             {p = (sym p ∙ refl ∙ q) ∙ refl} {q = (sym r ∙ refl ∙ s) ∙ refl}
             (GHK.str .F-id {Fx}) (GHK.str .F-id {Fy})

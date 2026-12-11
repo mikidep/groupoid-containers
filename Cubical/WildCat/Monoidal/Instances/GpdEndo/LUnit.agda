@@ -89,7 +89,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
         sym (F.F-seq f id) ▹ α₀ y
         ∙ F.F-seq id f ▹ α₀ y
         ∙ (F.F-id ▹ F.F₁ f ▹ α₀ y ∙ α□ f)
-            ≡⟨ ∙l ∙l sym (whisk-interchange (F.F-id {x = x .fst}) (α□ f)) ⟩
+            ≡⟨ ∙l ∙l sym (whisk-interchange (F.F-id {x = x}) (α□ f)) ⟩
         sym (F.F-seq f id) ▹ α₀ y
         ∙ F.F-seq id f ▹ α₀ y
         ∙ (F.F₁ id ◃ α□ f ∙ F.F-id ▹ α₀ x ▹ G.F₁ f)

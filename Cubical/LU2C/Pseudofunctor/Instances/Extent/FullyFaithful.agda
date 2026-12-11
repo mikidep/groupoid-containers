@@ -40,11 +40,11 @@ open Pseudofunctor Extent using () renaming
   )
 
 private
-  ⟨_⟩ = fst
+  ⟨_⟩ = Carrier
 
 opaque
   unfolding foldC foldEF foldGC foldET
-    ExtentComps.⟦_⟧
+    Extent
     PseudonatTrans≡
 
   ⟦F⟧ ⟦G⟧ : GpdEndo
@@ -91,7 +91,7 @@ opaque
       αPs = α₀ (P s , F.isGpdP)
       s,id = s , idfun (P s)
       goal' : Square
-        (⟦F⟧₁ {isx = F.isGpdP} px ◃ α□ f)
+        (⟦F⟧₁ {x = P s , F.isGpdP} px ◃ α□ f)
         refl -- αPs ⋆ ⟦G⟧₁ (px ⋆ f)
         (α□ (px ⋆ f))
         (α□ px ▹ ⟦G⟧₁ f)

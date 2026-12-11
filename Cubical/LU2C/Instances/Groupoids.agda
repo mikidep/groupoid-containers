@@ -10,25 +10,30 @@ open import Cubical.Foundations.HLevels
 module Cubical.LU2C.Instances.Groupoids (ℓ : Level) where
 
 open import Cubical.WildCat.Base
-open import Cubical.WildCat.FullSub
+open import Cubical.WildCat.FullSub renaming (⟨_⟩ to underlying)
 
-HGpdWC = FullSubWildCat (TypeCat ℓ) isGroupoid 
-
+-- BEGIN VIBE
+HGpdWC = FullSubWildCat (TypeCat ℓ) isGroupoid
 private module HGpdWC = WildCat HGpdWC
+open HGpdWC using () renaming (ob to hGpd; Hom[_,_] to HGpd[_,_]) public
 
-open HGpdWC using () renaming 
-  ( ob to hGpd
-  ; Hom[_,_] to HGpd[_,_]
-  ) public
+-- TODO: check vibe
+Carrier : hGpd → Type ℓ
+Carrier = underlying (TypeCat ℓ)
+opaque
+  unfolding underlying
+  -- TODO: check vibe
+  carrier-isGpd : (X : hGpd) → isGroupoid (Carrier X)
+  carrier-isGpd = snd
 
-open import Reflection.InferSigma using (inferΣ)
-HGpdIsGpdHom : {@(tactic inferΣ hGpd) a b : hGpd}
+-- END VIBE
+
+HGpdIsGpdHom : {a b : hGpd}
   → isGroupoid (HGpd[ a , b ])
-HGpdIsGpdHom {b = (X , isGpdX)} = isGroupoidΠ λ _ → isGpdX
+HGpdIsGpdHom {b = b} = isGroupoidΠ λ _ → carrier-isGpd b
 
 HGpd : LU2C (ℓ-suc ℓ) ℓ
-HGpd = PropRestricts (TypeCat ℓ) isGroupoid  
-  record where
+HGpd = PropRestricts (TypeCat ℓ) isGroupoid record where
   triangle f g = sym (lUnit _)
   pentagon f g h k = cong (refl ∙_) (sym (lUnit _))
   isGpdHom = HGpdIsGpdHom
@@ -41,9 +46,6 @@ module NotHGpdFunct {ℓD ℓD' : Level}
   (F : WildFunctor HGpdWC D)
   where
 
-  open import Cubical.WildCat.FullSub.Functor.Notation
-    {ℓD = ℓD} {ℓD'}
-    {C = TypeCat ℓ}
-    {P = isGroupoid}
-    {D} F
-    public
+  -- BEGIN VIBE
+  open import Cubical.WildCat.AsLU2C.Functor.Notation {C = HGpdWC} {D} F public
+  -- END VIBE

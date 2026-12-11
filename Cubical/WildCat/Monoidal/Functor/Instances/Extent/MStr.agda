@@ -19,6 +19,7 @@ open import Cubical.WildCat.Monoidal.Instances.GpdCont
 open import Cubical.WildCat.Monoidal.Instances.GpdEndo ℓ-zero
 import Cubical.LU2C.GpdEndo.Constructions ℓ-zero as EC
 open import Cubical.WildCat.Functor.Instances.GpdContExtent
+import Cubical.WildCat.Monoidal.Functor.Instances.Extent.Tensor as Tensor
 
 module Cubical.WildCat.Monoidal.Functor.Instances.Extent.MStr where
 
@@ -65,25 +66,12 @@ opaque
         record where
         module F = GpdCont F
         module G = GpdCont G
-        module ⟦F⟧ = GpdEndo ⟦ F ⟧
-        module ⟦G⟧ = GpdEndo ⟦ G ⟧
-        open ⟦G⟧ using () renaming (F₁ to ⟦G⟧₁)
-        -- I had written:
-        --
-        -- s : S′
-        --        v            fst
-        -- P′ s -----> ⟦F⟧ X -------> S
-        -- so this is ⟦G⟧₁ fst : ⟦G⟧ (⟦F⟧ X) ---> ⟦G⟧ S
-        -- (s , v » fst) 
-        --
-        -- God knows what this meant to me
+        -- BEGIN VIBE
+        -- Flatten a G-shape of F-shapes; its positions are pairs (p , q).
         fst = record where
-          N-ob X (s , px) = record where
-            fst = ⟦G⟧₁ {x = ⟦F⟧.F₀ X .fst} {y = F.S}
-              {isx = ⟦F⟧.F₀ X .snd} {isy = F.isGpdS} fst (s , px)
-            snd (p , q) = px p .snd q
+          N-ob X = Tensor.flatten F.str G.str (Carrier X)
           N-hom f = refl
-        open WildNatTrans fst using () renaming (N-ob to α₀)
+        -- END VIBE
         snd = record where
           N-hom-id = reassoc!
           N-hom-seq _ _ = reassoc!
@@ -96,4 +84,9 @@ opaque
         {β = GpdEndoMC._⋆_ (N-ob x)
           (Extent.F-hom (GC._⨾_.F-hom {x} {y} (α , β)))}
         (funExt λ X → refl) 
-        λ f → reassoc!
+        -- BEGIN VIBE
+        λ {X} {Y} f → Tensor.tensor-natural
+          (GpdCont.str (x .fst)) (GpdCont.str (x .snd))
+          (GpdCont.str (y .fst)) (GpdCont.str (y .snd))
+          α β {Carrier X} {Carrier Y} f
+        -- END VIBE

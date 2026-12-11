@@ -10,7 +10,7 @@ module Cubical.WildCat.Monoidal.Monoid
   (MC : MonoidalWildCat ℓC ℓC')
   where
 
-open import Cubical.WildCat.Monoidal.Functor 
+open import Cubical.WildCat.Monoidal.Functor.Base
 
 Monoid = MonoidalFunctor MonoidalTerminal MC
 

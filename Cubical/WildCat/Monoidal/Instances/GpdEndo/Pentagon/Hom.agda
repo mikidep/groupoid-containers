@@ -104,7 +104,7 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
         -- TODO: check vibe
         frame : PastingFrame
         frame = record where
-          A = fst (K.F₀ HGF) → fst (K′.F₀ H′G′F′)
+          A = Carrier (K.F₀ HGF) → Carrier (K′.F₀ H′G′F′)
           a₀₀ = (KHa ⋆ ψ₀) ⋆ (u′ i0 ⋆ v′ i0)
           a₀₁ = (u i0 ⋆ v i0) ⋆ (Kξ′₀ ⋆ d)
           a₁₀ = KHa ⋆ ψ₀

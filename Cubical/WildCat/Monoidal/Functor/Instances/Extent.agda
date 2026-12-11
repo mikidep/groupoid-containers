@@ -62,14 +62,12 @@ opaque
 
   Extent : StrongMonoidalFunctor GpdContMonCat GpdEndoMonCat
   Extent .fst = WFE.Extent
-  Extent .snd = record where
-    isMonoidal = record where
-      mStr = mStrΣ .snd
-      F-⊗lUnit = {! !}
-      F-⊗rUnit = {! !}
-      F-⊗assoc = {! !}
-    isIsoF-𝟙 = {! !}
-    isIsoF-⊗ = {! !}
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.mStr = mStrΣ .snd
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = {! !}
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗rUnit = {! !}
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗assoc = {! !}
+  Extent .snd .IsStrongMonoidal.isIsoF-𝟙 = {! !}
+  Extent .snd .IsStrongMonoidal.isIsoF-⊗ = {! !}
 
 -- -- Extent .snd .isMonoidal .mStr .F-⊗ .N-ob (F , G) .snd .N-hom-id {X} =
 -- --     sym (▹-∙ {k = F-⊗X} refl refl) 

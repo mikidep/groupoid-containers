@@ -39,7 +39,6 @@ import Cubical.WildCat.AsLU2C.NaturalTransformation.Properties
 import Cubical.WildCat.AsLU2C.Notation
 import Cubical.WildCat.AsLU2C.Properties
 import Cubical.WildCat.FullSub
-import Cubical.WildCat.FullSub.Functor.Notation
 import Cubical.WildCat.Functor.Instances.GpdEndoComp
 import Cubical.WildCat.Instances.Container
 import Cubical.WildCat.Instances.GpdCont
@@ -50,12 +49,12 @@ import Cubical.WildCat.Monoidal.Base
 import Cubical.WildCat.Monoidal.Definition.Endpoints
 import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 import Cubical.WildCat.Monoidal.Definition.Structure
-import Cubical.WildCat.Monoidal.Functor
+import Cubical.WildCat.Monoidal.Functor.Base
 import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
 import Cubical.WildCat.Monoidal.Functor.Definition.IsMonoidal
 import Cubical.WildCat.Monoidal.Functor.Definition.Structure
 import Cubical.WildCat.Monoidal.Instances.Container
-import Cubical.WildCat.Monoidal.Instances.Container.Extent
+-- import Cubical.WildCat.Monoidal.Functor.Instances.Extent
 import Cubical.WildCat.Monoidal.Instances.GpdCont
 import Cubical.WildCat.Monoidal.Instances.GpdEndo
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc

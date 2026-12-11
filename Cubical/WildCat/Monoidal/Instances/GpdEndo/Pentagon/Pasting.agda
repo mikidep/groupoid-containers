@@ -146,7 +146,7 @@ module _ (K : GpdEndo) where
   pentagon-core-whiskered : {x y z w : hGpd}
     (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) (h : HGpd[ z , w ])
     {m : HGpd[ x , z ]} (p : m ≡ f ⋆ g)
-    {B : Type ℓ} (k : (K.F₀ w .fst) → B) →
+    {B : Type ℓ} (k : (Carrier (K.F₀ w)) → B) →
     K₁ f ◃ sym (K.F-seq g h) ▹ k
       ∙ sym (K.F-seq f (g ⋆ h)) ▹ k ∙ K₂ (sym p ▹ h) ▹ k
     ≡ refl ∙ sym (K₂ p ∙ K.F-seq f g) ▹ (K₁ h ⋆ k)

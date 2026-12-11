@@ -120,7 +120,7 @@ private
         LUnit.⊗lUnit LUnit.⊗lUnit-ob
       -- TODO: check vibe
       component : L.N-ob ≡ R.N-ob
-      component i X x = G₁ (id {x = F.F₀ X .fst}) x
+      component i X x = G₁ (id {x = Carrier (F.F₀ X)}) x
 
       -- TODO: check vibe
       naturality : ∀ {x y} (f : HGpd[ x , y ]) →
@@ -169,13 +169,13 @@ private
       flat-pasting : ∀ X → Fill (evalFrame (actual X))
       flat-pasting X i j x =
         triangle-hom-pasting
-          {a = G.F₁ (id {x = F.F₀ X .fst})} {b = G.F₁ (id {x = F′.F₀ X .fst})}
-          {c = G′.F₁ (id {x = F′.F₀ X .fst})}
-          {f = G.F₁ {isx = F.F₀ X .snd} {isy = F′.F₀ X .snd} (α.N-ob X)}
+          {a = G.F₁ (id {x = Carrier (F.F₀ X)})} {b = G.F₁ (id {x = Carrier (F′.F₀ X)})}
+          {c = G′.F₁ (id {x = Carrier (F′.F₀ X)})}
+          {f = G.F₁ {x = F.F₀ X} {y = F′.F₀ X} (α.N-ob X)}
           {g = β.N-ob (F′.F₀ X)}
           (G.F-seq (α.N-ob X) id) (G.F-seq id (α.N-ob X))
-          (G.F-seq {x = F′.F₀ X .fst} id id)
-          (β.N-hom (id {x = F′.F₀ X .fst})) G.F-id (G.F-IdR (α.N-ob X))
+          (G.F-seq {x = F′.F₀ X} id id)
+          (β.N-hom (id {x = Carrier (F′.F₀ X)})) G.F-id (G.F-IdR (α.N-ob X))
           i j x
 
     -- TODO: check vibe

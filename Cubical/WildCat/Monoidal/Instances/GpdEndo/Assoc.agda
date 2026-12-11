@@ -142,7 +142,7 @@ module _ {F G H F′ G′ H′ : GpdEndo}
                   ≡⟨ ∙r ∙r cong (_▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y))))
                     ( ∙r symDistr (H₂ (G.F-seq (F₁ f) (α₀ y)))
                         (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y)))
-                    ∙ map-comparison (H₁ {x = G₀ (F₀ x) .fst} {G₀ (F′₀ y) .fst})
+                    ∙ map-comparison (H₁ {x = G₀ (F₀ x)} {G₀ (F′₀ y)})
                         (sym (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y))))
                         (sym (G.F-seq (F₁ f) (α₀ y))) (G₂ (α□ f))
                         (G.F-seq (α₀ x) (F′₁ f))

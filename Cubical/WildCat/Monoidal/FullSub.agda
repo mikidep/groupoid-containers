@@ -34,45 +34,49 @@ module _ (P : ℙ {ℓ = ℓ''} C₀) (isMonP : isMonPred P) where
   -- Could be defined as a smarter construction without
   -- introducing extra paths? Perhaps...
 
-  isMonFullSub : IsMonoidalWildCat (FullSubWildCat C.str P)
-  isMonFullSub = record where
-    mStr = record where
-      _⊗_ = record where
-        F-ob ((x , isx) , (y , isy)) = C._⊗_ .F-ob (x , y) , P⊗ isx isy
-        F-hom = C._⊗_ .F-hom
-        F-id = C._⊗_ .F-id
-        F-seq = C._⊗_ .F-seq
-      𝟙 = C.𝟙 , P𝟙
-      ⊗assoc = record where
-        trans = record where
-          N-ob ((x , _) , (y , _) , (z , _)) = C.⊗assoc .trans .N-ob (x , y , z)
-          N-hom = C.⊗assoc .trans .N-hom
-        isIs ((x , _) , (y , _) , (z , _)) = record where
-          inv' = C.⊗assoc .isIs (x , y , z) .inv'
-          sect = C.⊗assoc .isIs (x , y , z) .sect
-          retr = C.⊗assoc .isIs (x , y , z) .retr
-      ⊗lUnit = record where
-        trans = record where
-          N-ob (x , _) = C.⊗lUnit .trans .N-ob x
-          N-hom = C.⊗lUnit .trans .N-hom
-        isIs (x , _) = record where
-          inv' = C.⊗lUnit .isIs x .inv'
-          sect = C.⊗lUnit .isIs x .sect
-          retr = C.⊗lUnit .isIs x .retr
-      ⊗rUnit = record where
-        trans = record where
-          N-ob (x , _) = C.⊗rUnit .trans .N-ob x
-          N-hom = C.⊗rUnit .trans .N-hom
-        isIs (x , _) = record where
-          inv' = C.⊗rUnit .isIs x .inv'
-          sect = C.⊗rUnit .isIs x .sect
-          retr = C.⊗rUnit .isIs x .retr
-    ⊗triangle = makeNatTransPath 
-      (λ { i ((x , _) , (y , _)) → C.⊗triangle i .N-ob (x , y) }) 
-      λ f i → C.⊗triangle i .N-hom f
-    ⊗pentagon = makeNatTransPath 
-      (λ { i ((x , _) , (y , _) , (z , _) , (w , _)) → C.⊗pentagon i .N-ob (x , y , z , w) }) 
-      λ f i → C.⊗pentagon i .N-hom f
+  -- BEGIN VIBE
+  opaque
+    unfolding Cubical.WildCat.FullSub.⟨_⟩
+    isMonFullSub : IsMonoidalWildCat (FullSubWildCat C.str P)
+    isMonFullSub = record where
+      mStr = record where
+        _⊗_ = record where
+          F-ob ((x , isx) , (y , isy)) = C._⊗_ .F-ob (x , y) , P⊗ isx isy
+          F-hom = C._⊗_ .F-hom
+          F-id = C._⊗_ .F-id
+          F-seq = C._⊗_ .F-seq
+        𝟙 = C.𝟙 , P𝟙
+        ⊗assoc = record where
+          trans = record where
+            N-ob ((x , _) , (y , _) , (z , _)) = C.⊗assoc .trans .N-ob (x , y , z)
+            N-hom = C.⊗assoc .trans .N-hom
+          isIs ((x , _) , (y , _) , (z , _)) = record where
+            inv' = C.⊗assoc .isIs (x , y , z) .inv'
+            sect = C.⊗assoc .isIs (x , y , z) .sect
+            retr = C.⊗assoc .isIs (x , y , z) .retr
+        ⊗lUnit = record where
+          trans = record where
+            N-ob (x , _) = C.⊗lUnit .trans .N-ob x
+            N-hom = C.⊗lUnit .trans .N-hom
+          isIs (x , _) = record where
+            inv' = C.⊗lUnit .isIs x .inv'
+            sect = C.⊗lUnit .isIs x .sect
+            retr = C.⊗lUnit .isIs x .retr
+        ⊗rUnit = record where
+          trans = record where
+            N-ob (x , _) = C.⊗rUnit .trans .N-ob x
+            N-hom = C.⊗rUnit .trans .N-hom
+          isIs (x , _) = record where
+            inv' = C.⊗rUnit .isIs x .inv'
+            sect = C.⊗rUnit .isIs x .sect
+            retr = C.⊗rUnit .isIs x .retr
+      ⊗triangle = makeNatTransPath
+        (λ { i ((x , _) , (y , _)) → C.⊗triangle i .N-ob (x , y) })
+        λ f i → C.⊗triangle i .N-hom f
+      ⊗pentagon = makeNatTransPath
+        (λ { i ((x , _) , (y , _) , (z , _) , (w , _)) → C.⊗pentagon i .N-ob (x , y , z , w) })
+        λ f i → C.⊗pentagon i .N-hom f
+  -- END VIBE
 
   MonFullSub : MonoidalWildCat _ _
   MonFullSub = foldMC record where

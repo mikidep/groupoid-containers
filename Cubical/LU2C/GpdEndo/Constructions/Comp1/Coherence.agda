@@ -33,7 +33,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
   -- BEGIN VIBE
   -- TODO: check vibe
   map-id : ∀ {x}
-    → G.F□ (α□ (id {x = x .fst}))
+    → G.F□ (α□ (id {x = Carrier x}))
       ∙ G₁ (α₀ x) ◃ (G₂ F′.F-id ∙ G.F-id)
       ≡ (G₂ F.F-id ∙ G.F-id) ▹ G₁ (α₀ x)
   map-id {x} =

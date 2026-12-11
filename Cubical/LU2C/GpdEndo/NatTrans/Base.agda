@@ -33,7 +33,7 @@ module _ {F G : GpdEndo} where
       renaming (N-ob to α₀; N-hom to α□)
     field
       N-hom-id : ∀ {x : hGpd} 
-        → α□ (id {x = x .fst}) 
+        → α□ (id {x = Carrier x})
           ∙ α₀ x ◃ G.F-id 
           ≡ F.F-id ▹ α₀ x 
       N-hom-seq : ∀ {x y z : hGpd} 
@@ -52,11 +52,11 @@ module _ {F G : GpdEndo} where
 
     Square→N-hom-id : ∀ {x : hGpd} 
       → Square 
-        (α□ (id {x = x .fst}))  
+        (α□ (id {x = Carrier x}))
         (F.F-id ▹ α₀ x)
         refl 
         (α₀ x ◃ G.F-id) 
-      → α□ (id {x = x .fst}) 
+      → α□ (id {x = Carrier x})
         ∙ α₀ x ◃ G.F-id 
         ≡ F.F-id ▹ α₀ x 
     Square→N-hom-id {x} = PathP→compPathL∙∙
@@ -85,9 +85,9 @@ module _ {F G : GpdEndo} where
     -- TODO: check vibe
     fromStrict : IsGpdEndoTrans α → IsPseudonat {F = F.str} {G = G.str} α
     fromStrict strict .IsPseudonat.N-hom-id {x} =
-      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id ∙ refl
+      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id ∙ refl
           ≡⟨ ∙l sym (rUnit _) ⟩
-      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id
+      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id
           ≡⟨ IsGpdEndoTrans.N-hom-id strict {x} ⟩
       F.F-id ▹ α₀ x
           ≡⟨ rUnit _ ⟩
@@ -100,9 +100,9 @@ module _ {F G : GpdEndo} where
     -- TODO: check vibe
     toStrict : IsPseudonat {F = F.str} {G = G.str} α → IsGpdEndoTrans α
     toStrict pseudo .IsGpdEndoTrans.N-hom-id {x} =
-      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id
+      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id
           ≡⟨ ∙l rUnit _ ⟩
-      α□ (id {x = x .fst}) ∙ α₀ x ◃ G.F-id ∙ refl
+      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id ∙ refl
           ≡⟨ IsPseudonat.N-hom-id pseudo {x} ⟩
       F.F-id ▹ α₀ x ∙ refl
           ≡⟨ sym (rUnit _) ⟩

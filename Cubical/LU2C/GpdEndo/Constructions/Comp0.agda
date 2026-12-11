@@ -78,10 +78,10 @@ private module Goal where
       (G₂ (F₁ f ◃ F.F-id))
     sq = congP (λ i → sym) (G.F-seq-nat-Square (refl {x = F₁ f}) F.F-id)
     goal : 
-      G₁ {isx = F₀ x .snd} (F₁ f) ◃ (G₂ F.F-id ∙ G.F-id)
+      G₁ {x = F₀ x} (F₁ f) ◃ (G₂ F.F-id ∙ G.F-id)
       ≡ sym (G₂ (F.F-seq f id) ∙ G.F-seq (F₁ f) (F₁ id))
     goal = 
-      G₁ {isx = F₀ x .snd} (F₁ f) ◃ (G₂ F.F-id ∙ G.F-id)
+      G₁ {x = F₀ x} (F₁ f) ◃ (G₂ F.F-id ∙ G.F-id)
           ≡⟨ ◃-∙ (G₂ F.F-id) G.F-id ⟩ 
       G₁ (F₁ f) ◃ G₂ F.F-id ∙ G₁ (F₁ f) ◃ G.F-id
           ≡⟨ ∙l (G.F-IdR (F₁ f)) ⟩ 
