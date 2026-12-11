@@ -11,7 +11,6 @@ import Cubical.Container.Monoid.Equivalence.To
 import Cubical.Container.Monoid.PsMndCont
 import Cubical.Container.Path
 import Cubical.LU2C.Base
-import Cubical.LU2C.Computation
 import Cubical.LU2C.GpdEndo.Base
 import Cubical.LU2C.GpdEndo.Constructions
 import Cubical.LU2C.GpdEndo.Constructions.Comp0
@@ -29,6 +28,8 @@ import Cubical.LU2C.Product.Base
 import Cubical.LU2C.Properties
 import Cubical.LU2C.PropRestricts
 import Cubical.LU2C.Pseudofunctor
+import Cubical.LU2C.Pseudofunctor.Instances.Extent
+import Cubical.LU2C.Pseudofunctor.Instances.Extent.FullyFaithful
 import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 import Cubical.WildCat.AsLU2C.Functor.Notation
@@ -54,14 +55,14 @@ import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
 import Cubical.WildCat.Monoidal.Functor.Definition.IsMonoidal
 import Cubical.WildCat.Monoidal.Functor.Definition.Structure
 import Cubical.WildCat.Monoidal.Instances.Container
--- import Cubical.WildCat.Monoidal.Instances.Container.Extent
--- import Cubical.WildCat.Monoidal.Instances.GpdCont
+import Cubical.WildCat.Monoidal.Instances.Container.Extent
+import Cubical.WildCat.Monoidal.Instances.GpdCont
 import Cubical.WildCat.Monoidal.Instances.GpdEndo
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit
 import Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit
 import Cubical.WildCat.Monoidal.Instances.Terminal
 import Cubical.WildCat.Monoidal.Monoid
-import Cubical.WildCat.Monoidal.WithPred
+import Cubical.WildCat.Monoidal.FullSub
 import Cubical.WildCat.NaturalTransformation.Base
 import Cubical.WildCat.Product.Functor

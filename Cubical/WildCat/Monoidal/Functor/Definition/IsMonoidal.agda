@@ -3,21 +3,19 @@ open import Cubical.Foundations.Prelude
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor
 
-open import Cubical.WildCat.Monoidal.Base
+open import Cubical.WildCat.Monoidal.Definition.Structure
 
 module Cubical.WildCat.Monoidal.Functor.Definition.IsMonoidal
   {ℓC ℓC' ℓD ℓD' : Level}
-  (MC : MonoidalWildCat ℓC ℓC')
-  (MD : MonoidalWildCat ℓD ℓD') 
-  (F : WildFunctor (MC .fst) (MD .fst))
+  {C : WildCat ℓC ℓC'}
+  {D : WildCat ℓD ℓD'} 
+  (mStrC : MonoidalStr C)
+  (mStrD : MonoidalStr D)
+  (F : WildFunctor C D)
   where
 
-open import Cubical.WildCat.Monoidal.Functor.Definition.Structure MC MD F
-open import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints MC MD F
-
-private
-  C = MC .fst
-  D = MD .fst
+open import Cubical.WildCat.Monoidal.Functor.Definition.Structure mStrC mStrD F 
+open import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
 
 record IsMonoidal 
   : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD')) where
@@ -33,6 +31,7 @@ record IsStrongMonoidal
   field
     isMonoidal : IsMonoidal
   open IsMonoidal isMonoidal public
+  private module F-⊗ = WildNatTrans F-⊗
   field
     isIsoF-𝟙 : wildIsIso {C = D} F-𝟙
-    isIsoF-⊗ : (x y : WildCat.ob C) → wildIsIso {C = D} (F-⊗ .WildNatTrans.N-ob (x , y))
+    isIsoF-⊗ : ∀ x y → wildIsIso {C = D} (F-⊗.N-ob (x , y))

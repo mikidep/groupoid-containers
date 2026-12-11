@@ -1,15 +1,14 @@
 open import Cubical.Foundations.Prelude
 
--- BEGIN VIBE
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
--- END VIBE
-
-module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence where
+module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence
+  {ℓ : Level} where
 
 open import Cubical.WildCat.Base using (WildCat; _[_,_])
 open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
@@ -21,7 +20,7 @@ open import Cubical.WildCat.AsLU2C.Instances
 open NotHGpd
 
 -- BEGIN VIBE
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting {ℓ}
   using (paste-naturality) public
 -- END VIBE
 
@@ -57,7 +56,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal-β : ∀ {x y} (f : HGpdWC [ x , y ])
+  goal-β : ∀ {x y} (f : HGpd[ x , y ])
     → (sym (G.F-seq (F₁ f) (α₀ y ⋆ α′₀ y)) ▹ β₀ (F″₀ y)
         ∙ G₂ (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y)
         ∙ G.F-seq (α₀ x ⋆ α′₀ x) (F″₁ f) ▹ β₀ (F″₀ y)
@@ -76,7 +75,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  goal : ∀ {x y} (f : HGpdWC [ x , y ])
+  goal : ∀ {x y} (f : HGpd[ x , y ])
     → (G.F□ {f = F₁ f} {g = α₀ y ⋆ α′₀ y}
           {h = α₀ x ⋆ α′₀ x} {k = F″₁ f} (α□ f ▹ α′₀ y ∙ α₀ x ◃ α′□ f) ▹ β₀ (F″₀ y) ▹ β′₀ (F″₀ y)
         ∙ G₁ (α₀ x ⋆ α′₀ x) ◃ (β□ (F″₁ f) ▹ β′₀ (F″₀ y) ∙ β₀ (F″₀ x) ◃ β′□ (F″₁ f)))
@@ -128,7 +127,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
     -- BEGIN VIBE
     where
     -- Keep the resource-heavy steps explicit.
-    open Reassoc.CompSeq.Naturality {F} {F′} {F″} {G} {G′} {G″}
+    open Reassoc.CompSeq.Naturality {ℓ} {F} {F′} {F″} {G} {G′} {G″}
       α β α′ β′ {x} {y} f using (reass₂; reass₃)
     -- END VIBE
   -- END VIBE

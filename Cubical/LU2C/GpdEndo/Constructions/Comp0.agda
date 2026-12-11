@@ -158,9 +158,9 @@ compEndoWild : WildFunctor HGpdWC HGpdWC
 compEndoWild = Goal.str
 
 opaque
-  unfolding LU2C.str foldC
+  unfolding foldC
   -- TODO: check vibe
   _⨾₀_ : GpdEndo ℓ
-  _⨾₀_ = foldF {C = HGpd} {HGpd} (compEndoWild , Goal.isPseudofunctor)
+  _⨾₀_ = foldF (compEndoWild , Goal.isPseudofunctor)
 -- END VIBE
 

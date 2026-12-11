@@ -7,62 +7,57 @@ open import Cubical.Functions.FunExtEquiv
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor hiding (_$_)
 open import Cubical.WildCat.NaturalTransformation.Base
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
 
+-- BEGIN VIBE
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc
   (ℓ : Level) where
 
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ using (compWild)
+
 open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.WildCat.Instances.GpdEndo
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.WildCat.Instances.GpdEndo ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
 
 open import Cubical.WildCat.AsLU2C.Instances
-open import Prelude.Reassoc
 open import Reflection.Reassoc
 open import Prelude.ExtraGpdLaws
--- BEGIN VIBE
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting ℓ
   using (module Pasting; map-comparison; whisker-pasting)
 -- END VIBE
 
 open NotHGpd
 open NotWC GpdEndoWildCat
 
+-- BEGIN VIBE
 module _ (F G H : GpdEndo) where
-  open WildNatTrans
-  open IsGpdEndoTrans
-  open GpdEndoTransConv
-
-  -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET idPseudonatTrans compPseudonatTrans
+    unfolding _⨾₀_ foldET
     -- TODO: check vibe
     ⊗assoc-ob : GpdEndoTrans (F ⨾₀ (G ⨾₀ H)) ((F ⨾₀ G) ⨾₀ H)
-    ⊗assoc-ob = foldET raw (fromStrict {F = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} {α = raw} strictGoal)
+    ⊗assoc-ob = foldET parts
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F ⨾₀ (G ⨾₀ H))) (GpdEndo.str ((F ⨾₀ G) ⨾₀ H))
-      raw .N-ob _ = idfun _
-      raw .N-hom _ = refl
+      parts : GpdEndoTransΣ (F ⨾₀ (G ⨾₀ H)) ((F ⨾₀ G) ⨾₀ H)
+      parts = record where
+        fst = record where
+          N-ob _ = idfun _
+          N-hom _ = refl
+        snd = record where
+          N-hom-id {x} = reassoc!
+          N-hom-seq f g = reassoc!
 
-      -- TODO: check vibe
-      strictGoal : IsGpdEndoTrans {F = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} raw
-      strictGoal .N-hom-id {x} = reassoc!
-      strictGoal .N-hom-seq f g = reassoc!
-  -- END VIBE
+private asc₀ = ⊗assoc-ob
+-- END VIBE
 
 module _ {F G H F′ G′ H′ : GpdEndo}
   (α : GpdEndoTrans F F′)
   (β : GpdEndoTrans G G′)
   (γ : GpdEndoTrans H H′) where
-
-  private asc₀ = ⊗assoc-ob
 
   private
     module F = GpdEndo F
@@ -78,84 +73,40 @@ module _ {F G H F′ G′ H′ : GpdEndo}
   open F′ using () renaming (F₀ to F′₀; F₁ to F′₁)
   open G′ using () renaming (F₀ to G′₀; F₁ to G′₁)
   open H′ using () renaming (F₁ to H′₁)
-  open GpdEndoTrans {F = F} {F′} α using ()
+  open GpdEndoTrans α using ()
     renaming (N-ob to α₀; N-hom to α□)
-  open GpdEndoTrans {F = G} {G′} β using ()
+  open GpdEndoTrans β using ()
     renaming (N-ob to β₀; N-hom to β□)
-  open GpdEndoTrans {F = H} {H′} γ using ()
+  open GpdEndoTrans γ using ()
     renaming (N-ob to γ₀; N-hom to γ□)
 
-  -- Naturality in all three arguments; ";" means left-to-right composition.
-  --
-  --   F ; (G ; H) ---- alpha ; (beta ; gamma) ----> F' ; (G' ; H')
-  --       |                                               |
-  --       | assoc(F,G,H)                                  | assoc(F',G',H')
-  --       v                                               v
-  --   (F ; G) ; H ---- (alpha ; beta) ; gamma ----> (F' ; G') ; H'
-  --
-  -- Both vertical arrows have identity components. At x, the two routes
-  -- are compared by the inverse of H's composition comparison:
-  --
-  --   H(G(alpha_x)) ; H(beta_F'x) ; gamma_G'F'x
-  --                         |
-  --                         | H.F-seq^{-1}, whiskered by gamma_G'F'x
-  --                         v
-  --   H(G(alpha_x) ; beta_F'x) ; gamma_G'F'x
-
   -- BEGIN VIBE
+  --                      α ⨾₁ (β ⨾₁ γ)
+  --      F ⨾₀ (G ⨾₀ H) ────────────────→ F′ ⨾₀ (G′ ⨾₀ H′)
+  --           │                                │
+  -- asc₀ F G H│                                │asc₀ F′ G′ H′
+  --           ↓                                ↓
+  --      (F ⨾₀ G) ⨾₀ H ────────────────→ (F′ ⨾₀ G′) ⨾₀ H′
+  --                      (α ⨾₁ β) ⨾₁ γ
+  --
+  -- At x, sym (H.F-seq _ _) compares the two ways of applying H to
+  -- G₁ (α₀ x) ⋆ β₀ (F′₀ x); both are post-whiskered by γ₀ (G′₀ (F′₀ x)).
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET _⨾₁_ ⊗assoc-ob idPseudonatTrans compPseudonatTrans
+    unfolding _⨾₁_ ⊗assoc-ob foldET
     -- TODO: check vibe
-    ⊗assoc-hom :
-      _⋆_ {x = F ⨾₀ (G ⨾₀ H)} {F′ ⨾₀ (G′ ⨾₀ H′)} {(F′ ⨾₀ G′) ⨾₀ H′}
-        (_⨾₁_ {F = F} {F′} {G ⨾₀ H} {G′ ⨾₀ H′}
-          α (_⨾₁_ {F = G} {G′} {H} {H′} β γ))
-        (asc₀ F′ G′ H′)
-      ≡ _⋆_ {x = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} {(F′ ⨾₀ G′) ⨾₀ H′}
-        (asc₀ F G H)
-        (_⨾₁_ {F = F ⨾₀ G} {F′ ⨾₀ G′} {H} {H′}
-          (_⨾₁_ {F = F} {F′} {G} {G′} α β) γ)
-    -- BEGIN VIBE
-    -- TODO: check vibe
-    ⊗assoc-hom =
-      GpdEndoTrans≡ {F = F ⨾₀ (G ⨾₀ H)} {G = (F′ ⨾₀ G′) ⨾₀ H′}
-        (funExt component) λ {x} {y} f → compPath→Square (naturality {x} {y} f)
+    ⊗assoc-hom : (α ⨾₁ (β ⨾₁ γ)) ⋆ asc₀ F′ G′ H′
+      ≡ asc₀ F G H ⋆ ((α ⨾₁ β) ⨾₁ γ)
+    ⊗assoc-hom = PseudonatTrans≡
+      (funExt component) λ f → compPath→Square (naturality f)
       where
-      source : GpdEndoTrans (F ⨾₀ (G ⨾₀ H)) (F′ ⨾₀ (G′ ⨾₀ H′))
-      source = _⨾₁_ {F = F} {F′} {G ⨾₀ H} {G′ ⨾₀ H′}
-        α (_⨾₁_ {F = G} {G′} {H} {H′} β γ)
-      target : GpdEndoTrans ((F ⨾₀ G) ⨾₀ H) ((F′ ⨾₀ G′) ⨾₀ H′)
-      target = _⨾₁_ {F = F ⨾₀ G} {F′ ⨾₀ G′} {H} {H′}
-        (_⨾₁_ {F = F} {F′} {G} {G′} α β) γ
-      module source = GpdEndoTrans {F = F ⨾₀ (G ⨾₀ H)} {F′ ⨾₀ (G′ ⨾₀ H′)} source
-      module target = GpdEndoTrans {F = (F ⨾₀ G) ⨾₀ H} {(F′ ⨾₀ G′) ⨾₀ H′} target
-
-      -- TODO: check vibe
-      Hβ : (X : WildCat.ob HGpdWC)
-        → HGpdWC [ H.F₀ (G₀ (F′₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
-      Hβ X = WildFunctor.F-hom H.str {G₀ (F′₀ X)} {G′₀ (F′₀ X)} (β₀ (F′₀ X))
-
-      -- TODO: check vibe
-      HGα : (X : WildCat.ob HGpdWC)
-        → HGpdWC [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G₀ (F′₀ X)) ]
-      HGα X = WildFunctor.F-hom H.str {G₀ (F₀ X)} {G₀ (F′₀ X)} (G₁ (α₀ X))
-
-      -- TODO: check vibe
-      Hαβ : (X : WildCat.ob HGpdWC)
-        → HGpdWC [ H.F₀ (G₀ (F₀ X)) , H.F₀ (G′₀ (F′₀ X)) ]
-      Hαβ X = WildFunctor.F-hom H.str {G₀ (F₀ X)} {G′₀ (F′₀ X)}
-        (G₁ (α₀ X) ⋆ β₀ (F′₀ X))
-
-      -- TODO: check vibe
-      H-comparison : ∀ X → Hαβ X ≡ HGα X ⋆ Hβ X
-      H-comparison X = WildFunctor.F-seq H.str {G₀ (F₀ X)} {G₀ (F′₀ X)} {G′₀ (F′₀ X)}
-        (G₁ (α₀ X)) (β₀ (F′₀ X))
+      module source = GpdEndoTrans (α ⨾₁ (β ⨾₁ γ))
+      module target = GpdEndoTrans ((α ⨾₁ β) ⨾₁ γ)
 
       -- TODO: check vibe
       component : ∀ x → source.N-ob x ≡ target.N-ob x
-      component x = sym (H-comparison x) ▹ γ₀ (G′₀ (F′₀ x))
+      component x = sym (H.F-seq (G₁ (α₀ x)) (β₀ (F′₀ x))) ▹ γ₀ (G′₀ (F′₀ x))
 
-      module _ {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ]) where
+      module _ {x y : hGpd} (f : HGpd[ x , y ]) where
         private
           module Paste = Pasting H
             {a₀ = G₀ (F₀ x)} {b₀ = G₀ (F′₀ x)} {c₀ = G′₀ (F′₀ x)}
@@ -167,28 +118,28 @@ module _ {F G H F′ G′ H′ : GpdEndo}
             (β□ (F′₁ f))
 
           opaque
-            unfolding Hβ HGα Hαβ H-comparison source target
+            unfolding component
             -- TODO: check vibe
             source-normal :
-              WildFunctor.F-hom (GpdEndo.str (F ⨾₀ (G ⨾₀ H))) {x} {y} f ⋆ source.N-ob y
-              ≡ source.N-ob x ⋆ WildFunctor.F-hom (GpdEndo.str (F′ ⨾₀ (G′ ⨾₀ H′))) {x} {y} f
+              H₁ (G₁ (F₁ f)) ⋆ source.N-ob y
+              ≡ source.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
             source-normal =
-              (Paste.upper-image ▹ Hβ y
-                ∙ HGα x ◃ Paste.lower-image) ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ (HGα x ⋆ Hβ x) ◃ γ□ (G′₁ (F′₁ f))
+              (Paste.upper-image ▹ H₁ (β₀ (F′₀ y))
+                ∙ H₁ (G₁ (α₀ x)) ◃ Paste.lower-image) ▹ γ₀ (G′₀ (F′₀ y))
+              ∙ (H₁ (G₁ (α₀ x)) ⋆ H₁ (β₀ (F′₀ x))) ◃ γ□ (G′₁ (F′₁ f))
             -- TODO: check vibe
             target-normal :
-              WildFunctor.F-hom (GpdEndo.str ((F ⨾₀ G) ⨾₀ H)) {x} {y} f ⋆ target.N-ob y
-              ≡ target.N-ob x ⋆ WildFunctor.F-hom (GpdEndo.str ((F′ ⨾₀ G′) ⨾₀ H′)) {x} {y} f
+              H₁ (G₁ (F₁ f)) ⋆ target.N-ob y
+              ≡ target.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
             target-normal =
               Paste.pasted-image ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ Hαβ x ◃ γ□ (G′₁ (F′₁ f))
+              ∙ H₁ (G₁ (α₀ x) ⋆ β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))
 
             -- TODO: check vibe
             source-normalize : source.N-hom f ∙ refl ≡ source-normal
             source-normalize =
               source.N-hom f ∙ refl
-                  ≡⟨ ∙r ∙r cong (_▹ (Hβ y ⋆ γ₀ (G′₀ (F′₀ y))))
+                  ≡⟨ ∙r ∙r cong (_▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y))))
                     ( ∙r symDistr (H₂ (G.F-seq (F₁ f) (α₀ y)))
                         (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y)))
                     ∙ map-comparison (H₁ {x = G₀ (F₀ x) .fst} {G₀ (F′₀ y) .fst})
@@ -197,15 +148,15 @@ module _ {F G H F′ G′ H′ : GpdEndo}
                         (G.F-seq (α₀ x) (F′₁ f))
                         (H.F-seq (G₁ (α₀ x)) (G₁ (F′₁ f)))
                     ) ⟩
-              (Paste.upper-image ▹ (Hβ y ⋆ γ₀ (G′₀ (F′₀ y)))
-                ∙ HGα x ◃
+              (Paste.upper-image ▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y)))
+                ∙ H₁ (G₁ (α₀ x)) ◃
                   (Paste.lower-image ▹ γ₀ (G′₀ (F′₀ y))
-                    ∙ Hβ x ◃ γ□ (G′₁ (F′₁ f))))
+                    ∙ H₁ (β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))))
               ∙ refl
                   ≡⟨ whisker-pasting
                     {top = H₁ (G₁ (F₁ f))} {bottom = H′₁ (G′₁ (F′₁ f))}
-                    (HGα x) (Hβ x) (γ₀ (G′₀ (F′₀ y)))
-                    {upper₁ = HGα y} {last₀ = γ₀ (G′₀ (F′₀ x))}
+                    (H₁ (G₁ (α₀ x))) (H₁ (β₀ (F′₀ x))) (γ₀ (G′₀ (F′₀ y)))
+                    {upper₁ = H₁ (G₁ (α₀ y))} {last₀ = γ₀ (G′₀ (F′₀ x))}
                     Paste.upper-image Paste.lower-image (γ□ (G′₁ (F′₁ f))) ⟩
               source-normal
                   ∎
@@ -216,10 +167,10 @@ module _ {F G H F′ G′ H′ : GpdEndo}
               (component x ▹ H′₁ (G′₁ (F′₁ f)))
             normalized-square i =
               Paste.square i ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ sym (H-comparison x) i ◃ γ□ (G′₁ (F′₁ f))
+              ∙ sym (H.F-seq (G₁ (α₀ x)) (β₀ (F′₀ x))) i ◃ γ□ (G′₁ (F′₁ f))
 
         opaque
-          unfolding Hβ HGα Hαβ H-comparison source target component source-normal target-normal
+          unfolding component source-normal target-normal
           -- TODO: check vibe
           naturality :
             H₁ (G₁ (F₁ f)) ◃ component y ∙ (refl ∙ target.N-hom f)
@@ -233,47 +184,40 @@ module _ {F G H F′ G′ H′ : GpdEndo}
                 ≡⟨ ∙r sym source-normalize ⟩
             (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
                 ∎
-    -- END VIBE
   -- END VIBE
 
+-- BEGIN VIBE
 module _ (F G H : GpdEndo) where
-  open WildNatTrans
-  open IsGpdEndoTrans
-  open GpdEndoTransConv
-  open wildIsIso
-
-  -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET ⊗assoc-ob idPseudonatTrans compPseudonatTrans
+    unfolding ⊗assoc-ob foldET
     -- TODO: check vibe
     ⊗assoc-inv : GpdEndoTrans ((F ⨾₀ G) ⨾₀ H) (F ⨾₀ (G ⨾₀ H))
-    ⊗assoc-inv = foldET raw (fromStrict {F = (F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} {α = raw} strictGoal)
+    ⊗assoc-inv = foldET parts
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str ((F ⨾₀ G) ⨾₀ H)) (GpdEndo.str (F ⨾₀ (G ⨾₀ H)))
-      raw .N-ob _ = idfun _
-      raw .N-hom _ = refl
-
-      -- TODO: check vibe
-      strictGoal : IsGpdEndoTrans {F = (F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} raw
-      strictGoal .N-hom-id {x} = reassoc!
-      strictGoal .N-hom-seq f g = reassoc!
+      parts : GpdEndoTransΣ ((F ⨾₀ G) ⨾₀ H) (F ⨾₀ (G ⨾₀ H))
+      parts = record where
+        fst = record where
+          N-ob _ = idfun _
+          N-hom _ = refl
+        snd = record where
+          N-hom-id {x} = reassoc!
+          N-hom-seq f g = reassoc!
 
     -- TODO: check vibe
     ⊗assoc-isIs : wildIsIso {C = GpdEndoWildCat}
-      {x = F ⨾₀ (G ⨾₀ H)} {y = (F ⨾₀ G) ⨾₀ H} (⊗assoc-ob F G H)
-    ⊗assoc-isIs = record
-      { inv' = ⊗assoc-inv
-      ; sect = GpdEndoTrans≡ {F = (F ⨾₀ G) ⨾₀ H} {G = (F ⨾₀ G) ⨾₀ H}
-          {α = compPseudonatTrans {F = (F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} ⊗assoc-inv (⊗assoc-ob F G H)}
-          {β = idPseudonatTrans ((F ⨾₀ G) ⨾₀ H)}
-          refl λ _ → sym (lUnit refl)
-      ; retr = GpdEndoTrans≡ {F = F ⨾₀ (G ⨾₀ H)} {G = F ⨾₀ (G ⨾₀ H)}
-          {α = compPseudonatTrans {F = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} {F ⨾₀ (G ⨾₀ H)} (⊗assoc-ob F G H) ⊗assoc-inv}
-          {β = idPseudonatTrans (F ⨾₀ (G ⨾₀ H))}
-          refl λ _ → sym (lUnit refl)
-      }
-  -- END VIBE
+      {x = F ⨾₀ (G ⨾₀ H)} {(F ⨾₀ G) ⨾₀ H} (asc₀ F G H)
+    ⊗assoc-isIs = record where
+      inv' = ⊗assoc-inv
+      sect = PseudonatTrans≡
+        {α = compGpdEndoTrans ⊗assoc-inv (asc₀ F G H)}
+        {β = idGpdEndoTrans ((F ⨾₀ G) ⨾₀ H)}
+        refl λ _ → sym (lUnit refl)
+      retr = PseudonatTrans≡
+        {α = compGpdEndoTrans (asc₀ F G H) ⊗assoc-inv}
+        {β = idGpdEndoTrans (F ⨾₀ (G ⨾₀ H))}
+        refl λ _ → sym (lUnit refl)
+-- END VIBE
 
 -- BEGIN VIBE
 opaque
@@ -282,8 +226,7 @@ opaque
   ⊗assoc : WildNatIso _ GpdEndoWildCat (assocₗ compWild) (assocᵣ compWild)
   ⊗assoc = record where
     trans = record where
-      N-ob (F , G , H) = ⊗assoc-ob F G H
-      N-hom {F , G , H} {F′ , G′ , H′} (α , β , γ) =
-        ⊗assoc-hom {F} {G} {H} {F′} {G′} {H′} α β γ
+      N-ob (F , G , H) = asc₀ F G H
+      N-hom (α , β , γ) = ⊗assoc-hom α β γ
     isIs (F , G , H) = ⊗assoc-isIs F G H
 -- END VIBE

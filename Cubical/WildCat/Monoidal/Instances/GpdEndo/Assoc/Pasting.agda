@@ -1,26 +1,26 @@
 -- BEGIN VIBE
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting where
-
 open import Cubical.Foundations.Prelude
+
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting (ℓ : Level) where
+
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.Foundations.Path
 open import Cubical.WildCat.Functor using (WildFunctor)
 open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
 open import Cubical.WildCat.AsLU2C.Instances
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting {ℓ}
   using (paste-naturality)
 open import Reflection.Reassoc
 
 open NotHGpd
 
 -- TODO: check vibe
-map-comparison : ∀ {A B : Type} (map : A → B)
+map-comparison : ∀ {A B : Type ℓ} (map : A → B)
   {a b c d : A} {start end : B}
   (before : start ≡ map a) (p : a ≡ b) (q : b ≡ c) (r : c ≡ d)
   (after : map d ≡ end)
@@ -29,7 +29,7 @@ map-comparison : ∀ {A B : Type} (map : A → B)
 map-comparison map before p q r after = reassoc!
 
 -- TODO: check vibe
-whisker-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type}
+whisker-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type ℓ}
   {top : a₀ → a₁} {middle₁ : b₀ → b₁} {middle₂ : c₀ → c₁} {bottom : d₀ → d₁}
   (upper₀ : a₀ → b₀) (lower₀ : b₀ → c₀) (last₁ : c₁ → d₁)
   {upper₁ : a₁ → b₁} {lower₁ : b₁ → c₁} {last₀ : c₀ → d₀}
@@ -43,11 +43,11 @@ whisker-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type}
 whisker-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = reassoc!
 
 module Pasting (H : GpdEndo)
-  {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdWC}
-  (top : HGpdWC [ a₀ , a₁ ]) (middle : HGpdWC [ b₀ , b₁ ])
-  (bottom : HGpdWC [ c₀ , c₁ ])
-  (upper₀ : HGpdWC [ a₀ , b₀ ]) (lower₀ : HGpdWC [ b₀ , c₀ ])
-  (upper₁ : HGpdWC [ a₁ , b₁ ]) (lower₁ : HGpdWC [ b₁ , c₁ ])
+  {a₀ b₀ c₀ a₁ b₁ c₁ : hGpd}
+  (top : HGpd[ a₀ , a₁ ]) (middle : HGpd[ b₀ , b₁ ])
+  (bottom : HGpd[ c₀ , c₁ ])
+  (upper₀ : HGpd[ a₀ , b₀ ]) (lower₀ : HGpd[ b₀ , c₀ ])
+  (upper₁ : HGpd[ a₁ , b₁ ]) (lower₁ : HGpd[ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 
@@ -76,7 +76,7 @@ module Pasting (H : GpdEndo)
   square = symP (compPath→Square (sym comparison))
     where
     opaque
-      unfolding GpdEndoTrans.unfoldET foldET unfoldT foldT idPseudonatTrans
+      unfolding foldET
       -- TODO: check vibe
       comparison :
         pasted-image ∙ H-seq {a₀} {b₀} {c₀} upper₀ lower₀ ▹ H₁ {c₀} {c₁} bottom
@@ -90,7 +90,7 @@ module Pasting (H : GpdEndo)
           ∙ H₂ (upper-square ▹ lower₁ ∙ upper₀ ◃ lower-square)
           ∙ H-seq {a₀} {c₀} {c₁} (upper₀ ⋆ lower₀) bottom ∙ refl)
         ∙ (H-seq {a₀} {b₀} {c₀} upper₀ lower₀ ∙ refl) ▹ H₁ {c₀} {c₁} bottom
-            ≡⟨ paste-naturality {H} {H} (idPseudonatTrans H)
+            ≡⟨ paste-naturality (idGpdEndoTrans H)
               {a₀ = a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
               top middle bottom upper₀ lower₀ upper₁ lower₁ upper-square lower-square ⟩
         H₁ {a₀} {a₁} top ◃ (H-seq {a₁} {b₁} {c₁} upper₁ lower₁ ∙ refl)

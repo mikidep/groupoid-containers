@@ -10,17 +10,24 @@ open CC.Monoidal
 
 open import Cubical.WildCat.Instances.GpdCont
 open import Cubical.WildCat.Monoidal.Base
+open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 open import Cubical.WildCat.Monoidal.FullSub
 
 open import Cubical.WildCat.Monoidal.Instances.Container
 
 module Cubical.WildCat.Monoidal.Instances.GpdCont where
 
-MonGpdCont : MonoidalWildCat _ _
-MonGpdCont .fst = GpdContWildCat
-MonGpdCont .snd = isMonFullSub 
-  MonContainer 
-  IsGpdCont
-  record where
-    P𝟙 = isGpd𝕀
-    P⊗ = isGpd⨾
+opaque
+  unfolding foldMC
+  isMonoidalGpdCont : IsMonoidalWildCat GpdContWildCat
+  isMonoidalGpdCont = isMonFullSub 
+    ContainerMonCat 
+    IsGpdCont
+    record where
+      P𝟙 = isGpd𝕀
+      P⊗ = isGpd⨾
+
+GpdContMonCat : MonoidalWildCat _ _
+GpdContMonCat = foldMC 
+  ( GpdContWildCat
+  , isMonoidalGpdCont )

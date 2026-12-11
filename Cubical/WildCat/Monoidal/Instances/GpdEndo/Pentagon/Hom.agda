@@ -1,20 +1,19 @@
 open import Cubical.Foundations.Prelude
 
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Hom where
+-- BEGIN VIBE
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Hom (ℓ : Level) where
 
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.Instances.Types using (TypeCat)
-import Cubical.WildCat.AsLU2C.Notation (TypeCat ℓ-zero) as GroupoidMaps
+import Cubical.WildCat.AsLU2C.Notation (TypeCat ℓ) as GroupoidMaps
 
-open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions ℓ
 
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting ℓ
+-- END VIBE
 
 open import Prelude.Shapes.PathPasting
 open import Cubical.WildCat.Base using (WildCat)
@@ -35,21 +34,22 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
     module H′ = GpdEndo H′
     module K = GpdEndo K
     module K′ = GpdEndo K′
-    module α = GpdEndoTrans {F = F} {F′} α
-    module β = GpdEndoTrans {F = G} {G′} β
-    module γ = GpdEndoTrans {F = H} {H′} γ
-    module δ = GpdEndoTrans {F = K} {K′} δ
+    open G using () renaming (F₁ to G₁)
+    open H using () renaming (F₁ to H₁)
+    open K using () renaming (F₁ to K₁)
+    module α = GpdEndoTrans α
+    module β = GpdEndoTrans β
+    module γ = GpdEndoTrans γ
+    module δ = GpdEndoTrans δ
     module GHK = GpdEndo (G ⨾₀ (H ⨾₀ K))
     module G′H′K′ = GpdEndo (G′ ⨾₀ (H′ ⨾₀ K′))
 
   opaque
-    unfolding _⨾₀_ _⨾₁_ GpdEndo.str unfoldF foldF unfoldT foldT foldET GpdEndoTrans.unfoldET LU2C.str foldC
+    unfolding _⨾₁_ foldET
     -- TODO: check vibe
-    algebra : (X : LU2C.ob HGpd) → Σ[ s ∈ PastingFrame ] Fill (evalFrame s)
-    algebra object =
+    algebra : (X : hGpd) → Σ[ s ∈ PastingFrame ] Fill (evalFrame s)
+    algebra X =
       let
-        X : WildCat.ob HGpdWC
-        X = object
         FX = F.F₀ X
         F′X = F′.F₀ X
         GFX = G.F₀ FX
@@ -63,23 +63,22 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
         b = β.N-ob F′X
         c = γ.N-ob G′F′X
         d = δ.N-ob H′G′F′
-        Ga = G.str .F-hom {FX} {F′X} a
-        Ha = H.str .F-hom {GFX} {GF′X} Ga
-        Hb = H.str .F-hom {GF′X} {G′F′X} b
-        Hab = H.str .F-hom {GFX} {G′F′X} (Ga ⋆ b)
-        KHa = GHK.str .F-hom {FX} {F′X} a
-        Kc = K.str .F-hom {HG′F′} {H′G′F′} c
-        H-comparison = H.str .F-seq {GFX} {GF′X} {G′F′X} Ga b
+        Ga = G₁ a
+        Ha = H₁ Ga
+        Hb = H₁ b
+        Hab = H₁ (Ga ⋆ b)
+        KHa = GHK.F₁ a
+        Kc = K₁ c
+        H-comparison = H.F-seq Ga b
 
         ψ : GpdEndoTrans (G ⨾₀ (H ⨾₀ K)) (G′ ⨾₀ (H′ ⨾₀ K′))
-        ψ = _⨾₁_ {F = G} {G′} {H ⨾₀ K} {H′ ⨾₀ K′} β
-          (_⨾₁_ {F = H} {H′} {K} {K′} γ δ)
-        module ψ = GpdEndoTrans {F = G ⨾₀ (H ⨾₀ K)} {G′ ⨾₀ (H′ ⨾₀ K′)} ψ
+        ψ = β ⨾₁ (γ ⨾₁ δ)
+        module ψ = GpdEndoTrans ψ
         ψ₀ = ψ.N-ob F′X
         ψ□ = ψ.N-hom {x = F′X} {y = F′X} id
-        ψ′₀ = K.str .F-hom {HGF′} {H′G′F′} (Hb ⋆ c) ⋆ d
-        Kξ₀ = K.str .F-hom {HGF} {H′G′F′} (Ha ⋆ (Hb ⋆ c))
-        Kξ′₀ = K.str .F-hom {HGF} {H′G′F′} (Hab ⋆ c)
+        ψ′₀ = K₁ (Hb ⋆ c) ⋆ d
+        Kξ₀ = K₁ (Ha ⋆ (Hb ⋆ c))
+        Kξ′₀ = K₁ (Hab ⋆ c)
 
         u = GHK.str .F-id {FX}
         u′ = G′H′K′.str .F-id {F′X}
@@ -88,29 +87,29 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
         u₀ = GHK.str .F-hom {FX} {FX} id
         v₁ = K′.str .F-hom {H′G′F′} {H′G′F′} id
 
-        head-seq = GHK.str .F-seq {FX} {F′X} {F′X} a id
+        head-seq = GHK.F-seq a id
         head-first = head-seq ▹ ψ₀ ∙ KHa ◃ ψ□
-        head-last = GHK.str .F-seq {FX} {FX} {F′X} id a ▹ ψ′₀
-        head-mid = KHa ◃ sym (K.str .F-seq {HGF′} {HG′F′} {H′G′F′} Hb c) ▹ d
+        head-last = GHK.F-seq id a ▹ ψ′₀
+        head-mid = KHa ◃ sym (K.F-seq Hb c) ▹ d
 
-        tail-seq = K.str .F-seq {HGF} {H′G′F′} {H′G′F′} (Ha ⋆ (Hb ⋆ c)) id
+        tail-seq = K.F-seq (Ha ⋆ (Hb ⋆ c)) id
         tail-first = tail-seq ▹ d ∙ Kξ₀ ◃ δ.N-hom {x = H′G′F′} {y = H′G′F′} id
-        tail-last = K.str .F-seq {HGF} {HGF} {H′G′F′} id (Hab ⋆ c) ▹ d
+        tail-last = K.F-seq id (Hab ⋆ c) ▹ d
         tail-mid = cong (K.str .F-hom {HGF} {H′G′F′}) (sym H-comparison ▹ c) ▹ d
-        mid = sym (K.str .F-seq {HGF} {HGF′} {H′G′F′} Ha (Hb ⋆ c)) ▹ d
+        mid = sym (K.F-seq Ha (Hb ⋆ c)) ▹ d
         first-right = sym (cong (K.str .F-hom {HGF} {HG′F′}) H-comparison
-          ∙ K.str .F-seq {HGF} {HGF′} {HG′F′} Ha Hb) ▹ (Kc ⋆ d)
-        second-right = sym (K.str .F-seq {HGF} {HG′F′} {H′G′F′} Hab c) ▹ d
+          ∙ K.F-seq Ha Hb) ▹ (Kc ⋆ d)
+        second-right = sym (K.F-seq Hab c) ▹ d
 
         -- TODO: check vibe
         frame : PastingFrame
-        frame = record
-          { A = fst (K.F₀ HGF) → fst (K′.F₀ H′G′F′)
-          ; a₀₀ = (KHa ⋆ ψ₀) ⋆ (u′ i0 ⋆ v′ i0)
-          ; a₀₁ = (u i0 ⋆ v i0) ⋆ (Kξ′₀ ⋆ d)
-          ; a₁₀ = KHa ⋆ ψ₀
-          ; a₁₁ = Kξ′₀ ⋆ d
-          ; top = reverse-edge (edge refl)
+        frame = record where
+          A = fst (K.F₀ HGF) → fst (K′.F₀ H′G′F′)
+          a₀₀ = (KHa ⋆ ψ₀) ⋆ (u′ i0 ⋆ v′ i0)
+          a₀₁ = (u i0 ⋆ v i0) ⋆ (Kξ′₀ ⋆ d)
+          a₁₀ = KHa ⋆ ψ₀
+          a₁₁ = Kξ′₀ ⋆ d
+          top = reverse-edge (edge refl)
               ◇ (reverse-edge (edge (head-first ▹ v₁))
                 ◇ edge refl ◇ edge (head-mid ▹ v₁) ◇ edge ((head-last ∙ refl) ▹ v₁))
               ◇ edge refl
@@ -119,11 +118,10 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
                   ◇ edge refl ◇ edge (u₀ ◃ tail-mid) ◇ edge (u₀ ◃ (tail-last ∙ refl)))
                 ◇ reverse-edge (edge refl))
               ◇ reverse-edge (edge refl)
-          ; bottom = reverse-edge (edge refl) ◇ edge first-right ◇ edge refl
+          bottom = reverse-edge (edge refl) ◇ edge first-right ◇ edge refl
               ◇ edge second-right ◇ reverse-edge (edge refl)
-          ; lhs = λ i → (KHa ⋆ ψ₀) ⋆ (u′ i ⋆ v′ i)
-          ; rhs = λ i → (u i ⋆ v i) ⋆ (Kξ′₀ ⋆ d)
-          }
+          lhs = λ i → (KHa ⋆ ψ₀) ⋆ (u′ i ⋆ v′ i)
+          rhs = λ i → (u i ⋆ v i) ⋆ (Kξ′₀ ⋆ d)
 
         -- TODO: check vibe
         pointwise : Fill (evalFrame frame)

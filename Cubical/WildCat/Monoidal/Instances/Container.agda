@@ -1,16 +1,11 @@
-{-# OPTIONS --allow-unsolved-metas #-}
-
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Unit
 open import Cubical.Foundations.GroupoidLaws
 
-open import Cubical.WildCat.Base
 open import Cubical.WildCat.Monoidal.Base
 open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.NaturalTransformation.Base
 open import Cubical.WildCat.Product 
-open import Cubical.Data.Sigma hiding (_×_)
 
 open import Cubical.Container.Base
 import Cubical.Container.Constructions as CC
@@ -23,61 +18,78 @@ open CC.Extent
 open CC.Monoidal
 open CC.Morphisms
 
-open WildFunctor
 open import Cubical.Foundations.Function
 
-open WildNatTrans
-open WildNatIso
-open wildIsIso
+open import Cubical.WildCat.Monoidal.Instances.Container.Reassoc using (reassoc-refl)
+import Cubical.WildCat.Monoidal.Definition.Endpoints as Endpoints
 
-open import Prelude
-open import Reflection.Reassoc
-
-private module iMC where
+private module MStrComps where
   _⊗_ : WildFunctor 
     (ContainerWildCat × ContainerWildCat) 
     ContainerWildCat
-  _⊗_ .F-ob = uncurry _⨾₀_
-  _⊗_ .F-hom = uncurry _⨾₁_
-  _⊗_ .F-id = refl
-  _⊗_ .F-seq _ _ = refl
+  _⊗_ = record where
+    F-ob = uncurry _⨾₀_
+    F-hom = uncurry _⨾₁_
+    F-id = refl
+    F-seq _ _ = refl
 
   𝟙 : Container
   𝟙 = 𝕀
 
   ⊗lUnit : WildNatIso _ _ (restrFunctorₗ _⊗_ 𝕀) (idWildFunctor _)
-  ⊗lUnit .trans .N-ob X = ⨾lUnit {X}
-  ⊗lUnit .trans .N-hom f = refl
-  ⊗lUnit .isIs F .inv' = ⨾lUnit⁻ {F}
-  ⊗lUnit .isIs _ .sect = refl
-  ⊗lUnit .isIs _ .retr = refl
+  ⊗lUnit = record where
+    trans = record where
+      N-ob X = ⨾lUnit {X}
+      N-hom f = refl
+    isIs F = record where
+      inv' = ⨾lUnit⁻ {F}
+      sect = refl
+      retr = refl
 
   ⊗rUnit : WildNatIso _ _ (restrFunctorᵣ _⊗_ 𝕀) (idWildFunctor _)
-  ⊗rUnit .trans .N-ob X = ⨾rUnit {X}
-  ⊗rUnit .trans .N-hom f = refl
-  ⊗rUnit .isIs F .inv' = ⨾rUnit⁻ {F}
-  ⊗rUnit .isIs _ .sect = refl
-  ⊗rUnit .isIs _ .retr = refl
+  ⊗rUnit = record where
+    trans = record where
+      N-ob X = ⨾rUnit {X}
+      N-hom f = refl
+    isIs F = record where
+      inv' = ⨾rUnit⁻ {F}
+      sect = refl
+      retr = refl
 
   ⊗assoc : WildNatIso _ _ (assocₗ _⊗_) (assocᵣ _⊗_)
-  ⊗assoc .trans .N-ob (F , G , H) = ⨾assoc {F} {G} {H}
-  ⊗assoc .trans .N-hom f = refl
-  ⊗assoc .isIs (F , G , H) .inv' = ⨾assoc⁻ {F} {G} {H}
-  ⊗assoc .isIs _ .sect = refl
-  ⊗assoc .isIs _ .retr = refl
+  ⊗assoc = record where
+    trans = record where
+      N-ob (F , G , H) = ⨾assoc {F} {G} {H}
+      N-hom f = refl
+    isIs (F , G , H) = record where
+      inv' = ⨾assoc⁻ {F} {G} {H}
+      sect = refl
+      retr = refl
 
 isMonoidalContainer : IsMonoidalWildCat ContainerWildCat
 isMonoidalContainer = record where
   mStr = record where 
-    open iMC using 
+    open MStrComps using 
       ( _⊗_   
       ; 𝟙     
       ; ⊗assoc
       ; ⊗lUnit
       ; ⊗rUnit
       )
-  ⊗triangle = makeNatTransPath refl λ _ → ? -- reassoc!
-  ⊗pentagon = makeNatTransPath refl λ _ → ? -- reassoc!
+  ⊗triangle = makeNatTransPath
+    {α = Endpoints.⊗triangleₗ mStr} {β = Endpoints.⊗triangleᵣ mStr}
+    refl λ {x} {y} fg →
+      reassoc-refl
+        (Endpoints.⊗triangleₗ-pasting mStr {x} {y} fg)
+        (Endpoints.⊗triangleᵣ-pasting mStr {x} {y} fg)
+        refl refl
+  ⊗pentagon = makeNatTransPath
+    {α = Endpoints.⊗pentagonₗ mStr} {β = Endpoints.⊗pentagonᵣ mStr}
+    refl λ {x} {y} fghk →
+      reassoc-refl
+        (Endpoints.⊗pentagonₗ-pasting mStr {x} {y} fghk)
+        (Endpoints.⊗pentagonᵣ-pasting mStr {x} {y} fghk)
+        refl refl
 
-MonContainer : MonoidalWildCat _ _
-MonContainer = ContainerWildCat , isMonoidalContainer
+ContainerMonCat : MonoidalWildCat _ _
+ContainerMonCat = foldMC (ContainerWildCat , isMonoidalContainer)

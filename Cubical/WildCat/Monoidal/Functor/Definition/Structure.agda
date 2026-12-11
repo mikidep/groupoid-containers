@@ -4,26 +4,27 @@ open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.Product
 open import Cubical.WildCat.Product.Functor
-open import Cubical.WildCat.Monoidal.Base
-open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
+
+open import Cubical.WildCat.Monoidal.Definition.Structure
 
 module Cubical.WildCat.Monoidal.Functor.Definition.Structure
   {ℓC ℓC' ℓD ℓD' : Level}
-  (MC : MonoidalWildCat ℓC ℓC')
-  (MD : MonoidalWildCat ℓD ℓD') 
-  (F : WildFunctor (MC .fst) (MD .fst))
+  {C : WildCat ℓC ℓC'}
+  {D : WildCat ℓD ℓD'} 
+  (mStrC : MonoidalStr C)
+  (mStrD : MonoidalStr D)
+  (F : WildFunctor C D)
   where
 
 private
-  C = MC .fst
-  D = MD .fst
-  module MC = IsMonoidalWildCat (MC .snd)
-  module MD = IsMonoidalWildCat (MD .snd)
+  module C = MonoidalStr mStrC
+  module D = MonoidalStr mStrD
+  module F = WildFunctor F
 
 record MonoidalFunctorStr 
   : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD')) where
   field
-    F-𝟙 : D [ MD.𝟙 , F .WildFunctor.F-ob MC.𝟙 ]
+    F-𝟙 : D [ D.𝟙 , F.F-ob C.𝟙 ]
     F-⊗ : WildNatTrans (C × C) D
-      (comp-WildFunctor (F ×₁ F) MD._⊗_)
-      (comp-WildFunctor MC._⊗_ F)
+      (comp-WildFunctor (F ×₁ F) D._⊗_)
+      (comp-WildFunctor C._⊗_ F)

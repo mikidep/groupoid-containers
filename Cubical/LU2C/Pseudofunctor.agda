@@ -57,12 +57,11 @@ module _ (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') where
 module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} where
   opaque
     unfolding Pseudofunctor
-    -- TODO: check vibe
     foldF : PseudofunctorΣ C D → Pseudofunctor C D
     foldF F = F
-    -- TODO: check vibe
     unfoldF : Pseudofunctor C D → PseudofunctorΣ C D
     unfoldF F = F
+
   module Pseudofunctor (F : Pseudofunctor C D) where
     open Σ (unfoldF F) renaming (fst to str; snd to isPseudofunctor) public
     open NotF str public

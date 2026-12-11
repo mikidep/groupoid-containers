@@ -1,39 +1,36 @@
 open import Cubical.Foundations.Prelude
 
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.Triangle where
+-- BEGIN VIBE
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.Triangle (ℓ : Level) where
 
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 
-open import Cubical.WildCat.Base using (_[_,_])
+open import Cubical.WildCat.Base using (WildCat; _[_,_])
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.Product
 open import Cubical.WildCat.NaturalTransformation.Base
 open import Cubical.WildCat.AsLU2C.Instances
 
-open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path using (PseudonatTrans≡)
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
-open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions ℓ
 
-open import Cubical.WildCat.Instances.GpdEndo
+open import Cubical.WildCat.Instances.GpdEndo ℓ
 import Cubical.WildCat.AsLU2C.Notation GpdEndoWildCat as Endo
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Coherence ℓ
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure ℓ
 open import Cubical.WildCat.Monoidal.Definition.Endpoints MonoidalStrGpdEndo
-import Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit ℓ-zero as LUnit
-import Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit ℓ-zero as RUnit
-import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc ℓ-zero as Assoc
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit ℓ as LUnit
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit ℓ as RUnit
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc ℓ as Assoc
+-- END VIBE
 
 open import Prelude.ExtraGpdLaws
-open import Prelude.Square using (funExtSquare)
-open import Prelude.Shapes.PathPasting
 open import Reflection.Reassoc
 
 open WildNatTrans
@@ -56,7 +53,7 @@ private
     ∎
 
   -- TODO: check vibe
-  triangle-hom-pasting : {A B C : Type}
+  triangle-hom-pasting : {A B C : Type ℓ}
     {a : A → A} {b : B → B} {c : C → C}
     {f : A → B} {g : B → C}
     (p : f ≡ f ⋆ b) (q : f ≡ a ⋆ f)
@@ -114,13 +111,11 @@ private
       target = compWild .F-ob (F , G)
       left = ⊗triangleₗ .N-ob (F , G)
       right = ⊗triangleᵣ .N-ob (F , G)
-      module L = GpdEndoTrans {F = source} {target} left
-      module R = GpdEndoTrans {F = source} {target} right
+      module L = GpdEndoTrans left
+      module R = GpdEndoTrans right
 
     opaque
-      unfolding compWild _⨾₀_ _⨾₁_ GpdEndo.str Id
-        unfoldF foldF unfoldT foldT foldET GpdEndoTrans.unfoldET
-        idPseudonatTrans compPseudonatTrans
+      unfolding compWild _⨾₁_ foldET Id
         Assoc.⊗assoc Assoc.⊗assoc-ob RUnit.⊗rUnit RUnit.⊗rUnit-ob
         LUnit.⊗lUnit LUnit.⊗lUnit-ob
       -- TODO: check vibe
@@ -128,7 +123,7 @@ private
       component i X x = G₁ (id {x = F.F₀ X .fst}) x
 
       -- TODO: check vibe
-      naturality : ∀ {x y} (f : HGpdWC [ x , y ]) →
+      naturality : ∀ {x y} (f : HGpd[ x , y ]) →
         PathP (λ i →
           GpdEndo.F₁ source f ⋆ component i y ≡ component i x ⋆ GpdEndo.F₁ target f)
           (L.N-hom f) (R.N-hom f)
@@ -139,9 +134,8 @@ private
       -- TODO: check vibe
       triangle-ob : left ≡ right
       triangle-ob =
-        endoTransPath {F = source} {target} {α = left} {β = right}
-          (makeNatTransPath {α = L.str} {β = R.str} component
-            λ {x} {y} f → naturality {x} {y} f)
+        componentPath {F = source} {G = target} {α = left} {β = right}
+          component λ {x} {y} f → naturality {x} {y} f
 
   module _ {F F′ G G′ : GpdEndo} (α : GpdEndoTrans F F′) (β : GpdEndoTrans G G′) where
     private
@@ -149,37 +143,30 @@ private
       module F′ = GpdEndo F′
       module G = GpdEndo G
       module G′ = GpdEndo G′
-      module α = GpdEndoTrans {F = F} {F′} α
-      module β = GpdEndoTrans {F = G} {G′} β
-      S = ⊗triangleₗₗ .F-ob (F , G)
-      T = compWild .F-ob (F′ , G′)
+      module α = GpdEndoTrans α
+      module β = GpdEndoTrans β
       f = ⊗triangleₗₗ .F-hom (α , β)
       g = compWild .F-hom (α , β)
-      p = ⊗triangleₗ .N-hom (α , β)
-      q = ⊗triangleᵣ .N-hom (α , β)
       r = f Endo.◃ triangle-ob F′ G′
       s = triangle-ob F G Endo.▹ g
-      N₀ = λ (η : GpdEndoTrans S T) → unfoldT η .fst .N-ob
-      p′ : (X : LU2C.ob HGpd) → N₀ (p i0) X ≡ N₀ (p i1) X
-      p′ X = mapPasting (λ η → N₀ η X) (⊗triangleₗ-pasting {F , G} {F′ , G′} (α , β))
-      q′ : (X : LU2C.ob HGpd) → N₀ (q i0) X ≡ N₀ (q i1) X
-      q′ X = mapPasting (λ η → N₀ η X) (⊗triangleᵣ-pasting {F , G} {F′ , G′} (α , β))
+      S = ⊗triangleₗₗ .F-ob (F , G)
+      T = compWild .F-ob (F′ , G′)
+      src = ⊗triangleₗ-pasting {F , G} {F′ , G′} (α , β)
+      tgt = ⊗triangleᵣ-pasting {F , G} {F′ , G′} (α , β)
+      actual : hGpd → PastingFrame
+      actual = objectFrame {F = S} {G = T} src tgt r s
 
-    private opaque
-      unfolding compWild _⨾₀_ _⨾₁_ GpdEndo.str Id
-        LU2C.str foldC
-        unfoldF foldF unfoldT foldT foldET GpdEndoTrans.unfoldET
-        idPseudonatTrans compPseudonatTrans
+    opaque
+      unfolding compWild _⨾₁_ foldET Id
         Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom
         RUnit.⊗rUnit RUnit.⊗rUnit-ob RUnit.⊗rUnit-hom
         LUnit.⊗lUnit LUnit.⊗lUnit-ob LUnit.⊗lUnit-hom
         gpdEndo-id-left gpdEndo-id-right gpdEndo-associative-raw
-        endoTransPath PseudonatTrans≡ triangle-ob component
+        PseudonatTrans≡ componentPath triangle-ob component
       -- Check each edge after evaluating it at X and x. Projecting the
       -- already-pasted path would make conversion inspect its transports.
       -- TODO: check vibe
-      flat-pasting : (X : _) → Square (p′ X) (q′ X)
-        (cong (λ η → N₀ η X) r) (cong (λ η → N₀ η X) s)
+      flat-pasting : ∀ X → Fill (evalFrame (actual X))
       flat-pasting X i j x =
         triangle-hom-pasting
           {a = G.F₁ (id {x = F.F₀ X .fst})} {b = G.F₁ (id {x = F′.F₀ X .fst})}
@@ -191,24 +178,12 @@ private
           (β.N-hom (id {x = F′.F₀ X .fst})) G.F-id (G.F-IdR (α.N-ob X))
           i j x
 
-    private
-      -- TODO: check vibe
-      hom-flat : (X : _) → Square (cong (λ η → N₀ η X) p) (cong (λ η → N₀ η X) q)
-        (cong (λ η → N₀ η X) r) (cong (λ η → N₀ η X) s)
-      hom-flat X =
-        transport (λ i → Square
-          (cong-embed (λ η → N₀ η X) (⊗triangleₗ-pasting {F , G} {F′ , G′} (α , β)) (~ i))
-          (cong-embed (λ η → N₀ η X) (⊗triangleᵣ-pasting {F , G} {F′ , G′} (α , β)) (~ i))
-          (cong (λ η → N₀ η X) r) (cong (λ η → N₀ η X) s))
-          (flat-pasting X)
-
     -- TODO: check vibe
-    triangle-hom : Square p q r s
-    triangle-hom = GpdEndoTrans□ {F = S} {G = T} {p = p} {q = q} {r = r} {s = s}
-      (funExtSquare hom-flat)
+    triangle-hom : Square (⊗triangleₗ .N-hom (α , β)) (⊗triangleᵣ .N-hom (α , β)) r s
+    triangle-hom = pastingSquare {F = S} {G = T} src tgt r s flat-pasting
 
 -- TODO: check vibe
 triangle : ⊗triangleₗ ≡ ⊗triangleᵣ
-triangle = makeNatTransPath (funExt (uncurry triangle-ob))
-  λ { {F , G} {F′ , G′} (α , β) → triangle-hom {F = F} {F′} {G} {G′} α β }
+triangle = makeNatTransPath (funExt λ (F , G) → triangle-ob F G)
+  λ (α , β) → triangle-hom α β
 -- END VIBE

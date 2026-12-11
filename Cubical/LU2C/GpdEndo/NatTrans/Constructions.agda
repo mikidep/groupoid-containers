@@ -72,11 +72,13 @@ module _ {F G H : GpdEndo}
     N-hom {x} {y} f = α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f
   -- {-# INLINE compWildNatTrans #-}
 
-  compGpdEndoTrans : GpdEndoTrans F H
-  compGpdEndoTrans = foldET record where
-    fst = compWildNatTrans 
-    snd = record where
   -- BEGIN VIBE
+  -- Component projections compute without the coherence witness. Keeping
+  -- it opaque avoids expanding this proof when comparing nested composites.
+  private opaque
+    -- TODO: check vibe
+    coherence : IsGpdEndoTrans {F = F} {H} compWildNatTrans
+    coherence = record where
       N-hom-id {x} =
           (α□ id ▹ β₀ x ∙ α₀ x ◃ β□ id) ∙ α₀ x ◃ β₀ x ◃ H.F-id
         ≡⟨ reassoc! ⟩
@@ -123,4 +125,8 @@ module _ {F G H : GpdEndo}
           ∙ F₁ f ◃ (α□ g ▹ β₀ z ∙ α₀ y ◃ β□ g)
           ∙ (α□ f ▹ β₀ y ∙ α₀ x ◃ β□ f) ▹ H₁ g
         ∎
+
+  -- TODO: check vibe
+  compGpdEndoTrans : GpdEndoTrans F H
+  compGpdEndoTrans = foldET (compWildNatTrans , coherence)
   -- END VIBE

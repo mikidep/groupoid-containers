@@ -3,7 +3,9 @@ open import Cubical.Data.Unit
 
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Monoidal.Base
+open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 open import Cubical.WildCat.Functor
+open import Cubical.WildCat.NaturalTransformation.Base
 open import Cubical.WildCat.Product 
 open import Cubical.Data.Sigma hiding (_×_)
 
@@ -24,31 +26,42 @@ open WildFunctor
 open WildNatTrans
 open WildNatIso
 open wildIsIso
-open IsMonoidalWildCat
 
 isMonoidalTerminal : IsMonoidalWildCat Terminal
-isMonoidalTerminal ._⊗_ .F-ob _ = _
-isMonoidalTerminal ._⊗_ .F-hom _ = _
-isMonoidalTerminal ._⊗_ .F-id = refl
-isMonoidalTerminal ._⊗_ .F-seq _ _ = refl
-isMonoidalTerminal .𝟙 = _
-isMonoidalTerminal .⊗assoc .trans .N-ob _ = _
-isMonoidalTerminal .⊗assoc .trans .N-hom _ = refl
-isMonoidalTerminal .⊗assoc .isIs _ .inv' = _
-isMonoidalTerminal .⊗assoc .isIs _ .sect = refl
-isMonoidalTerminal .⊗assoc .isIs _ .retr = refl
-isMonoidalTerminal .⊗lUnit .trans .N-ob _ = _
-isMonoidalTerminal .⊗lUnit .trans .N-hom _ = refl
-isMonoidalTerminal .⊗lUnit .isIs _ .inv' = _
-isMonoidalTerminal .⊗lUnit .isIs _ .sect = refl
-isMonoidalTerminal .⊗lUnit .isIs _ .retr = refl
-isMonoidalTerminal .⊗rUnit .trans .N-ob _ = _
-isMonoidalTerminal .⊗rUnit .trans .N-hom _ = refl
-isMonoidalTerminal .⊗rUnit .isIs _ .inv' = _
-isMonoidalTerminal .⊗rUnit .isIs _ .sect = refl
-isMonoidalTerminal .⊗rUnit .isIs _ .retr = refl
-isMonoidalTerminal .⊗triangle _ _        = refl
-isMonoidalTerminal .⊗pentagon _ _ _ _ = refl
+isMonoidalTerminal = record where
+  mStr = record where
+    _⊗_ = record where
+      F-ob _ = _
+      F-hom _ = _
+      F-id = refl
+      F-seq _ _ = refl
+    𝟙 = _
+    ⊗assoc = record where
+      trans = record where
+        N-ob _ = _
+        N-hom _ = refl
+      isIs _ = record where
+        inv' = _
+        sect = refl
+        retr = refl
+    ⊗lUnit = record where
+      trans = record where
+        N-ob _ = _
+        N-hom _ = refl
+      isIs _ = record where
+        inv' = _
+        sect = refl
+        retr = refl
+    ⊗rUnit = record where
+      trans = record where
+        N-ob _ = _
+        N-hom _ = refl
+      isIs _ = record where
+        inv' = _
+        sect = refl
+        retr = refl
+  ⊗triangle = makeNatTransPath refl λ _ → refl
+  ⊗pentagon = makeNatTransPath refl λ _ → refl
 
 MonoidalTerminal : MonoidalWildCat _ _
 MonoidalTerminal = Terminal , isMonoidalTerminal

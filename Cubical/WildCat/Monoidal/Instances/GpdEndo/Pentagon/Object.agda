@@ -1,30 +1,28 @@
 open import Cubical.Foundations.Prelude
 
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Object where
+-- BEGIN VIBE
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Object (ℓ : Level) where
 
 open import Cubical.Foundations.Function
 
 open import Cubical.WildCat.Base using (_[_,_])
 open import Cubical.WildCat.Functor
-open import Cubical.WildCat.NaturalTransformation.Base
 open import Cubical.WildCat.Instances.Types using (TypeCat)
-import Cubical.WildCat.AsLU2C.Notation (TypeCat ℓ-zero) as GroupoidMaps
+import Cubical.WildCat.AsLU2C.Notation (TypeCat ℓ) as GroupoidMaps
 
-open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
-open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions ℓ
 
-open import Cubical.WildCat.Instances.GpdEndo
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure
+open import Cubical.WildCat.Instances.GpdEndo ℓ
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Coherence ℓ using (componentPath)
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure ℓ
 open import Cubical.WildCat.Monoidal.Definition.Endpoints MonoidalStrGpdEndo
-import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc ℓ-zero as Assoc
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc ℓ as Assoc
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting ℓ
+-- END VIBE
 
 open import Cubical.WildCat.Base using (WildCat)
 
@@ -40,6 +38,10 @@ module Object (F G H K : GpdEndo) where
     module H = GpdEndo H
     module K = GpdEndo K
     module GHK = GpdEndo (G ⨾₀ (H ⨾₀ K))
+    open F using (F₁)
+    open G using () renaming (F₁ to G₁)
+    open H using () renaming (F₁ to H₁)
+    open K using () renaming (F₁ to K₁)
     source = ⊗pentagon-source .F-ob (F , G , H , K)
     target = ⊗pentagon-target .F-ob (F , G , H , K)
     left = ⊗pentagonₗ .N-ob (F , G , H , K)
@@ -48,15 +50,14 @@ module Object (F G H K : GpdEndo) where
     module R = GpdEndoTrans {F = source} {target} right
 
   opaque
-    unfolding compWild _⨾₀_ _⨾₁_ GpdEndo.str unfoldF foldF unfoldT foldT
-      foldET GpdEndoTrans.unfoldET idPseudonatTrans compPseudonatTrans
-      Assoc.⊗assoc Assoc.⊗assoc-ob LU2C.str foldC
+    unfolding compWild _⨾₁_ foldET
+      Assoc.⊗assoc Assoc.⊗assoc-ob
     -- TODO: check vibe
     component : L.N-ob ≡ R.N-ob
     component i X x =
       K.str .F-id {H.F₀ (G.F₀ (F.F₀ X))} i (GHK.str .F-id {F.F₀ X} i x)
 
-  private module Naturality {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ]) where
+  private module Naturality {x y : hGpd} (f : HGpd[ x , y ]) where
     private
       Fx = F.F₀ x
       Fy = F.F₀ y
@@ -64,9 +65,9 @@ module Object (F G H K : GpdEndo) where
       GFy = G.F₀ Fy
       HGFx = H.F₀ GFx
       HGFy = H.F₀ GFy
-      Ff = F.str .F-hom {x} {y} f
-      HGFf = H.str .F-hom {GFx} {GFy} (G.str .F-hom {Fx} {Fy} Ff)
-      Kf = K.str .F-hom {HGFx} {HGFy} HGFf
+      Ff = F₁ f
+      HGFf = H₁ (G₁ Ff)
+      Kf = K₁ HGFf
       sₓ = GHK.str .F-hom {Fx} {Fx} id
       sᵧ = GHK.str .F-hom {Fy} {Fy} id
       tₓ = K.str .F-hom {HGFx} {HGFx} id
@@ -75,16 +76,14 @@ module Object (F G H K : GpdEndo) where
       B = fst (K.F₀ HGFy)
       A′ = fst (GHK.F₀ Fx)
       B′ = fst (GHK.F₀ Fy)
-      p = GHK.str .F-seq {Fx} {Fy} {Fy} Ff id
-      q = GHK.str .F-seq {Fx} {Fx} {Fy} id Ff
-      r = K.str .F-seq {HGFx} {HGFy} {HGFy} HGFf id
-      s = K.str .F-seq {HGFx} {HGFx} {HGFy} id HGFf
+      p = GHK.F-seq Ff id
+      q = GHK.F-seq id Ff
+      r = K.F-seq HGFf id
+      s = K.F-seq id HGFf
       rr = refl {x = Kf} ∙ refl
-      actualL = L.N-hom {x} {y} f
-      actualR = R.N-hom {x} {y} f
 
     opaque
-      unfolding compWild _⨾₀_ GpdEndo.str unfoldF foldF
+      unfolding _⨾₀_ unfoldEF
       -- TODO: check vibe
       algebra : Σ PathFrame Fill
       algebra =
@@ -108,16 +107,15 @@ module Object (F G H K : GpdEndo) where
     private
       -- TODO: check vibe
       actual : PathFrame
-      actual = record
-        { family = λ i → GpdEndo.str source .F-hom {x} {y} f ⋆ component i y
-            ≡ component i x ⋆ GpdEndo.str target .F-hom {x} {y} f
-        ; first = actualL ; last = actualR
-        }
+      actual = record where
+        family = λ i → GpdEndo.F₁ source f ⋆ component i y
+          ≡ component i x ⋆ GpdEndo.F₁ target f
+        first = L.N-hom {x} {y} f
+        last = R.N-hom {x} {y} f
 
     opaque
-      unfolding compWild _⨾₀_ _⨾₁_ GpdEndo.str unfoldF foldF unfoldT foldT
-        foldET GpdEndoTrans.unfoldET idPseudonatTrans compPseudonatTrans
-        Assoc.⊗assoc Assoc.⊗assoc-ob LU2C.str foldC component algebra
+      unfolding compWild _⨾₁_ foldET
+        Assoc.⊗assoc Assoc.⊗assoc-ob component algebra
       -- TODO: check vibe
       frameβ : algebra .fst ≡ actual
       frameβ = refl
@@ -130,7 +128,6 @@ module Object (F G H K : GpdEndo) where
     -- TODO: check vibe
     pentagon-ob : left ≡ right
     pentagon-ob =
-      endoTransPath {F = source} {target} {α = left} {β = right}
-        (makeNatTransPath {α = L.str} {β = R.str} component
-          λ {x} {y} f → Naturality.path {x} {y} f)
+      componentPath {F = source} {G = target} {α = left} {β = right}
+        component λ {x} {y} f → Naturality.path {x} {y} f
 -- END VIBE

@@ -5,7 +5,6 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 
-
 open import Cubical.Container.Base using (CMor; CMor′)
 open import Cubical.Container.GpdCont
 
@@ -41,7 +40,6 @@ open Pseudofunctor Extent using () renaming
   )
 
 private
-  hGpd = hGroupoid ℓ-zero
   ⟨_⟩ = fst
 
 opaque
@@ -84,8 +82,6 @@ opaque
   FullyFaithfulIso-stmt : Type₁
   FullyFaithfulIso-stmt = isIso (Ext₁ {F} {G})
 
-  open import Cubical.Data.Sigma
-
   isIso-Ext₁ : FullyFaithfulIso-stmt
   isIso-Ext₁ .fst = Ext₁⁻
   isIso-Ext₁ .snd .fst α = PseudonatTrans≡ 
@@ -96,18 +92,15 @@ opaque
       s,id = s , idfun (P s)
       goal' : Square
         (⟦F⟧₁ {isx = F.isGpdP} px ◃ α□ f)
-        refl -- αPs ⋆ ⟦G⟧₁ (px » f)
-        (α□ (px » f))
+        refl -- αPs ⋆ ⟦G⟧₁ (px ⋆ f)
+        (α□ (px ⋆ f))
         (α□ px ▹ ⟦G⟧₁ f)
       goal' = N-hom-seq-superstrict px f
       goal = funExtSquare⁻ goal' s,id
       in symP goal
     where
     open import Cubical.WildCat.Base
-    open WildCat HGpdWC using () renaming
-      (Hom[_,_] to HGpd[_,_])
     open import Prelude.Square
-    open import Prelude.Utils
     module α = GpdEndoTrans α
     open α using () renaming
       ( N-ob to α₀

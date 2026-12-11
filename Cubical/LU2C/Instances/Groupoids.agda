@@ -16,9 +16,14 @@ HGpdWC = FullSubWildCat (TypeCat ℓ) isGroupoid
 
 private module HGpdWC = WildCat HGpdWC
 
+open HGpdWC using () renaming 
+  ( ob to hGpd
+  ; Hom[_,_] to HGpd[_,_]
+  ) public
+
 open import Reflection.InferSigma using (inferΣ)
-HGpdIsGpdHom : {@(tactic inferΣ HGpdWC.ob) a b : HGpdWC.ob}
-  → isGroupoid (HGpdWC.Hom[ a , b ])
+HGpdIsGpdHom : {@(tactic inferΣ hGpd) a b : hGpd}
+  → isGroupoid (HGpd[ a , b ])
 HGpdIsGpdHom {b = (X , isGpdX)} = isGroupoidΠ λ _ → isGpdX
 
 HGpd : LU2C (ℓ-suc ℓ) ℓ

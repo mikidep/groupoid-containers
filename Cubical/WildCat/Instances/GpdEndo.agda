@@ -6,28 +6,25 @@ open import Cubical.WildCat.NaturalTransformation.Base using (makeNatTransPath)
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.LU2C.Pseudofunctor
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
-
-
 open import Cubical.WildCat.Base
 
 
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
-
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open import Reflection.Reassoc
 
-module Cubical.WildCat.Instances.GpdEndo where
+module Cubical.WildCat.Instances.GpdEndo (ℓ : Level) where
 
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
+open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.WildCat.AsLU2C.Instances
 open NotHGpd
 -- BEGIN VIBE
 -- TODO: check vibe
-assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type}
+assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type ℓ}
   {top : a₀ → a₁} {middle₁ : b₀ → b₁} {middle₂ : c₀ → c₁} {bottom : d₀ → d₁}
   (upper₀ : a₀ → b₀) (lower₀ : b₀ → c₀) (last₁ : c₁ → d₁)
   {upper₁ : a₁ → b₁} {lower₁ : b₁ → c₁} {last₀ : c₀ → d₀}
@@ -40,8 +37,6 @@ assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type}
       ∙ (upper₀ ⋆ lower₀) ◃ last-square
 assoc-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = reassoc!
 
--- END VIBE
--- BEGIN VIBE
 opaque
   unfolding foldET
   -- TODO: check vibe
@@ -84,7 +79,7 @@ module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
     rhs = compGpdEndoTrans α (compGpdEndoTrans β γ)
 
     -- TODO: check vibe
-    hom : {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ])
+    hom : {x y : hGpd} (f : HGpd[ x , y ])
       → (α□ f ▹ β₀ y ∙ α₀ x ◃ β□  f) ▹ γ₀ y
         ∙ (α₀ x ⋆ β₀ x) ◃ γ□ f
       ≡ α□ f ▹ (β₀ y ⋆ γ₀ y)
@@ -112,7 +107,7 @@ module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
         (cong WildNatTrans.N-ob gpdEndo-associative-raw)
         λ f i → WildNatTrans.N-hom (gpdEndo-associative-raw i) f
 
-GpdEndoWildCat : WildCat (ℓ-suc ℓ-zero) (ℓ-suc ℓ-zero)
+GpdEndoWildCat : WildCat (ℓ-suc ℓ) (ℓ-suc ℓ)
 GpdEndoWildCat = record where
   ob = GpdEndo
   Hom[_,_] = GpdEndoTrans

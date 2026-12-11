@@ -1,6 +1,7 @@
 open import Cubical.Foundations.Prelude
 
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting where
+-- BEGIN VIBE
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting (ℓ : Level) where
 
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
@@ -8,10 +9,12 @@ open import Cubical.WildCat.Base using (WildCat; _[_,_])
 open import Cubical.WildCat.Functor using (module WildFunctor)
 open WildFunctor
 open import Cubical.WildCat.AsLU2C.Instances
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Prelude.ExtraGpdLaws
-open import Prelude.Shapes.PathPasting
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Coherence ℓ public
+  using (PathFrame; Fill; packFrame; PastingFrame; evalFrame)
+-- END VIBE
 open import Reflection.Reassoc
 
 open NotHGpd
@@ -19,7 +22,7 @@ open NotHGpd
 -- BEGIN VIBE
 opaque
   -- TODO: check vibe
-  tensor-unit-square : {A B C : Type}
+  tensor-unit-square : {A B C : Type ℓ}
     {a : A → A} {b : B → B} {c : C → C}
     {f : A → B} {g : B → C} {h : A → C}
     (p : f ≡ f ⋆ b) (n : b ⋆ g ≡ g ⋆ c)
@@ -71,7 +74,7 @@ opaque
 -- The core equation replaces the three bottom edges by projected right.
 opaque
   -- TODO: check vibe
-  paste-pentagon : {A B : Type} {f g h k : A → B}
+  paste-pentagon : {A B : Type ℓ} {f g h k : A → B}
     {u₀ v₀ : A → A} {u₁ v₁ : B → B}
     (u : u₀ ≡ id) (u′ : u₁ ≡ id) (v : v₀ ≡ id) (v′ : v₁ ≡ id)
     {x₁ x₂ : A → B}
@@ -106,9 +109,9 @@ module _ (K : GpdEndo) where
   open K using () renaming (F₁ to K₁; F₂ to K₂)
 
   -- TODO: check vibe
-  pentagon-core : {x y z w : WildCat.ob HGpdWC}
-    (f : HGpdWC [ x , y ]) (g : HGpdWC [ y , z ]) (h : HGpdWC [ z , w ])
-    {m : HGpdWC [ x , z ]} (p : m ≡ f ⋆ g) →
+  pentagon-core : {x y z w : hGpd}
+    (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) (h : HGpd[ z , w ])
+    {m : HGpd[ x , z ]} (p : m ≡ f ⋆ g) →
     K₁ f ◃ sym (K.F-seq g h)
       ∙ sym (K.F-seq f (g ⋆ h)) ∙ K₂ (sym p ▹ h)
     ≡ sym (K₂ p ∙ K.F-seq f g) ▹ K₁ h ∙ sym (K.F-seq m h)
@@ -140,10 +143,10 @@ module _ (K : GpdEndo) where
       ∎
 
   -- TODO: check vibe
-  pentagon-core-whiskered : {x y z w : WildCat.ob HGpdWC}
-    (f : HGpdWC [ x , y ]) (g : HGpdWC [ y , z ]) (h : HGpdWC [ z , w ])
-    {m : HGpdWC [ x , z ]} (p : m ≡ f ⋆ g)
-    {B : Type} (k : (K.F₀ w .fst) → B) →
+  pentagon-core-whiskered : {x y z w : hGpd}
+    (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) (h : HGpd[ z , w ])
+    {m : HGpd[ x , z ]} (p : m ≡ f ⋆ g)
+    {B : Type ℓ} (k : (K.F₀ w .fst) → B) →
     K₁ f ◃ sym (K.F-seq g h) ▹ k
       ∙ sym (K.F-seq f (g ⋆ h)) ▹ k ∙ K₂ (sym p ▹ h) ▹ k
     ≡ refl ∙ sym (K₂ p ∙ K.F-seq f g) ▹ (K₁ h ⋆ k)
@@ -162,7 +165,7 @@ module _ (K : GpdEndo) where
         ∙ refl ∙ sym (K.F-seq m h) ▹ k ∙ refl
     ∎
 -- TODO: check vibe
-cancel-mapped-id : {A B : Type} {f : A → B} {a : A → A} {b : B → B}
+cancel-mapped-id : {A B : Type ℓ} {f : A → B} {a : A → A} {b : B → B}
   (p : f ≡ a ⋆ f) (q : f ≡ f ⋆ b)
   (u : a ≡ id) (v : b ≡ id)
   (unitL : u ▹ f ≡ sym p) (unitR : f ◃ v ≡ sym q) →
@@ -181,7 +184,7 @@ cancel-mapped-id {f = f} p q u v unitL unitR = compPath→Square (
 
 opaque
   -- TODO: check vibe
-  cancel-mapped-ids : {A B : Type} {f : A → B}
+  cancel-mapped-ids : {A B : Type ℓ} {f : A → B}
     {a a′ : A → A} {b b′ : B → B}
     {p : f ⋆ b ≡ a ⋆ f} {q : f ⋆ b′ ≡ a′ ⋆ f}
     (u : a ≡ id) (v : b ≡ id) (u′ : a′ ≡ id) (v′ : b′ ≡ id) →
@@ -200,7 +203,7 @@ module _ (J : GpdEndo) where
   private module J = GpdEndo J
 
   -- TODO: check vibe
-  mapped-id : {x y : WildCat.ob HGpdWC} (f : HGpdWC [ x , y ]) →
+  mapped-id : {x y : hGpd} (f : HGpd[ x , y ]) →
     Square ((sym (J.str .F-seq {x} {y} {y} f id) ∙ refl ∙ J.str .F-seq {x} {x} {y} id f) ∙ refl)
       (refl {x = J.str .F-hom {x} {y} f})
       (J.str .F-hom {x} {y} f ◃ J.str .F-id {y}) (J.str .F-id {x} ▹ J.str .F-hom {x} {y} f)
@@ -211,42 +214,4 @@ module _ (J : GpdEndo) where
       (J.str .F-seq {x} {x} {y} id f) (J.str .F-seq {x} {y} {y} f id)
       (J.str .F-id {x}) (J.str .F-id {y}) (J.F-IdL {x = x} {y = y} f) (J.F-IdR {x = x} {y = y} f)
 
--- Compare the boundaries separately from the proof filling them.
--- TODO: check vibe
-record PathFrame : Type₁ where
-  field
-    family : I → Type
-    first : family i0
-    last : family i1
-
-open PathFrame
--- TODO: check vibe
-Fill : PathFrame → Type
-Fill b = PathP (b .family) (b .first) (b .last)
-
--- TODO: check vibe
-packFrame : {A : Type} {a b c d : A}
-  {p : a ≡ b} {q : c ≡ d} {r : a ≡ c} {s : b ≡ d}
-  → Square p q r s → Σ PathFrame Fill
-packFrame {p = p} {q} {r} {s} sq =
-  record { family = λ i → r i ≡ s i ; first = p ; last = q } , sq
-
--- The horizontal edges keep their pasting syntax for the boundary comparison.
--- TODO: check vibe
-record PastingFrame : Type₁ where
-  field
-    A : Type
-    a₀₀ a₀₁ a₁₀ a₁₁ : A
-    top : PathTree a₀₀ a₀₁
-    bottom : PathTree a₁₀ a₁₁
-    lhs : a₀₀ ≡ a₁₀
-    rhs : a₀₁ ≡ a₁₁
-
--- TODO: check vibe
-evalFrame : PastingFrame → PathFrame
-evalFrame s = record
-  { family = λ i → s .PastingFrame.lhs i ≡ s .PastingFrame.rhs i
-  ; first = evalPasting (s .PastingFrame.top)
-  ; last = evalPasting (s .PastingFrame.bottom)
-  }
 -- END VIBE

@@ -49,7 +49,6 @@ module _ {ℓ ℓ'} (WC : WildCat ℓ ℓ') where
       isGpdHom : ∀ {x y} → isGroupoid (Hom[ x , y ])
 
 module _ (ℓ ℓ' : Level) where
-
   LU2CΣ = Σ (WildCat ℓ ℓ') IsLU2C
   opaque
     LU2C : Type (ℓ-suc (ℓ-max ℓ ℓ')) 

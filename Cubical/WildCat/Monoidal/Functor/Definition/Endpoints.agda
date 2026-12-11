@@ -8,6 +8,7 @@ open import Cubical.WildCat.Product
 open import Cubical.WildCat.Product.Functor
 
 open import Cubical.WildCat.Monoidal.Base
+open import Cubical.WildCat.Monoidal.Definition.Structure
 open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
 open import Cubical.WildCat.Monoidal.Functor.Definition.Structure
 
@@ -15,18 +16,18 @@ open import Cubical.WildCat.AsLU2C.Instances
 
 module Cubical.WildCat.Monoidal.Functor.Definition.Endpoints
   {ℓC ℓC' ℓD ℓD' : Level}
-  (MC : MonoidalWildCat ℓC ℓC')
-  (MD : MonoidalWildCat ℓD ℓD') 
-  (F : WildFunctor (MC .fst) (MD .fst))
-  (mStr : MonoidalFunctorStr MC MD F) where
+  {C : WildCat ℓC ℓC'}
+  {D : WildCat ℓD ℓD'} 
+  {mStrC : MonoidalStr C}
+  {mStrD : MonoidalStr D}
+  {F : WildFunctor _ _}
+  (mStr : MonoidalFunctorStr mStrC mStrD F) where
 
 private
-  module MC = IsMonoidalWildCat (MC .snd)
-  module MD = IsMonoidalWildCat (MD .snd)
+  module C = MonoidalStr mStrC
+  module D = MonoidalStr mStrD
   module F = WildFunctor F
-  module ⊗D = WildFunctor MD._⊗_
-  C = MC .fst
-  D = MD .fst
+  module ⊗D = WildFunctor D._⊗_
 
 open NotWC C
 open NotWC D
@@ -34,14 +35,13 @@ open MonoidalFunctorStr mStr
 open WildNatTrans
 open WildNatIso
 
-
 private
   _⨾_ = comp-WildFunctor
-  _⊗ᶜ₀_ = curry (MC._⊗_ .WildFunctor.F-ob)
-  _⊗ᶜ₁_ = λ {x y} → curry (MC._⊗_ .WildFunctor.F-hom {x} {y})
+  _⊗ᶜ₀_ = curry (C._⊗_ .WildFunctor.F-ob)
+  _⊗ᶜ₁_ = λ {x y} → curry (C._⊗_ .WildFunctor.F-hom {x} {y})
   infix 50 _⊗ᶜ₀_ _⊗ᶜ₁_ _⊗ᵈ₁_ _⊗ᵈ₂_
-  _⊗ᵈ₁_ = λ {x y} → curry (MD._⊗_ .WildFunctor.F-hom {x} {y})
-  _⊗ᵈ₂_ = λ {x y : WildCat.ob D ×' WildCat.ob D}
+  _⊗ᵈ₁_ = λ {x y} → curry (D._⊗_ .WildFunctor.F-hom {x} {y})
+  _⊗ᵈ₂_ = λ {x y}
     {f g : (D × D) [ x , y ]}
     (p : f .fst ≡ g .fst) (q : f .snd ≡ g .snd)
     → cong ⊗D.F-hom (≡-× p q)
@@ -49,28 +49,28 @@ private
 open F using () renaming (F-ob to F₀; F-hom to F₁)
 open WildNatTrans F-⊗ using ()
   renaming (N-ob to F-⊗₀; N-hom to F-⊗□)
-open WildNatTrans (trans MC.⊗lUnit) using ()
+open WildNatTrans (trans C.⊗lUnit) using ()
   renaming (N-ob to ⊗lUᶜ₀; N-hom to ⊗lUᶜ□)
-open WildNatTrans (trans MC.⊗rUnit) using ()
+open WildNatTrans (trans C.⊗rUnit) using ()
   renaming (N-ob to ⊗rUᶜ₀; N-hom to ⊗rUᶜ□)
-open WildNatTrans (trans MC.⊗assoc) using ()
+open WildNatTrans (trans C.⊗assoc) using ()
   renaming (N-ob to ⊗asᶜ₀; N-hom to ⊗asᶜ□)
-open WildNatTrans (trans MD.⊗lUnit) using ()
+open WildNatTrans (trans D.⊗lUnit) using ()
   renaming (N-ob to ⊗lUᵈ₀; N-hom to ⊗lUᵈ□)
-open WildNatTrans (trans MD.⊗rUnit) using ()
+open WildNatTrans (trans D.⊗rUnit) using ()
   renaming (N-ob to ⊗rUᵈ₀; N-hom to ⊗rUᵈ□)
-open WildNatTrans (trans MD.⊗assoc) using ()
+open WildNatTrans (trans D.⊗assoc) using ()
   renaming (N-ob to ⊗asᵈ₀; N-hom to ⊗asᵈ□)
 
 -- In the schematic composites below, 1_F is the identity natural
 -- transformation on F, and F-𝟙 is viewed as a constant transformation.
 
--- ((F-𝟙 ×₂ 1_F) ▹ MD._⊗_)
---   ⋆ ((Eₗ ◃ F-⊗) ⋆ (MC.⊗lUnit ▹ F))
--- where Eₗ(x) = (MC.𝟙 , x) and Eₗ(f) = (id , f).
-F-⊗lUnitₗ : WildNatTrans C D (F ⨾ restrFunctorₗ MD._⊗_ MD.𝟙) F
+-- ((F-𝟙 ×₂ 1_F) ▹ D._⊗_)
+--   ⋆ ((Eₗ ◃ F-⊗) ⋆ (C.⊗lUnit ▹ F))
+-- where Eₗ(x) = (C.𝟙 , x) and Eₗ(f) = (id , f).
+F-⊗lUnitₗ : WildNatTrans C D (F ⨾ restrFunctorₗ D._⊗_ D.𝟙) F
 F-⊗lUnitₗ .N-ob x =
-  F-𝟙 ⊗ᵈ₁ id ⋆ (F-⊗₀ (MC.𝟙 , x) ⋆ F₁ (⊗lUᶜ₀ x))
+  F-𝟙 ⊗ᵈ₁ id ⋆ (F-⊗₀ (C.𝟙 , x) ⋆ F₁ (⊗lUᶜ₀ x))
 F-⊗lUnitₗ .N-hom {x} {y} f =
   sym (⋆Assoc _ _ _)
   ∙ (sym (⊗D.F-seq (id , F₁ f) (F-𝟙 , id))
@@ -78,28 +78,28 @@ F-⊗lUnitₗ .N-hom {x} {y} f =
     ∙ sym (⋆IdR F-𝟙) ⊗ᵈ₂ sym (⋆IdL (F₁ f))
     ∙ (F-𝟙 ◃ sym F.F-id) ⊗ᵈ₂ refl
     ∙ ⊗D.F-seq (F-𝟙 , id) (F₁ id , F₁ f))
-    ▹ (F-⊗₀ (MC.𝟙 , y) ⋆ F₁ (⊗lUᶜ₀ y))
+    ▹ (F-⊗₀ (C.𝟙 , y) ⋆ F₁ (⊗lUᶜ₀ y))
   ∙ ⋆Assoc _ _ _
   ∙ F-𝟙 ⊗ᵈ₁ id ◃ (sym (⋆Assoc _ _ _)
     ∙ F-⊗□ (id , f) ▹ F₁ (⊗lUᶜ₀ y)
     ∙ ⋆Assoc _ _ _
-    ∙ F-⊗₀ (MC.𝟙 , x) ◃ (sym (F.F-seq (id ⊗ᶜ₁ f) (⊗lUᶜ₀ y))
+    ∙ F-⊗₀ (C.𝟙 , x) ◃ (sym (F.F-seq (id ⊗ᶜ₁ f) (⊗lUᶜ₀ y))
       ∙ cong F₁ (⊗lUᶜ□ f)
       ∙ F.F-seq (⊗lUᶜ₀ x) f)
     ∙ sym (⋆Assoc _ _ _))
   ∙ sym (⋆Assoc _ _ _)
 
--- F ◃ MD.⊗lUnit
-F-⊗lUnitᵣ : WildNatTrans C D (F ⨾ restrFunctorₗ MD._⊗_ MD.𝟙) F
+-- F ◃ D.⊗lUnit
+F-⊗lUnitᵣ : WildNatTrans C D (F ⨾ restrFunctorₗ D._⊗_ D.𝟙) F
 F-⊗lUnitᵣ .N-ob x = ⊗lUᵈ₀ (F₀ x)
 F-⊗lUnitᵣ .N-hom f = ⊗lUᵈ□ (F₁ f)
 
--- ((1_F ×₂ F-𝟙) ▹ MD._⊗_)
---   ⋆ ((Eᵣ ◃ F-⊗) ⋆ (MC.⊗rUnit ▹ F))
--- where Eᵣ(x) = (x , MC.𝟙) and Eᵣ(f) = (f , id).
-F-⊗rUnitₗ : WildNatTrans C D (F ⨾ restrFunctorᵣ MD._⊗_ MD.𝟙) F
+-- ((1_F ×₂ F-𝟙) ▹ D._⊗_)
+--   ⋆ ((Eᵣ ◃ F-⊗) ⋆ (C.⊗rUnit ▹ F))
+-- where Eᵣ(x) = (x , C.𝟙) and Eᵣ(f) = (f , id).
+F-⊗rUnitₗ : WildNatTrans C D (F ⨾ restrFunctorᵣ D._⊗_ D.𝟙) F
 F-⊗rUnitₗ .N-ob x =
-  id ⊗ᵈ₁ F-𝟙 ⋆ (F-⊗₀ (x , MC.𝟙) ⋆ F₁ (⊗rUᶜ₀ x))
+  id ⊗ᵈ₁ F-𝟙 ⋆ (F-⊗₀ (x , C.𝟙) ⋆ F₁ (⊗rUᶜ₀ x))
 F-⊗rUnitₗ .N-hom {x} {y} f =
   sym (⋆Assoc _ _ _)
   ∙ (sym (⊗D.F-seq (F₁ f , id) (id , F-𝟙))
@@ -107,29 +107,29 @@ F-⊗rUnitₗ .N-hom {x} {y} f =
     ∙ sym (⋆IdL (F₁ f)) ⊗ᵈ₂ sym (⋆IdR F-𝟙)
     ∙ refl ⊗ᵈ₂ (F-𝟙 ◃ sym F.F-id)
     ∙ ⊗D.F-seq (id , F-𝟙) (F₁ f , F₁ id))
-    ▹ (F-⊗₀ (y , MC.𝟙) ⋆ F₁ (⊗rUᶜ₀ y))
+    ▹ (F-⊗₀ (y , C.𝟙) ⋆ F₁ (⊗rUᶜ₀ y))
   ∙ ⋆Assoc _ _ _
   ∙ id ⊗ᵈ₁ F-𝟙 ◃ (sym (⋆Assoc _ _ _)
     ∙ F-⊗□ (f , id) ▹ F₁ (⊗rUᶜ₀ y)
     ∙ ⋆Assoc _ _ _
-    ∙ F-⊗₀ (x , MC.𝟙) ◃ (sym (F.F-seq (f ⊗ᶜ₁ id) (⊗rUᶜ₀ y))
+    ∙ F-⊗₀ (x , C.𝟙) ◃ (sym (F.F-seq (f ⊗ᶜ₁ id) (⊗rUᶜ₀ y))
       ∙ cong F₁ (⊗rUᶜ□ f)
       ∙ F.F-seq (⊗rUᶜ₀ x) f)
     ∙ sym (⋆Assoc _ _ _))
   ∙ sym (⋆Assoc _ _ _)
 
--- F ◃ MD.⊗rUnit
-F-⊗rUnitᵣ : WildNatTrans C D (F ⨾ restrFunctorᵣ MD._⊗_ MD.𝟙) F
+-- F ◃ D.⊗rUnit
+F-⊗rUnitᵣ : WildNatTrans C D (F ⨾ restrFunctorᵣ D._⊗_ D.𝟙) F
 F-⊗rUnitᵣ .N-ob x = ⊗rUᵈ₀ (F₀ x)
 F-⊗rUnitᵣ .N-hom f = ⊗rUᵈ□ (F₁ f)
 
 F-⊗assoc-source F-⊗assoc-target : WildFunctor (C × (C × C)) D
-F-⊗assoc-source = (F ×₁ (F ×₁ F)) ⨾ assocₗ MD._⊗_
-F-⊗assoc-target = assocᵣ MC._⊗_ ⨾ F
+F-⊗assoc-source = (F ×₁ (F ×₁ F)) ⨾ assocₗ D._⊗_
+F-⊗assoc-target = assocᵣ C._⊗_ ⨾ F
 
--- ((F ×₁ (F ×₁ F)) ◃ MD.⊗assoc)
---   ⋆ ((Q ◃ ((F-⊗ ×₂ 1_F) ▹ MD._⊗_)) ⋆ (P ◃ F-⊗))
--- where Q = ProdAssoc and P = ProdAssoc ⨾ (MC._⊗_ ×₁ idWildFunctor C).
+-- ((F ×₁ (F ×₁ F)) ◃ D.⊗assoc)
+--   ⋆ ((Q ◃ ((F-⊗ ×₂ 1_F) ▹ D._⊗_)) ⋆ (P ◃ F-⊗))
+-- where Q = ProdAssoc and P = ProdAssoc ⨾ (C._⊗_ ×₁ idWildFunctor C).
 F-⊗assocₗ : WildNatTrans (C × (C × C)) D F-⊗assoc-source F-⊗assoc-target
 F-⊗assocₗ .N-ob (x , y , z) =
   ⊗asᵈ₀ (F₀ x , F₀ y , F₀ z)
@@ -150,8 +150,8 @@ F-⊗assocₗ .N-hom {(x , y , z)} {(x′ , y′ , z′)} (f , g , h) =
     ∙ sym (⋆Assoc _ _ _))
   ∙ sym (⋆Assoc _ _ _)
 
--- ((1_F ×₂ F-⊗) ▹ MD._⊗_)
---   ⋆ (((idWildFunctor C ×₁ MC._⊗_) ◃ F-⊗) ⋆ (MC.⊗assoc ▹ F))
+-- ((1_F ×₂ F-⊗) ▹ D._⊗_)
+--   ⋆ (((idWildFunctor C ×₁ C._⊗_) ◃ F-⊗) ⋆ (C.⊗assoc ▹ F))
 F-⊗assocᵣ : WildNatTrans (C × (C × C)) D F-⊗assoc-source F-⊗assoc-target
 F-⊗assocᵣ .N-ob (x , y , z) =
   id ⊗ᵈ₁ F-⊗₀ (y , z)

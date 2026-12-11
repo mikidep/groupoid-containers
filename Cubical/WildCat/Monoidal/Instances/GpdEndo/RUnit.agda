@@ -7,127 +7,95 @@ open import Cubical.Functions.FunExtEquiv
 open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor hiding (_$_)
 open import Cubical.WildCat.NaturalTransformation.Base
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
 
-module Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit 
+-- BEGIN VIBE
+module Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit
   (ℓ : Level) where
 
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ using (compWild)
+
 open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-open import Cubical.WildCat.Instances.GpdEndo
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.Constructions ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
+open import Cubical.LU2C.Instances.Groupoids ℓ
+open import Cubical.WildCat.Instances.GpdEndo ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.Constructions ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
+-- END VIBE
 
 open import Cubical.WildCat.AsLU2C.Instances
-open import Prelude.Reassoc
 open import Reflection.Reassoc
 open import Prelude.ExtraGpdLaws
 
+-- BEGIN VIBE
 module _ (F : GpdEndo) where
-  open WildNatTrans
-  open IsGpdEndoTrans
-  open GpdEndoTransConv
-
-  private module F = GpdEndo F
-
-  -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET Id idPseudonatTrans compPseudonatTrans
+    unfolding _⨾₀_ foldET Id
     -- TODO: check vibe
-    ⊗rUnit-ob : GpdEndoTrans (F ⨾₀ Id) (F)
-    ⊗rUnit-ob = foldET raw (fromStrict {F = F ⨾₀ Id} {F} {α = raw} strictGoal)
+    ⊗rUnit-ob : GpdEndoTrans (F ⨾₀ Id) F
+    ⊗rUnit-ob = foldET parts
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F ⨾₀ Id)) (GpdEndo.str (F))
-      raw .N-ob _ = idfun _
-      raw .N-hom _ = refl
+      parts : GpdEndoTransΣ (F ⨾₀ Id) F
+      parts = record where
+        fst = record where
+          N-ob _ = idfun _
+          N-hom _ = refl
+        snd = record where
+          N-hom-id {x} = reassoc!
+          N-hom-seq f g = reassoc!
 
-      -- TODO: check vibe
-      strictGoal : IsGpdEndoTrans {F = F ⨾₀ Id} {F} raw
-      strictGoal .N-hom-id {x} = reassoc!
-      strictGoal .N-hom-seq f g = reassoc!
-  -- END VIBE
+private ρ₀ = ⊗rUnit-ob
 
 module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
-  open GpdEndoTrans {F = F} {G} α using ()
-    renaming (N-ob to α₀; N-hom to α□)
-
-  private
-    ρ₀ = ⊗rUnit-ob
-    module F = GpdEndo F
-    module G = GpdEndo G
+  open GpdEndoTrans α using () renaming (N-ob to α₀; N-hom to α□)
 
   open NotHGpd
   open NotWC GpdEndoWildCat
 
-  -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET _⨾₁_ ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding _⨾₁_ ⊗rUnit-ob foldET Id
     -- TODO: check vibe
-    ⊗rUnit-hom :
-      _⋆_ {x = F ⨾₀ Id} {G ⨾₀ Id} {G}
-        (_⨾₁_ {F = F} {G} {Id} {Id} α (idPseudonatTrans Id))
-        (ρ₀ G)
-      ≡ _⋆_ {x = F ⨾₀ Id} {F} {G} (ρ₀ F) α
-    -- BEGIN VIBE
-    -- TODO: check vibe
-    ⊗rUnit-hom = GpdEndoTrans≡ {F = F ⨾₀ Id} {G}
-      {α = compPseudonatTrans {F = F ⨾₀ Id} {G ⨾₀ Id} {G}
-        (_⨾₁_ {F = F} {G} {Id} {Id} α (idPseudonatTrans Id)) (ρ₀ G)}
-      {β = compPseudonatTrans {F = F ⨾₀ Id} {F} {G} (ρ₀ F) α}
-      refl λ {x} {y} f → naturality {x} {y} f
+    ⊗rUnit-hom : (α ⨾₁ id) ⋆ ρ₀ G ≡ ρ₀ F ⋆ α
+    ⊗rUnit-hom = PseudonatTrans≡
+      (funExt λ x → refl {x = α₀ x}) λ f → aux f
       where
       -- TODO: check vibe
-      naturality : ∀ {x y} (f : HGpdWC [ x , y ])
-        → (((refl ∙ α□ {x} {y} f ∙ refl) ∙ refl) ∙ refl) ≡ refl ∙ α□ {x} {y} f
-      naturality f = reassoc!
-    -- END VIBE
-  -- END VIBE
+      aux : ∀ {x y} (f : HGpd[ x , y ])
+        → (((refl ∙ α□ {x} {y} f ∙ refl) ∙ refl) ∙ refl) ≡ refl ∙ α□ f
+      aux f = reassoc!
 
 module _ (F : GpdEndo) where
-  open WildNatTrans
-  open IsGpdEndoTrans
-  open GpdEndoTransConv
-  open wildIsIso
-
-  private module F = GpdEndo F
-
-  -- BEGIN VIBE
   opaque
-    unfolding GpdEndo.str unfoldF foldF _⨾₀_ foldET unfoldT foldT GpdEndoTrans.unfoldET ⊗rUnit-ob Id idPseudonatTrans compPseudonatTrans
+    unfolding ⊗rUnit-ob foldET
     -- TODO: check vibe
-    ⊗rUnit-inv : GpdEndoTrans (F) (F ⨾₀ Id)
-    ⊗rUnit-inv = foldET raw (fromStrict {F = F} {F ⨾₀ Id} {α = raw} strictGoal)
+    ⊗rUnit-inv : GpdEndoTrans F (F ⨾₀ Id)
+    ⊗rUnit-inv = foldET parts
       where
       -- TODO: check vibe
-      raw : WildNatTrans HGpdWC HGpdWC (GpdEndo.str (F)) (GpdEndo.str (F ⨾₀ Id))
-      raw .N-ob _ = idfun _
-      raw .N-hom _ = refl
-
-      -- TODO: check vibe
-      strictGoal : IsGpdEndoTrans {F = F} {F ⨾₀ Id} raw
-      strictGoal .N-hom-id {x} = reassoc!
-      strictGoal .N-hom-seq f g = reassoc!
+      parts : GpdEndoTransΣ F (F ⨾₀ Id)
+      parts = record where
+        fst = record where
+          N-ob _ = idfun _
+          N-hom _ = refl
+        snd = record where
+          N-hom-id {x} = reassoc!
+          N-hom-seq f g = reassoc!
 
     -- TODO: check vibe
-    ⊗rUnit-isIs : wildIsIso {C = GpdEndoWildCat}
-      {x = F ⨾₀ Id} {y = F} (⊗rUnit-ob F)
-    ⊗rUnit-isIs = record
-      { inv' = ⊗rUnit-inv
-      ; sect = GpdEndoTrans≡ {F = F} {G = F}
-          {α = compPseudonatTrans {F = F} {F ⨾₀ Id} {F} ⊗rUnit-inv (⊗rUnit-ob F)}
-          {β = idPseudonatTrans (F)}
-          refl λ _ → sym (lUnit refl)
-      ; retr = GpdEndoTrans≡ {F = F ⨾₀ Id} {G = F ⨾₀ Id}
-          {α = compPseudonatTrans {F = F ⨾₀ Id} {F} {F ⨾₀ Id} (⊗rUnit-ob F) ⊗rUnit-inv}
-          {β = idPseudonatTrans (F ⨾₀ Id)}
-          refl λ _ → sym (lUnit refl)
-      }
-  -- END VIBE
+    ⊗rUnit-isIs : wildIsIso {C = GpdEndoWildCat} {x = F ⨾₀ Id} {F} (ρ₀ F)
+    ⊗rUnit-isIs = record where
+      inv' = ⊗rUnit-inv
+      sect = PseudonatTrans≡
+        {α = compGpdEndoTrans ⊗rUnit-inv (ρ₀ F)}
+        {β = idGpdEndoTrans F}
+        refl λ _ → sym (lUnit refl)
+      retr = PseudonatTrans≡
+        {α = compGpdEndoTrans (ρ₀ F) ⊗rUnit-inv}
+        {β = idGpdEndoTrans (F ⨾₀ Id)}
+        refl λ _ → sym (lUnit refl)
+-- END VIBE
 
 -- BEGIN VIBE
 opaque
@@ -138,7 +106,7 @@ opaque
     (idWildFunctor GpdEndoWildCat)
   ⊗rUnit = record where
     trans = record where
-      N-ob = ⊗rUnit-ob
+      N-ob = ρ₀
       N-hom = ⊗rUnit-hom
     isIs = ⊗rUnit-isIs
 -- END VIBE

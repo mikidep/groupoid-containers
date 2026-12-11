@@ -3,23 +3,20 @@ open import Cubical.Foundations.Function
 
 open import Cubical.WildCat.Product
 open import Cubical.WildCat.Functor
-open import Cubical.WildCat.Instances.GpdEndo
 
-open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ-zero
--- BEGIN VIBE
-open import Cubical.LU2C.GpdEndo.Constructions.Comp1 ℓ-zero
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero using (idPseudonatTrans; compPseudonatTrans)
--- END VIBE
+module Cubical.WildCat.Functor.Instances.GpdEndoComp (ℓ : Level) where
 
-module Cubical.WildCat.Functor.Instances.GpdEndoComp where
+open import Cubical.WildCat.Instances.GpdEndo ℓ
 
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (unfoldT; foldT)
-open import Cubical.LU2C.Pseudofunctor using (unfoldF; foldF)
+open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ
+open import Cubical.LU2C.GpdEndo.Constructions.Comp1 ℓ
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
+open import Cubical.LU2C.Instances.Groupoids ℓ
+
+open import Cubical.LU2C.Pseudofunctor.NatTrans.Path 
 open import Cubical.LU2C.Base hiding (_[_,_])
 open import Cubical.WildCat.Base using (_[_,_])
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
 
 open WildFunctor
 
@@ -35,14 +32,13 @@ import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence as Coherence
 -- BEGIN VIBE
 -- TODO: check vibe
 opaque
-  unfolding GpdEndo.str unfoldF foldF GpdEndoTrans.unfoldET _⨾₀_ _⨾₁_ foldET idPseudonatTrans compPseudonatTrans
-    unfoldT foldT
+  unfolding _⨾₁_ foldET 
   compWild : WildFunctor (GpdEndoWildCat × GpdEndoWildCat) GpdEndoWildCat
   compWild .F-ob = uncurry _⨾₀_
-  compWild .F-hom {F , G} {F′ , G′} = uncurry (_⨾₁_ {F = F} {F′} {G} {G′})
-  compWild .F-id {F , G} = GpdEndoTrans≡ {F = F ⨾₀ G} {G = F ⨾₀ G}
+  compWild .F-hom = uncurry _⨾₁_
+  compWild .F-id {F , G} = PseudonatTrans≡ 
     (funExt λ x → G.F-id)
-    λ {x} {y} f → compPath→Square (goal {x} {y} f)
+    λ f → compPath→Square (goal f)
     where
     module F = GpdEndo F
     module G = GpdEndo G
@@ -53,7 +49,7 @@ opaque
       ; F₂ to G₂
       )
     -- TODO: check vibe
-    goal : ∀ {x y} (f : HGpdWC [ x , y ])
+    goal : ∀ {x y} (f : HGpd[ x , y ])
       → G₁ (F₁ f) ◃ G.F-id ∙ refl
       ≡ ((sym (G.F-seq (F₁ f) id)
         ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl)
@@ -75,10 +71,10 @@ opaque
         ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl)
       ∙ G.F-id ▹ G₁ (F₁ f)
         ∎
-  compWild .F-seq {F , G} {F′ , G′} {F″ , G″} (α , β) (α′ , β′) =
-    GpdEndoTrans≡ {F = F ⨾₀ G} {G = F″ ⨾₀ G″}
-      (funExt Comp.component) λ {x} {y} f → compPath→Square (sym (Comp.goal {x} {y} f))
+  compWild .F-seq (α , β) (α′ , β′) =
+    PseudonatTrans≡ (funExt Comp.component) 
+      λ {x} {y} f → compPath→Square (sym (Comp.goal {x} {y} f))
     where
-    module Comp = Coherence.CompSeq {F} {F′} {F″} {G} {G′} {G″} α β α′ β′
+    module Comp = Coherence.CompSeq α β α′ β′
     -- See notepad
 -- END VIBE

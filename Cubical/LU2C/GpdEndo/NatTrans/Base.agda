@@ -27,19 +27,16 @@ module _ {F G : GpdEndo} where
     ; F₂ to G₂
     )
 
-  open WildCat HGpdWC using () renaming
-    (Hom[_,_] to HGpd[_,_])
-
   record IsGpdEndoTrans (α : WildNatTrans _ _ F.str G.str) 
     : Type (ℓ-suc ℓ) where
     open WildNatTrans α using ()
       renaming (N-ob to α₀; N-hom to α□)
     field
-      N-hom-id : ∀ {x} 
+      N-hom-id : ∀ {x : hGpd} 
         → α□ (id {x = x .fst}) 
           ∙ α₀ x ◃ G.F-id 
           ≡ F.F-id ▹ α₀ x 
-      N-hom-seq : ∀ {x y z} 
+      N-hom-seq : ∀ {x y z : hGpd} 
         (f : HGpd[ x , y ])
         (g : HGpd[ y , z ])
         → α□ (f ⋆ g)
@@ -53,7 +50,7 @@ module _ {F G : GpdEndo} where
       renaming (N-ob to α₀; N-hom to α□)
     open import Prelude.Square
 
-    Square→N-hom-id : ∀ {x} 
+    Square→N-hom-id : ∀ {x : hGpd} 
       → Square 
         (α□ (id {x = x .fst}))  
         (F.F-id ▹ α₀ x)
@@ -71,8 +68,9 @@ module _ {F G : GpdEndo} where
 
     private
       -- TODO: check vibe
-      seq-coherence : ∀ {x y z}
-        (f : WildCat.Hom[_,_] HGpdWC x y) (g : WildCat.Hom[_,_] HGpdWC y z)
+      seq-coherence : ∀ {x y z : hGpd}
+        (f : HGpd[ x , y ]) 
+        (g : HGpd[ y , z ])
         → F.F-seq f g ▹ α₀ z
           ∙ refl
           ∙ F₁ f ◃ α□ g
@@ -118,15 +116,15 @@ module _ {F G : GpdEndo} where
 
 module _ (F G : GpdEndo) where
   GpdEndoTrans = PseudonatTrans F G
-  GpdEndoTransΣ = PseudonatTransΣ F G
+  GpdEndoTransΣ = Σ _ (IsGpdEndoTrans {F} {G}) 
 
 module _ {F G : GpdEndo} where
   open GpdEndoTransConv
   opaque
     unfolding foldC unfoldEF foldT
-    foldET : Σ _ (IsGpdEndoTrans {F} {G}) → GpdEndoTrans F G
+    foldET : GpdEndoTransΣ F G → GpdEndoTrans F G
     foldET (α , is) = foldT (α , fromStrict is)
-    unfoldET : GpdEndoTrans F G → Σ _ (IsGpdEndoTrans {F} {G})
+    unfoldET : GpdEndoTrans F G → GpdEndoTransΣ F G
     unfoldET (α , is) = α , toStrict is
 
   module GpdEndoTrans (α : PseudonatTrans {C = HGpd} {HGpd} F G) where
@@ -148,6 +146,6 @@ module _ {F G : GpdEndo} where
 --       {u = unfoldT α} {v = unfoldT β} p
 --   -- END VIBE
 --
---   GpdEndoTrans≡ = PseudonatTrans≡ {F = F} {G}
+--   PseudonatTrans≡ = PseudonatTrans≡ {F = F} {G}
 --   GpdEndoTrans□ = PseudonatTrans□ {F = F} {G}
 --   isGroupoidGpdEndoTrans = isGroupoidPseudonatTrans {C = HGpd} {HGpd} {F = F} {G}

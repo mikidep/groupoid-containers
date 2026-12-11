@@ -1,13 +1,14 @@
 -- BEGIN VIBE
 open import Cubical.Foundations.Prelude
 
-open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
+module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting 
+  {ℓ : Level} where
 
-module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting where
+open import Cubical.LU2C.GpdEndo.Base ℓ
+open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 
 open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero
+open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
@@ -25,11 +26,11 @@ open NotHGpd
 private
   module Interchange {G G′ : GpdEndo}
     (β : GpdEndoTrans G G′)
-    {a₀ b₀ c₀ a₁ b₁ c₁ : WildCat.ob HGpdWC}
-    (top : HGpdWC [ a₀ , a₁ ]) (middle : HGpdWC [ b₀ , b₁ ])
-    (bottom : HGpdWC [ c₀ , c₁ ])
-    (upper₀ : HGpdWC [ a₀ , b₀ ]) (lower₀ : HGpdWC [ b₀ , c₀ ])
-    (upper₁ : HGpdWC [ a₁ , b₁ ]) (lower₁ : HGpdWC [ b₁ , c₁ ])
+    {a₀ b₀ c₀ a₁ b₁ c₁ : hGpd}
+    (top : HGpd[ a₀ , a₁ ]) (middle : HGpd[ b₀ , b₁ ])
+    (bottom : HGpd[ c₀ , c₁ ])
+    (upper₀ : HGpd[ a₀ , b₀ ]) (lower₀ : HGpd[ b₀ , c₀ ])
+    (upper₁ : HGpd[ a₁ , b₁ ]) (lower₁ : HGpd[ b₁ , c₁ ])
     (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
     (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 
@@ -44,15 +45,15 @@ private
 
     -- Keep the three macro-heavy parts separately cacheable.
     open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange1
-      {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
+      {ℓ} {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
       top middle bottom upper₀ lower₀ upper₁ lower₁ upper-square lower-square
       using (interchange₁)
     open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange2
-      {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
+      {ℓ} {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
       top middle bottom upper₀ lower₀ upper₁ lower₁ upper-square lower-square
       using (interchange₂)
     open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange3
-      {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
+      {ℓ} {G} {G′} β {a₀} {b₀} {c₀} {a₁} {b₁} {c₁}
       top middle bottom upper₀ lower₀ upper₁ lower₁ upper-square lower-square
       using (interchange₃)
 

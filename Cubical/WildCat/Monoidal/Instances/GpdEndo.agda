@@ -1,18 +1,20 @@
-module Cubical.WildCat.Monoidal.Instances.GpdEndo where
+open import Cubical.Foundations.Prelude
 
-open import Cubical.WildCat.Instances.GpdEndo
+module Cubical.WildCat.Monoidal.Instances.GpdEndo (ℓ : Level) where
+
+open import Cubical.WildCat.Instances.GpdEndo ℓ
+open import Cubical.WildCat.Monoidal.Base
 open import Cubical.WildCat.Monoidal.Definition.IsMonoidal
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Triangle
-open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Structure ℓ
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Triangle ℓ
+open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon ℓ
 
-open IsMonoidalWildCat
+isMonoidalGpdEndo : IsMonoidalWildCat GpdEndoWildCat
+isMonoidalGpdEndo = record where
+  mStr = MonoidalStrGpdEndo
+  ⊗triangle = triangle
+  ⊗pentagon = pentagon
 
--- BEGIN VIBE
-opaque
-  -- TODO: check vibe
-  isMonoidalGpdEndo : IsMonoidalWildCat GpdEndoWildCat
-  isMonoidalGpdEndo .mStr = MonoidalStrGpdEndo
-  isMonoidalGpdEndo .⊗triangle = triangle
-  isMonoidalGpdEndo .⊗pentagon = pentagon
--- END VIBE
+GpdEndoMonCat : MonoidalWildCat _ _
+GpdEndoMonCat = foldMC (GpdEndoWildCat , isMonoidalGpdEndo)
+

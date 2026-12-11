@@ -25,25 +25,25 @@ module _ (F : WildFunctor HGpdWC HGpdWC) where
   record IsPseudoGpdEndo : Type (ℓ-suc ℓ) where
     open NotF F
     field
-      F-IdL : ∀ {x y} (f : HGpdWC [ x , y ])
+      F-IdL : ∀ {x y} (f : HGpd[ x , y ])
         → F-id ▹ F₁ f
           ≡ sym (F-seq {x} {x} {y} id f) 
-      F-IdR : ∀ {x y} (f : HGpdWC [ x , y ])
+      F-IdR : ∀ {x y} (f : HGpd[ x , y ])
         → F₁ f ◃ F-id
           ≡ sym (F-seq {x} {y} {y} f id) 
       F-Assoc : ∀ {x y z w}
-        (f : HGpdWC [ x , y ])
-        (g : HGpdWC [ y , z ])
-        (h : HGpdWC [ z , w ])
+        (f : HGpd[ x , y ])
+        (g : HGpd[ y , z ])
+        (h : HGpd[ z , w ])
         → Square
           (F-seq f (g ⋆ h))
           (F-seq f g ▹ F₁ h)
           (F-seq {x} {z} {w} (f ⋆ g) h)
           (F₁ {x} {y} f ◃ F-seq g h)
     F-Assoc-comp : ∀ {x y z w}
-      (f : HGpdWC [ x , y ])
-      (g : HGpdWC [ y , z ])
-      (h : HGpdWC [ z , w ])
+      (f : HGpd[ x , y ])
+      (g : HGpd[ y , z ])
+      (h : HGpd[ z , w ])
       → F-seq {x} {z} {w} (f ⋆ g) h
         ∙ F-seq f g ▹ F₁ h
         ≡ F-seq f (g ⋆ h)
@@ -58,17 +58,17 @@ module GpdEndoConv {F : WildFunctor HGpdWC HGpdWC} where
     module iE = IsPseudoGpdEndo iE
     open IsPseudofunctor
     goal : _
-    goal .F-IdL {x} {y} f = shuffleSymLU 
+    goal .F-IdL f = shuffleSymLU 
       ( sym (rUnit _) 
       ∙ iE.F-IdL f
       ∙ rUnit _
       )
-    goal .F-IdR {x} {y} f = shuffleSymLU 
+    goal .F-IdR f = shuffleSymLU 
       ( sym (rUnit _) 
       ∙ iE.F-IdR f
       ∙ rUnit _
       )
-    goal .F-Assoc {x} {y} {z} {w} f g h = 
+    goal .F-Assoc f g h = 
       ∙l sym (rUnit _) 
       ∙ Square→compPath (iE.F-Assoc f g h) 
       ∙ lUnit _
