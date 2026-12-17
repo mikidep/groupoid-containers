@@ -59,19 +59,18 @@ module _
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  PseudonatTransΣ = Σ (WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)) IsPseudonat
-  opaque
-    -- TODO: check vibe
-    PseudonatTrans : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
-    PseudonatTrans = PseudonatTransΣ
+  PseudonatTrans : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
+  PseudonatTrans = Σ (WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)) IsPseudonat
 
 module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} {F G : Pseudofunctor C D} where
-  opaque
-    unfolding PseudonatTrans
-    -- TODO: check vibe
-    foldT : PseudonatTransΣ F G → PseudonatTrans F G
-    foldT α = α
-    -- TODO: check vibe
-    unfoldT : PseudonatTrans F G → PseudonatTransΣ F G
-    unfoldT α = α
+  module PseudonatTrans (α : PseudonatTrans F G) where
+    opaque
+      -- TODO: check vibe
+      str : WildNatTrans _ _ (Pseudofunctor.str F) (Pseudofunctor.str G)
+      str = α .fst
+      -- TODO: check vibe
+      isPseudonat : IsPseudonat str
+      isPseudonat = α .snd
+    open WildNatTrans (α .fst) public
+    open IsPseudonat (α .snd) public
   -- END VIBE

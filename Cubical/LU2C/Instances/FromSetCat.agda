@@ -18,7 +18,7 @@ open Category
 open IsLU2C
 
 AsLU2C : LU2C ℓ ℓ'
-AsLU2C = foldC record where
+AsLU2C = record where
   fst = AsWildCat C
   snd = record where
     triangle _ _ = C .isSetHom _ _ _ _

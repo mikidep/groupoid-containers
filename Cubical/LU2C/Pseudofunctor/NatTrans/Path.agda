@@ -1,10 +1,10 @@
 open import Cubical.Foundations.Prelude
 
-open import Cubical.WildCat.Base
+open import Cubical.WildCat.Base as W using (WildCat)
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.NaturalTransformation.Base
 
-open import Cubical.LU2C.Base hiding (_[_,_])
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 
@@ -14,7 +14,7 @@ module Cubical.LU2C.Pseudofunctor.NatTrans.Path
 
 module _
   {C : WildCat ℓC ℓC'} {D : WildCat ℓD ℓD'} 
-  {isGpdHomD : ∀ {x y} → isGroupoid (D [ x , y ])}
+  {isGpdHomD : ∀ {x y} → isGroupoid (D W.[ x , y ])}
   {F G : WildFunctor C D}
   where
   open import Cubical.Foundations.HLevels
@@ -42,8 +42,8 @@ module _
   private module D = LU2C D
   open Not2C D
 
-  open Pseudofunctor {C = C} {D} F using (F₀; F₁; F₂)
-  open Pseudofunctor {C = C} {D} G using () renaming 
+  open Pseudofunctor F using (F₀; F₁; F₂)
+  open Pseudofunctor G using () renaming 
     ( F₀ to G₀
     ; F₁ to G₁
     ; F₂ to G₂
@@ -53,38 +53,40 @@ module _
 
   -- BEGIN VIBE
   opaque
-    unfolding PseudonatTrans unfoldT
-    PseudonatTrans≡ : {α β : PseudonatTrans {C = C} {D} F G}
-      (N-ob≡ : (unfoldT {F = F} {G} α) .fst .N-ob ≡ (unfoldT {F = F} {G} β) .fst .N-ob)
-      (N-hom≡ : ∀ {x y} (f : C.Hom[ x , y ]) → 
+    -- TODO: check vibe
+    PseudonatTrans≡ : {α β : PseudonatTrans F G}
+      (N-ob≡ : fst α .N-ob ≡ fst β .N-ob)
+      (N-hom≡ : ∀ {x y} (f : C.Hom[ x , y ]) →
         PathP (λ i → F₁ f ⋆ N-ob≡ i _ ≡ N-ob≡ i _ ⋆ G₁ f)
-          ((unfoldT {F = F} {G} α) .fst .N-hom f) ((unfoldT {F = F} {G} β) .fst .N-hom f))
+          (fst α .N-hom f) (fst β .N-hom f))
       → α ≡ β
-    PseudonatTrans≡ N-ob≡ N-hom≡ = Σ≡Prop 
+    PseudonatTrans≡ N-ob≡ N-hom≡ = Σ≡Prop
       (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
-      (makeNatTransPath N-ob≡ N-hom≡) 
+      (makeNatTransPath N-ob≡ N-hom≡)
 
-    PseudonatTrans□ : 
-      {α β γ δ : PseudonatTrans {C = C} {D} F G}
+    -- TODO: check vibe
+    PseudonatTrans□ :
+      {α β γ δ : PseudonatTrans F G}
       {p : α ≡ β}
       {q : γ ≡ δ}
       {r : α ≡ γ}
       {s : β ≡ δ}
-      → (ob□ : Square 
-        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) p)) 
-        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) q)) 
-        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) r)) 
-        (cong N-ob (cong (λ α → unfoldT {F = F} {G} α .fst) s)))
+      → (ob□ : Square
+        (cong N-ob (cong fst p))
+        (cong N-ob (cong fst q))
+        (cong N-ob (cong fst r))
+        (cong N-ob (cong fst s)))
       → Square p q r s
-    PseudonatTrans□ ob□ = ΣSquareProp 
+    PseudonatTrans□ ob□ = ΣSquareProp
       (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
       (natTransSquareGpdHom D.isGpdHom ob□)
       where
       open import Prelude.Square
 
-    isGroupoidPseudonatTrans : isGroupoid (PseudonatTrans {C = C} {D} F G)
-    isGroupoidPseudonatTrans = isGroupoidΣ 
-      (isGroupoidWildNatTransGpdHom D.isGpdHom) 
+    -- TODO: check vibe
+    isGroupoidPseudonatTrans : isGroupoid (PseudonatTrans F G)
+    isGroupoidPseudonatTrans = isGroupoidΣ
+      (isGroupoidWildNatTransGpdHom D.isGpdHom)
       λ _ → isProp→isOfHLevelSuc 2 (isPropIsPseudonat {isGpdHomD = D.isGpdHom})
       where
       open import Cubical.Foundations.HLevels

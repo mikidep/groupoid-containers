@@ -11,7 +11,7 @@ module Cubical.LU2C.Instances.GpdCont where
 open import Cubical.Foundations.GroupoidLaws
 
 GpdContLU2C : LU2C _ _
-GpdContLU2C = foldC record where
+GpdContLU2C = record where
   str = GpdContWildCat
   isLU2C = record where
     triangle _ _ = sym (lUnit _)

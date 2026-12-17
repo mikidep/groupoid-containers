@@ -37,7 +37,7 @@ private
       t = ⋆Assoc α β (γ ⋆ δ)
 
       opaque
-        unfolding 
+        unfolding
           PseudonatTrans≡
           gpdEndo-associative-raw 
         -- The five projected edges are constant. Check the boundaries at
@@ -51,13 +51,12 @@ private
           constant-pentagon (N₀ (((α ⋆ β) ⋆ γ) ⋆ δ) X x) i j
 
     opaque
-      unfolding foldC foldET
+      unfolding LU2C.str
       goal : p ∙ q ∙ r ≡ s ∙ t
       goal = PseudonatTrans□ (congPentagon N₀ flat)
 
-open import Cubical.LU2C.Pseudofunctor.NatTrans.Base using (foldT)
 private opaque
-  unfolding foldET 
+  unfolding
     gpdEndo-id-left gpdEndo-id-right
     gpdEndo-associative-raw PseudonatTrans≡
   -- TODO: check vibe
@@ -79,6 +78,6 @@ isLU2CGpdEndo = record where
 
 -- TODO: displayed?
 GpdEndoLU2C : LU2C _ _
-GpdEndoLU2C = foldC record where
+GpdEndoLU2C = record where
   fst = GpdEndoWildCat
   snd = isLU2CGpdEndo

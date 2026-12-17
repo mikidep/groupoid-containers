@@ -1,3 +1,6 @@
+-- BEGIN VIBE
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 -- BEGIN VIBE
@@ -45,7 +48,7 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
     module G′H′K′ = GpdEndo (G′ ⨾₀ (H′ ⨾₀ K′))
 
   opaque
-    unfolding _⨾₁_ foldET
+    unfolding _⨾₁_
     -- TODO: check vibe
     algebra : (X : hGpd) → Σ[ s ∈ PastingFrame ] Fill (evalFrame s)
     algebra X =
@@ -104,7 +107,7 @@ module Hom {F F′ G G′ H H′ K K′ : GpdEndo}
         -- TODO: check vibe
         frame : PastingFrame
         frame = record where
-          A = Carrier (K.F₀ HGF) → Carrier (K′.F₀ H′G′F′)
+          A = ⟨ K.F₀ HGF ⟩ → ⟨ K′.F₀ H′G′F′ ⟩
           a₀₀ = (KHa ⋆ ψ₀) ⋆ (u′ i0 ⋆ v′ i0)
           a₀₁ = (u i0 ⋆ v i0) ⋆ (Kξ′₀ ⋆ d)
           a₁₀ = KHa ⋆ ψ₀

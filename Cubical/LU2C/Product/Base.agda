@@ -19,8 +19,10 @@ private module C = LU2C C
 private module D = LU2C D
 
 _×_ : LU2C _ _
-_×_ = foldC record where
-  fst' = C.str W.× D.str 
+_×_ = record where
+  -- BEGIN VIBE
+  fst' = (C .fst) W.× (D .fst)
+  -- END VIBE
   snd' = record where
     triangle _ _ = ΣSquare 
       ( congFunct fst _ _ ∙ C.triangle _ _ 

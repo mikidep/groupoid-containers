@@ -1,4 +1,5 @@
 -- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
 open import Cubical.Foundations.Prelude
 
 import Cubical.LU2C.GpdEndo.Base as Endos
@@ -20,16 +21,16 @@ open import Cubical.WildCat.AsLU2C.Instances
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting.Interchange3 {ℓ : Level}
   (let open Groupoids ℓ
-       open NotHGpd
+       open Not2C HGpd
        open Endos ℓ
        open Trans ℓ)
   {G G′ : GpdEndo}
   (β : GpdEndoTrans G G′)
   {a₀ b₀ c₀ a₁ b₁ c₁ : hGpd}
-  (top : HGpd[ a₀ , a₁ ]) (middle : HGpd[ b₀ , b₁ ])
-  (bottom : HGpd[ c₀ , c₁ ])
-  (upper₀ : HGpd[ a₀ , b₀ ]) (lower₀ : HGpd[ b₀ , c₀ ])
-  (upper₁ : HGpd[ a₁ , b₁ ]) (lower₁ : HGpd[ b₁ , c₁ ])
+  (top : HGpd [ a₀ , a₁ ]) (middle : HGpd [ b₀ , b₁ ])
+  (bottom : HGpd [ c₀ , c₁ ])
+  (upper₀ : HGpd [ a₀ , b₀ ]) (lower₀ : HGpd [ b₀ , c₀ ])
+  (upper₁ : HGpd [ a₁ , b₁ ]) (lower₁ : HGpd [ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 

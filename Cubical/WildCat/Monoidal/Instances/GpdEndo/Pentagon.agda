@@ -54,7 +54,7 @@ private
       actual = objectFrame {F = S} {G = T} src tgt r s
 
     private opaque
-      unfolding compWild _⨾₁_ foldET
+      unfolding compWild _⨾₁_
         Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom
         gpdEndo-id-left gpdEndo-id-right gpdEndo-associative-raw
         PseudonatTrans≡ componentPath Ob.Object.pentagon-ob Ob.Object.component Hm.Hom.algebra

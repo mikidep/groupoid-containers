@@ -48,22 +48,19 @@ module _ {C : WildCat ℓC ℓC'} {D : WildCat ℓD ℓD'} where
 -- BEGIN VIBE
 module _ (C : LU2C ℓC ℓC') (D : LU2C ℓD ℓD') where
   -- TODO: check vibe
-  PseudofunctorΣ = Σ _ (IsPseudofunctor {C = LU2C.str C} {LU2C.str D})
+  Pseudofunctor : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
+  Pseudofunctor = Σ _ (IsPseudofunctor {C = LU2C.str C} {LU2C.str D})
+
+module Pseudofunctor {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} 
+  (F : Pseudofunctor C D) where
   opaque
+    unfolding LU2C.str
     -- TODO: check vibe
-    Pseudofunctor : Type (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓD ℓD'))
-    Pseudofunctor = PseudofunctorΣ
-
-module _ {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'} where
-  opaque
-    unfolding Pseudofunctor
-    foldF : PseudofunctorΣ C D → Pseudofunctor C D
-    foldF F = F
-    unfoldF : Pseudofunctor C D → PseudofunctorΣ C D
-    unfoldF F = F
-
-  module Pseudofunctor (F : Pseudofunctor C D) where
-    open Σ (unfoldF F) renaming (fst to str; snd to isPseudofunctor) public
-    open NotF str public
-    open IsPseudofunctor isPseudofunctor public
+    str : WildFunctor (C .fst) (D .fst)
+    str = F .fst
+    -- TODO: check vibe
+    isPseudofunctor : IsPseudofunctor str
+    isPseudofunctor = F .snd
+  open NotF str public
+  open IsPseudofunctor isPseudofunctor public
 -- END VIBE

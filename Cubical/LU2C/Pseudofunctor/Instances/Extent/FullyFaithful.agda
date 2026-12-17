@@ -1,3 +1,7 @@
+-- BEGIN VIBE
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 open import Cubical.Foundations.Function
@@ -20,7 +24,9 @@ open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.WildCat.AsLU2C.Instances
-open NotHGpd
+-- BEGIN VIBE
+open NotWC (TypeCat ℓ-zero)
+-- END VIBE
 
 module Cubical.LU2C.Pseudofunctor.Instances.Extent.FullyFaithful
   {F G : GpdCont} 
@@ -39,11 +45,11 @@ open Pseudofunctor Extent using () renaming
   ; F₁ to Ext₁
   )
 
-private
-  ⟨_⟩ = Carrier
 
 opaque
-  unfolding foldC foldEF foldGC foldET
+  -- BEGIN VIBE
+  unfolding LU2C.str GpdCont.isGpdCont
+  -- END VIBE
     Extent
     PseudonatTrans≡
 
@@ -99,7 +105,9 @@ opaque
       goal = funExtSquare⁻ goal' s,id
       in symP goal
     where
-    open import Cubical.WildCat.Base
+    -- BEGIN VIBE
+    open import Cubical.WildCat.Base hiding (_[_,_])
+    -- END VIBE
     open import Prelude.Square
     module α = GpdEndoTrans α
     open α using () renaming
@@ -108,8 +116,10 @@ opaque
       )
     -- TODO: We will generalise, we must generalise
     N-hom-seq-superstrict : ∀ {x y z} 
-      (f : HGpd[ x , y ])
-      (g : HGpd[ y , z ])
+      -- BEGIN VIBE
+      (f : HGpd [ x , y ])
+      (g : HGpd [ y , z ])
+      -- END VIBE
       → Square
         (⟦F⟧₁ f ◃ α□ {y = z} g)
         (refl {x = α₀ x ⋆ ⟦G⟧₁ (f ⋆ g)})

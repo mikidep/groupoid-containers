@@ -16,5 +16,5 @@ isMonoidalGpdEndo = record where
   ⊗pentagon = pentagon
 
 GpdEndoMonCat : MonoidalWildCat _ _
-GpdEndoMonCat = foldMC (GpdEndoWildCat , isMonoidalGpdEndo)
+GpdEndoMonCat = GpdEndoWildCat , isMonoidalGpdEndo
 

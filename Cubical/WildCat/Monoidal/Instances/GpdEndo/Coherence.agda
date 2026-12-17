@@ -1,9 +1,13 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 -- BEGIN VIBE
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.Coherence (ℓ : Level) where
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.WildCat.Base using (WildCat)
 open import Cubical.WildCat.AsLU2C.Instances
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.LU2C.GpdEndo.Base ℓ
@@ -14,9 +18,8 @@ open import Prelude.Reassoc using (Term; embed)
 open import Prelude.Shapes.PathPasting
 open import Prelude.Square using (funExtSquare)
 
-open NotHGpd
-
 -- BEGIN VIBE
+open NotWC (TypeCat ℓ)
 -- Compare the boundaries separately from the proof filling them.
 -- TODO: check vibe
 record PathFrame : Type (ℓ-suc ℓ) where
@@ -63,11 +66,10 @@ module _ {F G : GpdEndo} where
     open G using () renaming (F₁ to G₁)
 
   opaque
-    unfolding foldET
     -- TODO: check vibe
     componentPath : {α β : GpdEndoTrans F G}
       (ob : GpdEndoTrans.N-ob α ≡ GpdEndoTrans.N-ob β)
-      (hom : ∀ {x y} (f : HGpd[ x , y ]) →
+      (hom : ∀ {x y} (f : HGpd [ x , y ]) →
         PathP (λ i → F₁ f ⋆ ob i y ≡ ob i x ⋆ G₁ f)
           (GpdEndoTrans.N-hom α {x} {y} f) (GpdEndoTrans.N-hom β {x} {y} f))
       → α ≡ β
@@ -75,7 +77,7 @@ module _ {F G : GpdEndo} where
 
   private
     -- TODO: check vibe
-    at : (X : hGpd) → GpdEndoTrans F G → HGpd[ F.F₀ X , G.F₀ X ]
+    at : (X : hGpd) → GpdEndoTrans F G → HGpd [ F.F₀ X , G.F₀ X ]
     at X η = GpdEndoTrans.N-ob η X
 
   -- TODO: check vibe
@@ -83,7 +85,7 @@ module _ {F G : GpdEndo} where
     (p : Term a b) (q : Term c d) (r : a ≡ c) (s : b ≡ d)
     → hGpd → PastingFrame
   objectFrame {a} {b} {c} {d} p q r s X = record where
-    A = HGpd[ F.F₀ X , G.F₀ X ]
+    A = HGpd [ F.F₀ X , G.F₀ X ]
     a₀₀ = at X a
     a₀₁ = at X b
     a₁₀ = at X c
@@ -94,7 +96,6 @@ module _ {F G : GpdEndo} where
     rhs = cong (at X) s
 
   opaque
-    unfolding foldET
     -- Compare the projected edges before their concatenations are evaluated.
     -- TODO: check vibe
     pastingSquare : {a b c d : GpdEndoTrans F G}

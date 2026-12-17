@@ -2,12 +2,13 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 
-open import Cubical.WildCat.Base
 open import Cubical.WildCat.Functor
 
 module Cubical.LU2C.GpdEndo.Base (ℓ : Level) where
 
-open import Cubical.LU2C.Base hiding (_[_,_])
+-- BEGIN VIBE
+open import Cubical.LU2C.Base
+-- END VIBE
 open import Cubical.LU2C.Pseudofunctor
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.AsLU2C.Instances
@@ -15,35 +16,33 @@ import Cubical.WildCat.AsLU2C.Functor.Notation as NotF
 
 open import Prelude.ExtraGpdLaws
 
-private module HGpd = LU2C HGpd
-open import Cubical.WildCat.Base using (WildCat)
-open NotHGpd
+open Not2C HGpd
 
 GpdEndo = Pseudofunctor HGpd HGpd
 
-module _ (F : WildFunctor HGpdWC HGpdWC) where
+module _ (F : WildFunctor (HGpd .fst) (HGpd .fst)) where
   record IsPseudoGpdEndo : Type (ℓ-suc ℓ) where
     open NotF F
     field
-      F-IdL : ∀ {x y} (f : HGpd[ x , y ])
+      F-IdL : ∀ {x y} (f : HGpd [ x , y ])
         → F-id ▹ F₁ f
           ≡ sym (F-seq {x} {x} {y} id f) 
-      F-IdR : ∀ {x y} (f : HGpd[ x , y ])
+      F-IdR : ∀ {x y} (f : HGpd [ x , y ])
         → F₁ f ◃ F-id
           ≡ sym (F-seq {x} {y} {y} f id) 
       F-Assoc : ∀ {x y z w}
-        (f : HGpd[ x , y ])
-        (g : HGpd[ y , z ])
-        (h : HGpd[ z , w ])
+        (f : HGpd [ x , y ])
+        (g : HGpd [ y , z ])
+        (h : HGpd [ z , w ])
         → Square
           (F-seq f (g ⋆ h))
           (F-seq f g ▹ F₁ h)
           (F-seq {x} {z} {w} (f ⋆ g) h)
           (F₁ {x} {y} f ◃ F-seq g h)
     F-Assoc-comp : ∀ {x y z w}
-      (f : HGpd[ x , y ])
-      (g : HGpd[ y , z ])
-      (h : HGpd[ z , w ])
+      (f : HGpd [ x , y ])
+      (g : HGpd [ y , z ])
+      (h : HGpd [ z , w ])
       → F-seq {x} {z} {w} (f ⋆ g) h
         ∙ F-seq f g ▹ F₁ h
         ≡ F-seq f (g ⋆ h)
@@ -51,7 +50,7 @@ module _ (F : WildFunctor HGpdWC HGpdWC) where
     F-Assoc-comp {x} {y} {z} {w} f g h = 
       Square→compPath (F-Assoc {x} {y} {z} {w} f g h)
 
-module GpdEndoConv {F : WildFunctor HGpdWC HGpdWC} where
+module GpdEndoConv {F : WildFunctor (HGpd .fst) (HGpd .fst)} where
   fromStrict : IsPseudoGpdEndo F → IsPseudofunctor F
   fromStrict iE = goal
     where
@@ -87,18 +86,11 @@ module GpdEndoConv {F : WildFunctor HGpdWC HGpdWC} where
       ∙ sym (lUnit _)
       )
 
-open GpdEndoConv
-
-opaque
-  unfolding foldC foldF
-  foldEF : Σ _ IsPseudoGpdEndo → GpdEndo
-  foldEF (F , is) = foldF (F , fromStrict is)
-  unfoldEF : GpdEndo → Σ _ IsPseudoGpdEndo
-  unfoldEF (F , is) = F , toStrict is
-
+-- BEGIN VIBE
+-- TODO: check vibe
 module GpdEndo (F : GpdEndo) where
-  str = unfoldEF F .fst
-
-  open NotHGpdFunct str public
+  open GpdEndoConv
+  open Pseudofunctor F hiding (F-IdL; F-IdR; F-Assoc) public
   open import Cubical.WildCat.AsLU2C.Functor.Properties {F = str} public
-  open IsPseudoGpdEndo (unfoldEF F .snd) public
+  open IsPseudoGpdEndo (toStrict isPseudofunctor) public
+-- END VIBE

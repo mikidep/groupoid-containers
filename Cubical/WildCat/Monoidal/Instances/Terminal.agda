@@ -64,4 +64,4 @@ isMonoidalTerminal = record where
   ⊗pentagon = makeNatTransPath refl λ _ → refl
 
 MonoidalTerminal : MonoidalWildCat _ _
-MonoidalTerminal = foldMC (Terminal , isMonoidalTerminal)
+MonoidalTerminal = Terminal , isMonoidalTerminal

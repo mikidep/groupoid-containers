@@ -1,3 +1,8 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 -- BEGIN VIBE
@@ -7,7 +12,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.WildCat.Base using (WildCat)
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.Product
 open import Cubical.WildCat.NaturalTransformation.Base
@@ -35,9 +40,8 @@ open import Reflection.Reassoc
 
 open WildNatTrans
 open WildFunctor
-open NotHGpd
-
 -- BEGIN VIBE
+open NotWC (TypeCat ℓ)
 private
   -- TODO: check vibe
   triangle-ob-pasting : ∀ {ℓ} {A : Type ℓ} {a b c : A}
@@ -115,15 +119,15 @@ private
       module R = GpdEndoTrans right
 
     opaque
-      unfolding compWild _⨾₁_ foldET Id
+      unfolding compWild _⨾₁_ Id
         Assoc.⊗assoc Assoc.⊗assoc-ob RUnit.⊗rUnit RUnit.⊗rUnit-ob
         LUnit.⊗lUnit LUnit.⊗lUnit-ob
       -- TODO: check vibe
       component : L.N-ob ≡ R.N-ob
-      component i X x = G₁ (id {x = Carrier (F.F₀ X)}) x
+      component i X x = G₁ (id {x = ⟨ F.F₀ X ⟩}) x
 
       -- TODO: check vibe
-      naturality : ∀ {x y} (f : HGpd[ x , y ]) →
+      naturality : ∀ {x y} (f : HGpd [ x , y ]) →
         PathP (λ i →
           GpdEndo.F₁ source f ⋆ component i y ≡ component i x ⋆ GpdEndo.F₁ target f)
           (L.N-hom f) (R.N-hom f)
@@ -157,7 +161,7 @@ private
       actual = objectFrame {F = S} {G = T} src tgt r s
 
     opaque
-      unfolding compWild _⨾₁_ foldET Id
+      unfolding compWild _⨾₁_ Id
         Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom
         RUnit.⊗rUnit RUnit.⊗rUnit-ob RUnit.⊗rUnit-hom
         LUnit.⊗lUnit LUnit.⊗lUnit-ob LUnit.⊗lUnit-hom
@@ -169,13 +173,13 @@ private
       flat-pasting : ∀ X → Fill (evalFrame (actual X))
       flat-pasting X i j x =
         triangle-hom-pasting
-          {a = G.F₁ (id {x = Carrier (F.F₀ X)})} {b = G.F₁ (id {x = Carrier (F′.F₀ X)})}
-          {c = G′.F₁ (id {x = Carrier (F′.F₀ X)})}
+          {a = G.F₁ (id {x = ⟨ F.F₀ X ⟩})} {b = G.F₁ (id {x = ⟨ F′.F₀ X ⟩})}
+          {c = G′.F₁ (id {x = ⟨ F′.F₀ X ⟩})}
           {f = G.F₁ {x = F.F₀ X} {y = F′.F₀ X} (α.N-ob X)}
           {g = β.N-ob (F′.F₀ X)}
           (G.F-seq (α.N-ob X) id) (G.F-seq id (α.N-ob X))
           (G.F-seq {x = F′.F₀ X} id id)
-          (β.N-hom (id {x = Carrier (F′.F₀ X)})) G.F-id (G.F-IdR (α.N-ob X))
+          (β.N-hom (id {x = ⟨ F′.F₀ X ⟩})) G.F-id (G.F-IdR (α.N-ob X))
           i j x
 
     -- TODO: check vibe

@@ -48,26 +48,21 @@ module _ {ℓ ℓ'} (WC : WildCat ℓ ℓ') where
           ∙ ⋆Assoc f g (h ⋆ i)
       isGpdHom : ∀ {x y} → isGroupoid (Hom[ x , y ])
 
-module _ (ℓ ℓ' : Level) where
-  LU2CΣ = Σ (WildCat ℓ ℓ') IsLU2C
-  opaque
-    LU2C : Type (ℓ-suc (ℓ-max ℓ ℓ')) 
-    LU2C = LU2CΣ
+-- BEGIN VIBE
+-- TODO: check vibe
+LU2C : (ℓ ℓ' : Level) → Type (ℓ-suc (ℓ-max ℓ ℓ'))
+LU2C ℓ ℓ' = Σ (WildCat ℓ ℓ') IsLU2C
 
-module _ {ℓ ℓ' : Level} where
-  open import Cubical.Foundations.Function
+module LU2C {ℓ ℓ' : Level} (lu2c : LU2C ℓ ℓ') where
   opaque
-    unfolding LU2C
-    foldC : LU2CΣ ℓ ℓ' → LU2C ℓ ℓ'
-    foldC = idfun _
-    unfoldC : LU2C ℓ ℓ' → LU2CΣ ℓ ℓ'
-    unfoldC = idfun _
-
-  module LU2C (lu2c : LU2C ℓ ℓ') where
-    open Σ (unfoldC lu2c) 
-      renaming (fst to str; snd to isLU2C) public
-    open WildCat str public
-    open IsLU2C isLU2C public
+    -- TODO: check vibe
+    str : WildCat ℓ ℓ'
+    str = lu2c .fst
+  -- TODO: check vibe
+  isLU2C = lu2c .snd
+  -- END VIBE
+  open WildCat (lu2c .fst) public
+  open IsLU2C isLU2C public
 
 open LU2C
 
@@ -78,5 +73,5 @@ module _ {ℓ ℓ' : Level} where
 
 module Not2C {ℓ ℓ'} (C : LU2C ℓ ℓ') where
   instance
-    NotC : Notation (str C)
+    NotC : Notation (C .fst)
     NotC = record { }

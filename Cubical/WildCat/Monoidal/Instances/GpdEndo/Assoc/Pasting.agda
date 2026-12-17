@@ -1,4 +1,6 @@
 -- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
+open import Cubical.WildCat.Instances.Types using (TypeCat)
 open import Cubical.Foundations.Prelude
 
 module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting (ℓ : Level) where
@@ -8,7 +10,7 @@ open import Prelude.ExtraGpdLaws
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.Foundations.Path
 open import Cubical.WildCat.Functor using (WildFunctor)
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.WildCat.Base using (WildCat)
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
@@ -17,7 +19,7 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting {ℓ
   using (paste-naturality)
 open import Reflection.Reassoc
 
-open NotHGpd
+open NotWC (TypeCat ℓ)
 
 -- TODO: check vibe
 map-comparison : ∀ {A B : Type ℓ} (map : A → B)
@@ -44,10 +46,10 @@ whisker-pasting upper₀ lower₀ last₁ upper-square lower-square last-square 
 
 module Pasting (H : GpdEndo)
   {a₀ b₀ c₀ a₁ b₁ c₁ : hGpd}
-  (top : HGpd[ a₀ , a₁ ]) (middle : HGpd[ b₀ , b₁ ])
-  (bottom : HGpd[ c₀ , c₁ ])
-  (upper₀ : HGpd[ a₀ , b₀ ]) (lower₀ : HGpd[ b₀ , c₀ ])
-  (upper₁ : HGpd[ a₁ , b₁ ]) (lower₁ : HGpd[ b₁ , c₁ ])
+  (top : HGpd [ a₀ , a₁ ]) (middle : HGpd [ b₀ , b₁ ])
+  (bottom : HGpd [ c₀ , c₁ ])
+  (upper₀ : HGpd [ a₀ , b₀ ]) (lower₀ : HGpd [ b₀ , c₀ ])
+  (upper₁ : HGpd [ a₁ , b₁ ]) (lower₁ : HGpd [ b₁ , c₁ ])
   (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
   (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 
@@ -76,7 +78,6 @@ module Pasting (H : GpdEndo)
   square = symP (compPath→Square (sym comparison))
     where
     opaque
-      unfolding foldET
       -- TODO: check vibe
       comparison :
         pasted-image ∙ H-seq {a₀} {b₀} {c₀} upper₀ lower₀ ▹ H₁ {c₀} {c₁} bottom

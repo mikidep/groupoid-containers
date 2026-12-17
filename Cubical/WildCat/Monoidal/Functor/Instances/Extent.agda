@@ -7,6 +7,7 @@ open import Cubical.Data.Unit
 module Cubical.WildCat.Monoidal.Functor.Instances.Extent where
 
 open import Cubical.WildCat.Functor
+open import Cubical.WildCat.NaturalTransformation.Base
 
 open import Cubical.LU2C.Pseudofunctor 
 
@@ -44,8 +45,6 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp
   using (compWild)
 opaque
   unfolding 
-    mStrΣ
-    StrongMonoidalFunctor
     isMonoidalGpdCont
     -- WFE.Extent 
     -- EC.Id
@@ -56,14 +55,22 @@ opaque
 
   open import Cubical.WildCat.AsLU2C.Instances
   open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-  open NotHGpd
   open import Prelude.ExtraGpdLaws
   open import Reflection.Reassoc
+  open import Cubical.Functions.FunExtEquiv
 
   Extent : StrongMonoidalFunctor GpdContMonCat GpdEndoMonCat
   Extent .fst = WFE.Extent
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.mStr = mStrΣ .snd
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = {! !}
+  -- BEGIN VIBE
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.mStr = mStr
+  -- END VIBE
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = makeNatTransPath 
+    -- TODO: does Yoneda apply somehow?
+    (funExt λ F → PseudonatTrans≡ 
+      (funExt₂ λ X x → {!  !}) 
+      {! !}
+      ) 
+    {! !}
   Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗rUnit = {! !}
   Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗assoc = {! !}
   Extent .snd .IsStrongMonoidal.isIsoF-𝟙 = {! !}

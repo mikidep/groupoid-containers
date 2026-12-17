@@ -7,14 +7,17 @@ module Cubical.LU2C.GpdEndo.NatTrans.Base (ℓ : Level) where
 open import Prelude.Shapes using (Triangle; Hex)
 open import Cubical.WildCat.AsLU2C.Instances
 
-open import Cubical.LU2C.Base 
+-- BEGIN VIBE
+open import Cubical.LU2C.Base
+open import Cubical.LU2C.Pseudofunctor
+-- END VIBE
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.WildCat.Base using (WildCat)
-open NotHGpd
+open Not2C HGpd
 
 module _ {F G : GpdEndo} where
   private module F = GpdEndo F
@@ -33,12 +36,14 @@ module _ {F G : GpdEndo} where
       renaming (N-ob to α₀; N-hom to α□)
     field
       N-hom-id : ∀ {x : hGpd} 
-        → α□ (id {x = Carrier x})
+        -- BEGIN VIBE
+        → α□ (id {x = x})
           ∙ α₀ x ◃ G.F-id 
           ≡ F.F-id ▹ α₀ x 
       N-hom-seq : ∀ {x y z : hGpd} 
-        (f : HGpd[ x , y ])
-        (g : HGpd[ y , z ])
+        (f : HGpd [ x , y ])
+        (g : HGpd [ y , z ])
+        -- END VIBE
         → α□ (f ⋆ g)
           ∙ α₀ x ◃ G.F-seq f g
           ≡ F.F-seq f g ▹ α₀ z
@@ -52,11 +57,13 @@ module _ {F G : GpdEndo} where
 
     Square→N-hom-id : ∀ {x : hGpd} 
       → Square 
-        (α□ (id {x = Carrier x}))
+        -- BEGIN VIBE
+        (α□ (id {x = x}))
         (F.F-id ▹ α₀ x)
         refl 
         (α₀ x ◃ G.F-id) 
-      → α□ (id {x = Carrier x})
+      → α□ (id {x = x})
+      -- END VIBE
         ∙ α₀ x ◃ G.F-id 
         ≡ F.F-id ▹ α₀ x 
     Square→N-hom-id {x} = PathP→compPathL∙∙
@@ -69,8 +76,8 @@ module _ {F G : GpdEndo} where
     private
       -- TODO: check vibe
       seq-coherence : ∀ {x y z : hGpd}
-        (f : HGpd[ x , y ]) 
-        (g : HGpd[ y , z ])
+        (f : HGpd [ x , y ])
+        (g : HGpd [ y , z ])
         → F.F-seq f g ▹ α₀ z
           ∙ refl
           ∙ F₁ f ◃ α□ g
@@ -85,9 +92,9 @@ module _ {F G : GpdEndo} where
     -- TODO: check vibe
     fromStrict : IsGpdEndoTrans α → IsPseudonat {F = F.str} {G = G.str} α
     fromStrict strict .IsPseudonat.N-hom-id {x} =
-      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id ∙ refl
+      α□ (id {x = x}) ∙ α₀ x ◃ G.F-id ∙ refl
           ≡⟨ ∙l sym (rUnit _) ⟩
-      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id
+      α□ (id {x = x}) ∙ α₀ x ◃ G.F-id
           ≡⟨ IsGpdEndoTrans.N-hom-id strict {x} ⟩
       F.F-id ▹ α₀ x
           ≡⟨ rUnit _ ⟩
@@ -100,9 +107,9 @@ module _ {F G : GpdEndo} where
     -- TODO: check vibe
     toStrict : IsPseudonat {F = F.str} {G = G.str} α → IsGpdEndoTrans α
     toStrict pseudo .IsGpdEndoTrans.N-hom-id {x} =
-      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id
+      α□ (id {x = x}) ∙ α₀ x ◃ G.F-id
           ≡⟨ ∙l rUnit _ ⟩
-      α□ (id {x = Carrier x}) ∙ α₀ x ◃ G.F-id ∙ refl
+      α□ (id {x = x}) ∙ α₀ x ◃ G.F-id ∙ refl
           ≡⟨ IsPseudonat.N-hom-id pseudo {x} ⟩
       F.F-id ▹ α₀ x ∙ refl
           ≡⟨ sym (rUnit _) ⟩
@@ -116,36 +123,13 @@ module _ {F G : GpdEndo} where
 
 module _ (F G : GpdEndo) where
   GpdEndoTrans = PseudonatTrans F G
-  GpdEndoTransΣ = Σ _ (IsGpdEndoTrans {F} {G}) 
 
 module _ {F G : GpdEndo} where
   open GpdEndoTransConv
-  opaque
-    unfolding foldC unfoldEF foldT
-    foldET : GpdEndoTransΣ F G → GpdEndoTrans F G
-    foldET (α , is) = foldT (α , fromStrict is)
-    unfoldET : GpdEndoTrans F G → GpdEndoTransΣ F G
-    unfoldET (α , is) = α , toStrict is
 
-  module GpdEndoTrans (α : PseudonatTrans {C = HGpd} {HGpd} F G) where
-    str = unfoldET α .fst
-    open WildNatTrans str public
-    open GpdEndoTransConv {α = str}
-    open IsGpdEndoTrans (unfoldET α .snd) public
-
---   -- BEGIN VIBE
---   open import Cubical.Data.Sigma.Properties using (Σ≡Prop)
---
---   opaque
---     unfolding PseudonatTrans unfoldT GpdEndo.str GpdEndoTrans.unfoldET
---     -- TODO: check vibe
---     endoTransPath : {α β : PseudonatTrans F G}
---       → GpdEndoTrans.str α ≡ GpdEndoTrans.str β → α ≡ β
---     endoTransPath {α} {β} p = Σ≡Prop
---       (λ _ → isPropIsPseudonat {isGpdHomD = λ {x} {y} → HGpdIsGpdHom {a = x} {b = y}})
---       {u = unfoldT α} {v = unfoldT β} p
---   -- END VIBE
---
---   PseudonatTrans≡ = PseudonatTrans≡ {F = F} {G}
---   GpdEndoTrans□ = PseudonatTrans□ {F = F} {G}
---   isGroupoidGpdEndoTrans = isGroupoidPseudonatTrans {C = HGpd} {HGpd} {F = F} {G}
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  module GpdEndoTrans (α : GpdEndoTrans F G) where
+    open WildNatTrans (α .fst) public
+    open IsGpdEndoTrans (toStrict (α .snd)) public
+  -- END VIBE

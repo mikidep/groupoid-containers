@@ -62,31 +62,31 @@ module _ {F G : Container}
     isGpdS = isGpd⟦-⟧₀ isGpdG isGpdS
     isGpdP = isGroupoidΣ isGpdP′ λ _ → isGpdP
 
-GpdContΣ = Σ _ IsGpdCont
-
-opaque
-  GpdCont : Type₁ 
-  GpdCont = GpdContΣ
-
-  foldGC : GpdContΣ → GpdCont
-  foldGC F = F
-  unfoldGC : GpdCont → GpdContΣ
-  unfoldGC F = F
+-- BEGIN VIBE
+-- TODO: check vibe
+GpdCont : Type₁
+GpdCont = Σ Container IsGpdCont
 
 module GpdCont (F : GpdCont) where
-  open Σ (unfoldGC F) renaming 
-    ( fst to str
-    ; snd to isGpdCont
-    ) public
-  open Container str public
-  open IsGpdCont isGpdCont public
+  import Cubical.WildCat.FullSub as FullSub
+
+  -- Use the same projection as the homs of GpdContWildCat.
+  -- TODO: check vibe
+  str : Container
+  str = FullSub.⟨ F ⟩
+  opaque
+    unfolding FullSub.⟨_⟩
+    -- TODO: check vibe
+    isGpdCont : IsGpdCont str
+    isGpdCont = F .snd
+  open Container (F .fst) public
+  open IsGpdCont (F .snd) public
+  -- END VIBE
 
 import Cubical.Container.Base as B
 
 _⇒_ : GpdCont → GpdCont → Type
-F ⇒ G = F .str B.⇒ G .str
-  where 
-    open GpdCont
+F ⇒ G = GpdCont.str F B.⇒ GpdCont.str G
 
 module _⇒_ {F G : GpdCont} (α : F ⇒ G) where
   open B._⇒_ α public

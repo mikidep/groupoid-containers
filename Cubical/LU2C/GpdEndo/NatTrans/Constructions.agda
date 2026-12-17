@@ -20,7 +20,9 @@ open import Prelude.ExtraGpdLaws
 
 open import Reflection.Reassoc
 
-open NotHGpd
+-- BEGIN VIBE
+open Not2C HGpd
+-- END VIBE
 
 private ⟨_⟩ = GpdEndo.str
 
@@ -35,12 +37,13 @@ module _ (F : GpdEndo) where
     N-hom _ = refl
   -- {-# INLINE idWildNatTrans #-}
 
+  -- BEGIN VIBE
+  -- TODO: check vibe
   idGpdEndoTrans : GpdEndoTrans F F
-  idGpdEndoTrans = foldET record where
-    fst = idWildNatTrans 
-    snd = (record where
+  idGpdEndoTrans = idWildNatTrans , fromStrict record where
       N-hom-id {x} = sym (lUnit _)
-      N-hom-seq f g = reassoc!)
+      N-hom-seq f g = reassoc!
+  -- END VIBE
 
 module _ {F G H : GpdEndo}
   (α : GpdEndoTrans F G)
@@ -128,5 +131,5 @@ module _ {F G H : GpdEndo}
 
   -- TODO: check vibe
   compGpdEndoTrans : GpdEndoTrans F H
-  compGpdEndoTrans = foldET (compWildNatTrans , coherence)
+  compGpdEndoTrans = compWildNatTrans , fromStrict coherence
   -- END VIBE

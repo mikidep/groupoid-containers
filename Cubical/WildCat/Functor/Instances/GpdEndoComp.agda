@@ -15,8 +15,9 @@ open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path 
-open import Cubical.LU2C.Base hiding (_[_,_])
-open import Cubical.WildCat.Base using (_[_,_])
+-- BEGIN VIBE
+open import Cubical.LU2C.Base
+-- END VIBE
 
 open WildFunctor
 
@@ -25,14 +26,16 @@ open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
 open import Reflection.Reassoc
 open import Cubical.WildCat.AsLU2C.Instances
-open NotHGpd
+-- BEGIN VIBE
+open Not2C HGpd
+-- END VIBE
 
 import Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence as Coherence
 
 -- BEGIN VIBE
 -- TODO: check vibe
 opaque
-  unfolding _⨾₁_ foldET 
+  unfolding _⨾₁_
   compWild : WildFunctor (GpdEndoWildCat × GpdEndoWildCat) GpdEndoWildCat
   compWild .F-ob = uncurry _⨾₀_
   compWild .F-hom = uncurry _⨾₁_
@@ -49,7 +52,7 @@ opaque
       ; F₂ to G₂
       )
     -- TODO: check vibe
-    goal : ∀ {x y} (f : HGpd[ x , y ])
+    goal : ∀ {x y} (f : HGpd [ x , y ])
       → G₁ (F₁ f) ◃ G.F-id ∙ refl
       ≡ ((sym (G.F-seq (F₁ f) id)
         ∙ refl ∙ G.F-seq id (F₁ f)) ∙ refl)

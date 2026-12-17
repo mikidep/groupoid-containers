@@ -1,4 +1,5 @@
 -- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
 open import Cubical.Foundations.Prelude
 
 module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting 
@@ -7,13 +8,13 @@ module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Pasting
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.WildCat.Base using (WildCat)
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
 open import Cubical.WildCat.AsLU2C.Instances
-open NotHGpd
+open Not2C HGpd
 
 -- Paste the two naturality squares, then compare their images under G.
 --
@@ -27,10 +28,10 @@ private
   module Interchange {G G′ : GpdEndo}
     (β : GpdEndoTrans G G′)
     {a₀ b₀ c₀ a₁ b₁ c₁ : hGpd}
-    (top : HGpd[ a₀ , a₁ ]) (middle : HGpd[ b₀ , b₁ ])
-    (bottom : HGpd[ c₀ , c₁ ])
-    (upper₀ : HGpd[ a₀ , b₀ ]) (lower₀ : HGpd[ b₀ , c₀ ])
-    (upper₁ : HGpd[ a₁ , b₁ ]) (lower₁ : HGpd[ b₁ , c₁ ])
+    (top : HGpd [ a₀ , a₁ ]) (middle : HGpd [ b₀ , b₁ ])
+    (bottom : HGpd [ c₀ , c₁ ])
+    (upper₀ : HGpd [ a₀ , b₀ ]) (lower₀ : HGpd [ b₀ , c₀ ])
+    (upper₁ : HGpd [ a₁ , b₁ ]) (lower₁ : HGpd [ b₁ , c₁ ])
     (upper-square : top ⋆ upper₁ ≡ upper₀ ⋆ middle)
     (lower-square : middle ⋆ lower₁ ≡ lower₀ ⋆ bottom) where
 

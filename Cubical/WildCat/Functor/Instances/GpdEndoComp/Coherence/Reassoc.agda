@@ -6,15 +6,15 @@ module Cubical.WildCat.Functor.Instances.GpdEndoComp.Coherence.Reassoc {ℓ : Le
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Base hiding (_[_,_])
+open import Cubical.WildCat.Base using (WildCat)
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
 open import Prelude.Reassoc
 open import Cubical.WildCat.AsLU2C.Instances
-open NotHGpd
+open Not2C HGpd
 
 
 module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
@@ -42,7 +42,7 @@ module CompSeq {F F′ F″ G G′ G″ : GpdEndo}
   open β using () renaming (N-ob to β₀; N-hom to β□)
   open β′ using () renaming (N-ob to β′₀; N-hom to β′□)
 
-  module Naturality {x y : hGpd} (f : HGpd[ x , y ]) where
+  module Naturality {x y : hGpd} (f : HGpd [ x , y ]) where
     -- TODO: check vibe
     reass₂ = reassoc source target refl
       where

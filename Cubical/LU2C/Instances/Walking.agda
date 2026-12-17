@@ -58,8 +58,8 @@ module _ where
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  walkingParts : LU2CΣ ℓ-zero ℓ-zero
-  walkingParts .fst = record where
+  Walking : LU2C ℓ-zero ℓ-zero
+  Walking .fst = record where
     open Walking using 
       ( ob
       ; Hom[_,_]
@@ -69,21 +69,18 @@ module _ where
       ; ⋆IdR
       ; ⋆Assoc
       )
-  walkingParts .snd .triangle {(𝟘)} {(𝟘)} {(𝟘)} _ _ = lUnit _
-  walkingParts .snd .triangle {(𝟘)} {(𝟘)} {(𝟙)} _ _ = lUnit _
-  walkingParts .snd .triangle {(𝟘)} {(𝟙)} {(𝟙)} _ _ = lUnit _
-  walkingParts .snd .triangle {(𝟙)} {(𝟙)} {(𝟙)} _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} _ _ _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} _ _ _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  walkingParts .snd .pentagon {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
-  walkingParts .snd .isGpdHom {(𝟘)} {(𝟘)} = isSet→isGroupoid isSetUnit
-  walkingParts .snd .isGpdHom {(𝟘)} {(𝟙)} = isSet→isGroupoid isSetUnit
-  walkingParts .snd .isGpdHom {(𝟙)} {(𝟙)} = isSet→isGroupoid isSetUnit
+  Walking .snd .triangle {(𝟘)} {(𝟘)} {(𝟘)} _ _ = lUnit _
+  Walking .snd .triangle {(𝟘)} {(𝟘)} {(𝟙)} _ _ = lUnit _
+  Walking .snd .triangle {(𝟘)} {(𝟙)} {(𝟙)} _ _ = lUnit _
+  Walking .snd .triangle {(𝟙)} {(𝟙)} {(𝟙)} _ _ = lUnit _
+  Walking .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} _ _ _ _ = lUnit _
+  Walking .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} _ _ _ _ = lUnit _
+  Walking .snd .pentagon {(𝟘)} {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  Walking .snd .pentagon {(𝟘)} {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  Walking .snd .pentagon {(𝟘)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  Walking .snd .pentagon {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} {(𝟙)} _ _ _ _ = lUnit _
+  Walking .snd .isGpdHom {(𝟘)} {(𝟘)} = isSet→isGroupoid isSetUnit
+  Walking .snd .isGpdHom {(𝟘)} {(𝟙)} = isSet→isGroupoid isSetUnit
+  Walking .snd .isGpdHom {(𝟙)} {(𝟙)} = isSet→isGroupoid isSetUnit
 
-  -- TODO: check vibe
-  Walking : LU2C ℓ-zero ℓ-zero
-  Walking = foldC walkingParts
   -- END VIBE

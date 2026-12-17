@@ -1,10 +1,15 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Pseudofunctor using (module Pseudofunctor)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 open import Cubical.Functions.FunExtEquiv
 
-open import Cubical.WildCat.Base
+-- BEGIN VIBE
+open import Cubical.WildCat.Base hiding (_[_,_])
+-- END VIBE
 open import Cubical.WildCat.Functor hiding (_$_)
 open import Cubical.WildCat.NaturalTransformation.Base
 
@@ -14,7 +19,7 @@ module Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit
 
 open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ using (compWild)
 
-open import Cubical.LU2C.Base hiding (_[_,_])
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 open import Cubical.LU2C.Instances.Groupoids ℓ
@@ -32,18 +37,18 @@ open import Prelude.ExtraGpdLaws
 
 module _ (F : GpdEndo) where
   opaque
-    unfolding _⨾₀_ foldET Id 
+    -- BEGIN VIBE
+    unfolding _⨾₀_ Pseudofunctor.str Id
+    -- TODO: check vibe
     ⊗lUnit-ob : GpdEndoTrans (Id ⨾₀ F) (F)
-    ⊗lUnit-ob = foldET parts
-      where
-      parts : GpdEndoTransΣ (Id ⨾₀ F) (F)
-      parts = record where
-        fst = record where
-          N-ob _ = idfun _
-          N-hom _ = refl
-        snd = record where
-          N-hom-id {x} = reassoc!
-          N-hom-seq f g = reassoc!
+    ⊗lUnit-ob = record where
+      fst = record where
+        N-ob _ = idfun _
+        N-hom _ = refl
+      snd = GpdEndoTransConv.fromStrict {F = (Id ⨾₀ F)} {G = F} record where
+        N-hom-id {x} = reassoc!
+        N-hom-seq f g = reassoc!
+    -- END VIBE
 
 private λ₀ = ⊗lUnit-ob
 
@@ -54,11 +59,15 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
   private module F = GpdEndo F
   private module G = GpdEndo G
 
-  open NotHGpd
+  -- BEGIN VIBE
+  open Not2C HGpd
+  -- END VIBE
   open NotWC GpdEndoWildCat
 
   opaque
-    unfolding _⨾₀_ foldET _⨾₁_ ⊗lUnit-ob Id 
+    -- BEGIN VIBE
+    unfolding _⨾₀_ _⨾₁_ ⊗lUnit-ob Id
+    -- END VIBE
     ⊗lUnit-hom : (id ⨾₁ α) ⋆ λ₀ G ≡ λ₀ F ⋆ α
     ⊗lUnit-hom = PseudonatTrans≡   
       (funExt λ x → F.F-id ▹ α₀ x) 
@@ -66,7 +75,7 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
       where
       -- BEGIN VIBE
       -- TODO: check vibe
-      aux : ∀ {x y} (f : HGpd[ x , y ])
+      aux : ∀ {x y} (f : HGpd [ x , y ])
         → F.F₁ f ◃ F.F-id ▹ α₀ y ∙ refl ∙ α□ f
         ≡ ((F.F□ {f = f} {id} {id} {f} refl ▹ α₀ y
           ∙ F.F₁ id ◃ α□ f) ∙ refl)
@@ -98,22 +107,20 @@ module _ {F G : GpdEndo} (α : GpdEndoTrans F G) where
           ∙ F.F₁ id ◃ α□ f) ∙ refl)
         ∙ F.F-id ▹ α₀ x ▹ G.F₁ f
             ∎
-      -- END VIBE
 
 module _ (F : GpdEndo) where
   opaque
-    unfolding foldET _⨾₁_ ⊗lUnit-ob Id 
+    unfolding _⨾₁_ ⊗lUnit-ob Id
+    -- TODO: check vibe
     ⊗lUnit-inv : GpdEndoTrans F (Id ⨾₀ F)
-    ⊗lUnit-inv = foldET parts
-      where
-      parts : GpdEndoTransΣ F (Id ⨾₀ F)
-      parts = record where
-        fst = record where
-           N-ob _ = idfun _
-           N-hom _ = refl
-        snd = record where
-          N-hom-id {x} = reassoc!
-          N-hom-seq f g = reassoc!
+    ⊗lUnit-inv = record where
+      fst = record where
+         N-ob _ = idfun _
+         N-hom _ = refl
+      snd = GpdEndoTransConv.fromStrict {F = F} {G = (Id ⨾₀ F)} record where
+        N-hom-id {x} = reassoc!
+        N-hom-seq f g = reassoc!
+    -- END VIBE
 
     ⊗lUnit-isIs : wildIsIso 
       {C = GpdEndoWildCat} {x = Id ⨾₀ F} {F} 

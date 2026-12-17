@@ -9,8 +9,10 @@ open import Prelude.Shapes using (Triangle; Hex)
 open import Cubical.WildCat.AsLU2C.Instances
   renaming (_⋆_ to infixr 15 _⋆_)
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Base hiding (_[_,_]) 
+-- BEGIN VIBE
+open import Cubical.WildCat.Base using (WildCat)
+open import Cubical.LU2C.Base
+-- END VIBE
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
@@ -18,7 +20,9 @@ open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open GpdEndo using () renaming (str to ⟨_⟩)
 
-open NotHGpd
+-- BEGIN VIBE
+open Not2C HGpd
+-- END VIBE
 
 module _ {F F′ G G′ : GpdEndo}
   (α : GpdEndoTrans F F′)
@@ -66,13 +70,13 @@ module _ {F F′ G G′ : GpdEndo}
 
     -- BEGIN VIBE
     opaque
-      unfolding foldEF _⨾₀_
+      unfolding Pseudofunctor.str _⨾₀_
 
-      N-ob : ∀ x → HGpd[ G₀ (F₀ x) , G′₀ (F′₀ x) ]
+      N-ob : ∀ x → HGpd [ G₀ (F₀ x) , G′₀ (F′₀ x) ]
       N-ob x = G₁ (α₀ x) ⋆ β₀ (F′₀ x)
 
       N-hom
-        : ∀ {x y} (f : HGpd[ x , y ])
+        : ∀ {x y} (f : HGpd [ x , y ])
         → G₁ (F₁ f) ⋆ G₁ (α₀ y) ⋆ β₀ (F′₀ y)
           ≡ G₁ (α₀ x) ⋆ β₀ (F′₀ x) ⋆ G′₁ (F′₁ f)
       N-hom {x} {y} f =
@@ -95,7 +99,7 @@ module _ {F F′ G G′ : GpdEndo}
           G.F□ (α□ {x} {x} id) ▹ β₀ (F′₀ x)
           ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ id) ∙ β₀ (F′₀ x) ◃ G′₂ F′.F-id)
             ∙ β₀ (F′₀ x) ◃ G′.F-id)
-              ≡⟨ ∙l cong (G₁ (α₀ x) ◃_) (∙r N-hom-nat β.str F′.F-id) ⟩
+              ≡⟨ ∙l cong (G₁ (α₀ x) ◃_) (∙r N-hom-nat (β .fst) F′.F-id) ⟩
           G.F□ (α□ id) ▹ β₀ (F′₀ x)
           ∙ G₁ (α₀ x) ◃ ((G₂ F′.F-id ▹ β₀ (F′₀ x) ∙ β□ id)
             ∙ β₀ (F′₀ x) ◃ G′.F-id)
@@ -121,7 +125,7 @@ module _ {F F′ G G′ : GpdEndo}
           G.F□ (α□ (f ⋆ g)) ▹ β₀ (F′₀ z)
           ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ (f ⋆ g)) ∙ β₀ (F′₀ x) ◃ G′₂ (F′.F-seq f g))
             ∙ β₀ (F′₀ x) ◃ G′.F-seq (F′₁ f) (F′₁ g))
-              ≡⟨ ∙l cong (G₁ (α₀ x) ◃_) (∙r N-hom-nat β.str (F′.F-seq f g)) ⟩
+              ≡⟨ ∙l cong (G₁ (α₀ x) ◃_) (∙r N-hom-nat (β .fst) (F′.F-seq f g)) ⟩
           G.F□ (α□ (f ⋆ g)) ▹ β₀ (F′₀ z)
           ∙ G₁ (α₀ x) ◃ ((G₂ (F′.F-seq f g) ▹ β₀ (F′₀ z) ∙ β□ (F′₁ f ⋆ F′₁ g))
             ∙ β₀ (F′₀ x) ◃ G′.F-seq (F′₁ f) (F′₁ g))
@@ -167,5 +171,8 @@ module _ {F F′ G G′ : GpdEndo}
   opaque
     unfolding Goal.str
 
+    -- BEGIN VIBE
+    -- TODO: check vibe
     _⨾₁_ : GpdEndoTrans (F ⨾₀ G) (F′ ⨾₀ G′)
-    _⨾₁_ = foldET (Goal.str , Goal.strictGoal)
+    _⨾₁_ = Goal.str , GpdEndoTransConv.fromStrict Goal.strictGoal
+    -- END VIBE

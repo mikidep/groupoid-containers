@@ -24,29 +24,28 @@ open Not2C D
 open import Cubical.WildCat.Instances.WildFunctLU2C
 open IsLU2C
 
-private
-  open WildNatTrans using (N-ob)
+open WildNatTrans using (N-ob)
 
-  parts : LU2CΣ _ _
-  parts .fst = WildFunctWC C D
-  parts .snd .triangle α β = 
-    natTransSquareGpdHom D.isGpdHom path
-    where
-    open WildNatTrans α using () renaming (N-ob to α₀)
-    open WildNatTrans β using () renaming (N-ob to β₀)
-    open import Prelude.Square
-    path = congFunct N-ob _ _
-      ∙ funExtSquare λ x → D.triangle (α₀ x) (β₀ x)
-  parts .snd .pentagon α β γ δ = 
-    natTransSquareGpdHom D.isGpdHom path
-    where
-    open WildNatTrans α using () renaming (N-ob to α₀)
-    open WildNatTrans β using () renaming (N-ob to β₀)
-    open WildNatTrans γ using () renaming (N-ob to γ₀)
-    open WildNatTrans δ using () renaming (N-ob to δ₀)
-    path = congPentagon N-ob
-      (funExtPentagon λ x → D.pentagon (α₀ x) (β₀ x) (γ₀ x) (δ₀ x))
-  parts .snd .isGpdHom = isGroupoidWildNatTransGpdHom D.isGpdHom
-
+-- BEGIN VIBE
+-- TODO: check vibe
 WildFunctLU2C : LU2C _ _
-WildFunctLU2C = foldC parts
+WildFunctLU2C .fst = WildFunctWC C D
+WildFunctLU2C .snd .triangle α β =
+  natTransSquareGpdHom D.isGpdHom path
+  where
+  open WildNatTrans α using () renaming (N-ob to α₀)
+  open WildNatTrans β using () renaming (N-ob to β₀)
+  open import Prelude.Square
+  path = congFunct N-ob _ _
+    ∙ funExtSquare λ x → D.triangle (α₀ x) (β₀ x)
+WildFunctLU2C .snd .pentagon α β γ δ =
+  natTransSquareGpdHom D.isGpdHom path
+  where
+  open WildNatTrans α using () renaming (N-ob to α₀)
+  open WildNatTrans β using () renaming (N-ob to β₀)
+  open WildNatTrans γ using () renaming (N-ob to γ₀)
+  open WildNatTrans δ using () renaming (N-ob to δ₀)
+  path = congPentagon N-ob
+    (funExtPentagon λ x → D.pentagon (α₀ x) (β₀ x) (γ₀ x) (δ₀ x))
+WildFunctLU2C .snd .isGpdHom = isGroupoidWildNatTransGpdHom D.isGpdHom
+-- END VIBE

@@ -1,3 +1,8 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+open import Cubical.LU2C.Pseudofunctor using (Pseudofunctor)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 -- BEGIN VIBE
@@ -5,7 +10,6 @@ module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Object (ℓ : Level) 
 
 open import Cubical.Foundations.Function
 
-open import Cubical.WildCat.Base using (_[_,_])
 open import Cubical.WildCat.Functor
 open import Cubical.WildCat.Instances.Types using (TypeCat)
 import Cubical.WildCat.AsLU2C.Notation (TypeCat ℓ) as GroupoidMaps
@@ -50,14 +54,14 @@ module Object (F G H K : GpdEndo) where
     module R = GpdEndoTrans {F = source} {target} right
 
   opaque
-    unfolding compWild _⨾₁_ foldET
+    unfolding compWild _⨾₁_
       Assoc.⊗assoc Assoc.⊗assoc-ob
     -- TODO: check vibe
     component : L.N-ob ≡ R.N-ob
     component i X x =
       K.str .F-id {H.F₀ (G.F₀ (F.F₀ X))} i (GHK.str .F-id {F.F₀ X} i x)
 
-  private module Naturality {x y : hGpd} (f : HGpd[ x , y ]) where
+  private module Naturality {x y : hGpd} (f : HGpd [ x , y ]) where
     private
       Fx = F.F₀ x
       Fy = F.F₀ y
@@ -72,10 +76,10 @@ module Object (F G H K : GpdEndo) where
       sᵧ = GHK.str .F-hom {Fy} {Fy} id
       tₓ = K.str .F-hom {HGFx} {HGFx} id
       tᵧ = K.str .F-hom {HGFy} {HGFy} id
-      A = Carrier (K.F₀ HGFx)
-      B = Carrier (K.F₀ HGFy)
-      A′ = Carrier (GHK.F₀ Fx)
-      B′ = Carrier (GHK.F₀ Fy)
+      A = ⟨ K.F₀ HGFx ⟩
+      B = ⟨ K.F₀ HGFy ⟩
+      A′ = ⟨ GHK.F₀ Fx ⟩
+      B′ = ⟨ GHK.F₀ Fy ⟩
       p = GHK.F-seq Ff id
       q = GHK.F-seq id Ff
       r = K.F-seq HGFf id
@@ -83,7 +87,7 @@ module Object (F G H K : GpdEndo) where
       rr = refl {x = Kf} ∙ refl
 
     opaque
-      unfolding _⨾₀_ unfoldEF
+      unfolding _⨾₀_ Pseudofunctor.str
       -- TODO: check vibe
       algebra : Σ PathFrame Fill
       algebra =
@@ -95,7 +99,7 @@ module Object (F G H K : GpdEndo) where
             (λ i z → K.str .F-id {HGFy} i (GHK.str .F-id {Fy} i (Kf z)))
             (λ i z → Kf (K.str .F-id {HGFx} i (GHK.str .F-id {Fx} i z)))
           sq = cancel-mapped-ids
-            {A = Carrier (K.F₀ HGFx)} {B = Carrier (K.F₀ HGFy)}
+            {A = ⟨ K.F₀ HGFx ⟩} {B = ⟨ K.F₀ HGFy ⟩}
             {f = Kf} {a = sₓ} {a′ = tₓ} {b = sᵧ} {b′ = tᵧ}
             {p = (sym p ∙ refl ∙ q) ∙ refl} {q = (sym r ∙ refl ∙ s) ∙ refl}
             (GHK.str .F-id {Fx}) (GHK.str .F-id {Fy})
@@ -114,7 +118,7 @@ module Object (F G H K : GpdEndo) where
         last = R.N-hom {x} {y} f
 
     opaque
-      unfolding compWild _⨾₁_ foldET
+      unfolding compWild _⨾₁_
         Assoc.⊗assoc Assoc.⊗assoc-ob component algebra
       -- TODO: check vibe
       frameβ : algebra .fst ≡ actual

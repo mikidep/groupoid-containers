@@ -39,7 +39,7 @@ module _ (C : WildCat ℓC ℓC') (D : LU2C ℓD ℓD') where
   -- BEGIN VIBE
   -- TODO: check vibe
   WildFunctWC : WildCat _ _
-  WildFunctWC .W.ob = WildFunctor C (D.str)
+  WildFunctWC .W.ob = WildFunctor C (D .fst)
   WildFunctWC .W.Hom[_,_] F G = WildNatTrans _ _ F G
   WildFunctWC .W.id = idWildNatTrans
   WildFunctWC .W._⋆_ α β = compWildNatTrans _ _ _ α β

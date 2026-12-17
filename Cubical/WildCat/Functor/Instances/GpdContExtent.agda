@@ -1,14 +1,16 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Pseudofunctor using (module Pseudofunctor)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 
 open import Cubical.WildCat.Functor
-import Cubical.WildCat.FullSub as FullSub
 
 open import Cubical.Container.Base using (Container)
 open import Cubical.Container.GpdCont
 open import Cubical.Container.Constructions as CC
 open import Cubical.LU2C.GpdEndo.Base ℓ-zero
-open import Cubical.LU2C.Instances.Groupoids ℓ-zero using (Carrier; carrier-isGpd)
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 
@@ -29,49 +31,46 @@ private module ExtentComps where
     extent-isGpd : {F : Container} (g : IsGpdCont F) {X : Type}
       → isGroupoid X → isGroupoid (⟦ F ⟧₀ X)
     extent-isGpd g {X} = isGpd⟦-⟧₀ {X = X} g
-  -- END VIBE
 
   opaque
-    unfolding foldEF foldET foldGC FullSub.⟨_⟩
+    unfolding Pseudofunctor.str GpdCont.isGpdCont
 
-    ⟨_⟩ : GpdCont → Container
-    ⟨ F ⟩ = unfoldGC F .fst
-
+    -- TODO: check vibe
     ⟦_⟧ : GpdCont → GpdEndo
-    ⟦ F ⟧ = foldEF record where
+    ⟦ F ⟧ = record where
       private module F = GpdCont F
       open F using (S; P; isGpdS; isGpdP)
       fst = record where
         F-ob X = record where
-          fst = ⟦ ⟨ F ⟩ ⟧₀ (Carrier X)
-          snd = extent-isGpd F.isGpdCont (carrier-isGpd X)
-        F-hom = ⟦ ⟨ F ⟩ ⟧₁
+          fst = ⟦ F.str ⟧₀ (⟨ X ⟩)
+          snd = extent-isGpd F.isGpdCont (X .snd)
+        F-hom = ⟦ F.str ⟧₁
         F-id = refl
         F-seq f g = refl
-      snd = record where
+      snd = GpdEndoConv.fromStrict record where
         F-IdL f = refl
         F-IdR f = refl
         F-Assoc f g h = refl
 
+    -- TODO: check vibe
     Ext₁ : {F G : GpdCont} (α : F ⇒ G) → GpdEndoTrans ⟦ F ⟧ ⟦ G ⟧
-    Ext₁ {F} {G} α = foldET pack
-      where
+    Ext₁ {F} {G} α = record where
       open _⇒_ α
-      open WildNatTrans
-      pack : Σ _ (IsGpdEndoTrans {F = ⟦ F ⟧} {G = ⟦ G ⟧})
-      pack .fst .N-ob X = CC.Extent.Ext₁ α (Carrier X)
-      pack .fst .N-hom f = refl
-      pack .snd = record where
+      fst = record where
+        N-ob X = CC.Extent.Ext₁ α (⟨ X ⟩)
+        N-hom f = refl
+      snd = GpdEndoTransConv.fromStrict {F = ⟦ F ⟧} {G = ⟦ G ⟧} record where
         N-hom-id {x} = sym (lUnit _)
-        N-hom-seq f g = ∙l lUnit _ 
+        N-hom-seq f g = ∙l lUnit _
+    -- END VIBE
 
     private module M = CC.Morphisms
 
     -- Give both transformations before refl: their projections agree, but
     -- Agda cannot infer the transformations by identifying those projections.
-    F-id : {F : GpdCont} → Ext₁ (M.id {unfoldGC F .fst}) ≡ idGpdEndoTrans ⟦ F ⟧
+    F-id : {F : GpdCont} → Ext₁ (M.id {GpdCont.str F}) ≡ idGpdEndoTrans ⟦ F ⟧
     F-id {F} = PseudonatTrans≡
-      {α = Ext₁ (M.id {unfoldGC F .fst})} {β = idGpdEndoTrans ⟦ F ⟧}
+      {α = Ext₁ (M.id {GpdCont.str F})} {β = idGpdEndoTrans ⟦ F ⟧}
       refl λ _ → refl
 
     F-seq : {F G H : GpdCont} (α : F ⇒ G) (β : G ⇒ H)

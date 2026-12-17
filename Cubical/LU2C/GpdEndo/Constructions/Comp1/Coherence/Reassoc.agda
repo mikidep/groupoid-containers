@@ -6,15 +6,15 @@ open import Prelude.Reassoc
 
 module Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence.Reassoc (ℓ : Level) where
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Base hiding (_[_,_])
+open import Cubical.WildCat.Base using (WildCat)
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.AsLU2C.Instances
   renaming (_⋆_ to infixr 15 _⋆_)
 
-open NotHGpd
+open Not2C HGpd
 
 -- Post-whiskering preserves the identity and composition coherence of α.
 module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
@@ -29,7 +29,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
   open α using () renaming (N-ob to α₀; N-hom to α□)
 
   module Seq {x y z : hGpd}
-    (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) where
+    (f : HGpd [ x , y ]) (g : HGpd [ y , z ]) where
     -- TODO: check vibe
     reass₂ = reassoc source target refl
       where

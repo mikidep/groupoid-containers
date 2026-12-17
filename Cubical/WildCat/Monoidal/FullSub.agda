@@ -37,7 +37,8 @@ module _ (P : ℙ {ℓ = ℓ''} C₀) (isMonP : isMonPred P) where
   -- BEGIN VIBE
   opaque
     unfolding Cubical.WildCat.FullSub.⟨_⟩
-    isMonFullSub : IsMonoidalWildCat (FullSubWildCat C.str P)
+    -- TODO: check vibe
+    isMonFullSub : IsMonoidalWildCat (FullSubWildCat (C .fst) P)
     isMonFullSub = record where
       mStr = record where
         _⊗_ = record where
@@ -76,9 +77,9 @@ module _ (P : ℙ {ℓ = ℓ''} C₀) (isMonP : isMonPred P) where
       ⊗pentagon = makeNatTransPath
         (λ { i ((x , _) , (y , _) , (z , _) , (w , _)) → C.⊗pentagon i .N-ob (x , y , z , w) })
         λ f i → C.⊗pentagon i .N-hom f
-  -- END VIBE
 
   MonFullSub : MonoidalWildCat _ _
-  MonFullSub = foldMC record where
-    fst = FullSubWildCat C.str P
+  MonFullSub = record where
+    fst = FullSubWildCat (C .fst) P
+    -- END VIBE
     snd = isMonFullSub

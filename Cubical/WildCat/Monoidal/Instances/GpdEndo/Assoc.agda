@@ -1,10 +1,16 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Pseudofunctor using (module Pseudofunctor)
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 open import Cubical.Functions.FunExtEquiv
 
-open import Cubical.WildCat.Base
+-- BEGIN VIBE
+open import Cubical.WildCat.Base hiding (_[_,_])
+-- END VIBE
 open import Cubical.WildCat.Functor hiding (_$_)
 open import Cubical.WildCat.NaturalTransformation.Base
 
@@ -14,7 +20,7 @@ module Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc
 
 open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ using (compWild)
 
-open import Cubical.LU2C.Base hiding (_[_,_])
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.Instances.GpdEndo ℓ
@@ -28,28 +34,23 @@ open import Reflection.Reassoc
 open import Prelude.ExtraGpdLaws
 open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc.Pasting ℓ
   using (module Pasting; map-comparison; whisker-pasting)
+open NotWC (TypeCat ℓ)
 -- END VIBE
-
-open NotHGpd
 open NotWC GpdEndoWildCat
 
 -- BEGIN VIBE
 module _ (F G H : GpdEndo) where
   opaque
-    unfolding _⨾₀_ foldET
+    unfolding _⨾₀_ Pseudofunctor.str
     -- TODO: check vibe
     ⊗assoc-ob : GpdEndoTrans (F ⨾₀ (G ⨾₀ H)) ((F ⨾₀ G) ⨾₀ H)
-    ⊗assoc-ob = foldET parts
-      where
-      -- TODO: check vibe
-      parts : GpdEndoTransΣ (F ⨾₀ (G ⨾₀ H)) ((F ⨾₀ G) ⨾₀ H)
-      parts = record where
-        fst = record where
-          N-ob _ = idfun _
-          N-hom _ = refl
-        snd = record where
-          N-hom-id {x} = reassoc!
-          N-hom-seq f g = reassoc!
+    ⊗assoc-ob = record where
+      fst = record where
+        N-ob _ = idfun _
+        N-hom _ = refl
+      snd = GpdEndoTransConv.fromStrict {F = (F ⨾₀ (G ⨾₀ H))} {G = ((F ⨾₀ G) ⨾₀ H)} record where
+        N-hom-id {x} = reassoc!
+        N-hom-seq f g = reassoc!
 
 private asc₀ = ⊗assoc-ob
 -- END VIBE
@@ -92,7 +93,7 @@ module _ {F G H F′ G′ H′ : GpdEndo}
   -- At x, sym (H.F-seq _ _) compares the two ways of applying H to
   -- G₁ (α₀ x) ⋆ β₀ (F′₀ x); both are post-whiskered by γ₀ (G′₀ (F′₀ x)).
   opaque
-    unfolding _⨾₁_ ⊗assoc-ob foldET
+    unfolding _⨾₁_ ⊗assoc-ob
     -- TODO: check vibe
     ⊗assoc-hom : (α ⨾₁ (β ⨾₁ γ)) ⋆ asc₀ F′ G′ H′
       ≡ asc₀ F G H ⋆ ((α ⨾₁ β) ⨾₁ γ)
@@ -106,7 +107,7 @@ module _ {F G H F′ G′ H′ : GpdEndo}
       component : ∀ x → source.N-ob x ≡ target.N-ob x
       component x = sym (H.F-seq (G₁ (α₀ x)) (β₀ (F′₀ x))) ▹ γ₀ (G′₀ (F′₀ x))
 
-      module _ {x y : hGpd} (f : HGpd[ x , y ]) where
+      module _ {x y : hGpd} (f : HGpd [ x , y ]) where
         private
           module Paste = Pasting H
             {a₀ = G₀ (F₀ x)} {b₀ = G₀ (F′₀ x)} {c₀ = G′₀ (F′₀ x)}
@@ -184,25 +185,19 @@ module _ {F G H F′ G′ H′ : GpdEndo}
                 ≡⟨ ∙r sym source-normalize ⟩
             (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
                 ∎
-  -- END VIBE
 
--- BEGIN VIBE
 module _ (F G H : GpdEndo) where
   opaque
-    unfolding ⊗assoc-ob foldET
+    unfolding ⊗assoc-ob
     -- TODO: check vibe
     ⊗assoc-inv : GpdEndoTrans ((F ⨾₀ G) ⨾₀ H) (F ⨾₀ (G ⨾₀ H))
-    ⊗assoc-inv = foldET parts
-      where
-      -- TODO: check vibe
-      parts : GpdEndoTransΣ ((F ⨾₀ G) ⨾₀ H) (F ⨾₀ (G ⨾₀ H))
-      parts = record where
-        fst = record where
-          N-ob _ = idfun _
-          N-hom _ = refl
-        snd = record where
-          N-hom-id {x} = reassoc!
-          N-hom-seq f g = reassoc!
+    ⊗assoc-inv = record where
+      fst = record where
+        N-ob _ = idfun _
+        N-hom _ = refl
+      snd = GpdEndoTransConv.fromStrict {F = ((F ⨾₀ G) ⨾₀ H)} {G = (F ⨾₀ (G ⨾₀ H))} record where
+        N-hom-id {x} = reassoc!
+        N-hom-seq f g = reassoc!
 
     -- TODO: check vibe
     ⊗assoc-isIs : wildIsIso {C = GpdEndoWildCat}
@@ -217,9 +212,6 @@ module _ (F G H : GpdEndo) where
         {α = compGpdEndoTrans (asc₀ F G H) ⊗assoc-inv}
         {β = idGpdEndoTrans (F ⨾₀ (G ⨾₀ H))}
         refl λ _ → sym (lUnit refl)
--- END VIBE
-
--- BEGIN VIBE
 opaque
   unfolding compWild
   -- TODO: check vibe

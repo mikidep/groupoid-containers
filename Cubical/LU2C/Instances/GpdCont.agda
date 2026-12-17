@@ -17,7 +17,7 @@ open import Cubical.Foundations.GroupoidLaws
 private opaque
   unfolding FullSub.⟨_⟩
   -- TODO: check vibe
-  hom-isGpd : {x y : GpdContΣ} → isGroupoid
+  hom-isGpd : {x y : GpdCont} → isGroupoid
     (WildCat.Hom[_,_] (FullSub.FullSubWildCat ContainerWildCat IsGpdCont) x y)
   hom-isGpd {x = F , gF} {y = G , gG} = isGpd⇒ gF gG
 -- END VIBE

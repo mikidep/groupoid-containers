@@ -8,6 +8,7 @@
 ## Workspace usage
 
 - Use temp directory in /tmp/codex-work when experimenting and testing instead of stopping and asking for permission for intermediate steps
+- Include flake.nix in the sandboxes so I can drop into them with a coherent dev env
 - Keep updates to the main workspace atomic
 
 ## Writing proofs

@@ -18,7 +18,7 @@ open import Cubical.WildCat.Monoidal.Instances.Container
 module Cubical.WildCat.Monoidal.Instances.GpdCont where
 
 opaque
-  unfolding foldMC isMonFullSub
+  unfolding MonoidalWildCat.isMon isMonFullSub
   isMonoidalGpdCont : IsMonoidalWildCat GpdContWildCat
   isMonoidalGpdCont = isMonFullSub 
     ContainerMonCat 
@@ -28,6 +28,4 @@ opaque
       P⊗ = isGpd⨾
 
 GpdContMonCat : MonoidalWildCat _ _
-GpdContMonCat = foldMC 
-  ( GpdContWildCat
-  , isMonoidalGpdCont )
+GpdContMonCat = GpdContWildCat , isMonoidalGpdCont

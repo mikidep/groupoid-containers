@@ -92,4 +92,4 @@ isMonoidalContainer = record where
         refl refl
 
 ContainerMonCat : MonoidalWildCat _ _
-ContainerMonCat = foldMC (ContainerWildCat , isMonoidalContainer)
+ContainerMonCat = ContainerWildCat , isMonoidalContainer

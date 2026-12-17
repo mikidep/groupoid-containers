@@ -1,12 +1,17 @@
+-- BEGIN VIBE
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.WildCat.Functor using (WildFunctor; WildNatTrans)
 open import Cubical.WildCat.NaturalTransformation.Base using (makeNatTransPath)
 
-open import Cubical.LU2C.Base hiding (_[_,_])
+-- BEGIN VIBE
+open import Cubical.LU2C.Base
 open import Cubical.LU2C.Pseudofunctor
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Base
-open import Cubical.WildCat.Base
+open import Cubical.WildCat.Base hiding (_[_,_])
+-- END VIBE
 
 
 open import Cubical.LU2C.Pseudofunctor.NatTrans.Path
@@ -21,8 +26,8 @@ open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
 open import Cubical.WildCat.AsLU2C.Instances
-open NotHGpd
 -- BEGIN VIBE
+open NotWC (TypeCat ℓ)
 -- TODO: check vibe
 assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type ℓ}
   {top : a₀ → a₁} {middle₁ : b₀ → b₁} {middle₂ : c₀ → c₁} {bottom : d₀ → d₁}
@@ -38,7 +43,6 @@ assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type ℓ}
 assoc-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = reassoc!
 
 opaque
-  unfolding foldET
   -- TODO: check vibe
   gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G)
     → compGpdEndoTrans (idGpdEndoTrans F) α ≡ α
@@ -79,7 +83,7 @@ module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
     rhs = compGpdEndoTrans α (compGpdEndoTrans β γ)
 
     -- TODO: check vibe
-    hom : {x y : hGpd} (f : HGpd[ x , y ])
+    hom : {x y : hGpd} (f : HGpd [ x , y ])
       → (α□ f ▹ β₀ y ∙ α₀ x ◃ β□  f) ▹ γ₀ y
         ∙ (α₀ x ⋆ β₀ x) ◃ γ□ f
       ≡ α□ f ▹ (β₀ y ⋆ γ₀ y)
@@ -93,10 +97,9 @@ module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
       (α□ f) (β□ f) (γ□ f))
 
   opaque
-    unfolding unfoldET foldET unfoldT
     -- TODO: check vibe
     gpdEndo-associative-raw :
-      GpdEndoTrans.str lhs ≡ GpdEndoTrans.str rhs
+      fst lhs ≡ fst rhs
     gpdEndo-associative-raw =
       makeNatTransPath refl hom
 

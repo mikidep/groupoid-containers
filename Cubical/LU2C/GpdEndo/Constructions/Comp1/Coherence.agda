@@ -1,22 +1,28 @@
+-- BEGIN VIBE
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 open import Prelude.ExtraGpdLaws
--- BEGIN VIBE
 open import Reflection.Reassoc
 import Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence.Reassoc as Reassoc
 -- END VIBE
 
 module Cubical.LU2C.GpdEndo.Constructions.Comp1.Coherence (ℓ : Level) where
 
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
-open import Cubical.LU2C.Base hiding (_[_,_])
+-- BEGIN VIBE
+open import Cubical.WildCat.Base using (WildCat)
+open import Cubical.LU2C.Base
+-- END VIBE
 open import Cubical.LU2C.GpdEndo.Base ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 open import Cubical.WildCat.AsLU2C.Instances
   renaming (_⋆_ to infixr 15 _⋆_)
 
-open NotHGpd
+-- BEGIN VIBE
+open NotWC (TypeCat ℓ)
+-- END VIBE
 
 -- Post-whiskering preserves the identity and composition coherence of α.
 module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
@@ -33,7 +39,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
   -- BEGIN VIBE
   -- TODO: check vibe
   map-id : ∀ {x}
-    → G.F□ (α□ (id {x = Carrier x}))
+    → G.F□ (α□ (id {x = ⟨ x ⟩}))
       ∙ G₁ (α₀ x) ◃ (G₂ F′.F-id ∙ G.F-id)
       ≡ (G₂ F.F-id ∙ G.F-id) ▹ G₁ (α₀ x)
   map-id {x} =
@@ -68,7 +74,7 @@ module _ {F F′ : GpdEndo} (α : GpdEndoTrans F F′) (G : GpdEndo) where
     ∎
 
   -- TODO: check vibe
-  map-seq : ∀ {x y z} (f : HGpd[ x , y ]) (g : HGpd[ y , z ])
+  map-seq : ∀ {x y z} (f : HGpd [ x , y ]) (g : HGpd [ y , z ])
     → G.F□ (α□ (f ⋆ g))
       ∙ G₁ (α₀ x) ◃ (G₂ (F′.F-seq f g) ∙ G.F-seq (F′₁ f) (F′₁ g))
       ≡ (G₂ (F.F-seq f g) ∙ G.F-seq (F₁ f) (F₁ g)) ▹ G₁ (α₀ z)

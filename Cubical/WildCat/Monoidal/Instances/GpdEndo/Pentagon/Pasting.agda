@@ -1,3 +1,8 @@
+-- BEGIN VIBE
+open import Cubical.LU2C.Base using (_[_,_]; module Not2C)
+open import Cubical.WildCat.Instances.Types using (TypeCat)
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 
 -- BEGIN VIBE
@@ -5,7 +10,7 @@ module Cubical.WildCat.Monoidal.Instances.GpdEndo.Pentagon.Pasting (ℓ : Level)
 
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
-open import Cubical.WildCat.Base using (WildCat; _[_,_])
+open import Cubical.WildCat.Base using (WildCat)
 open import Cubical.WildCat.Functor using (module WildFunctor)
 open WildFunctor
 open import Cubical.WildCat.AsLU2C.Instances
@@ -17,9 +22,8 @@ open import Cubical.WildCat.Monoidal.Instances.GpdEndo.Coherence ℓ public
 -- END VIBE
 open import Reflection.Reassoc
 
-open NotHGpd
-
 -- BEGIN VIBE
+open NotWC (TypeCat ℓ)
 opaque
   -- TODO: check vibe
   tensor-unit-square : {A B C : Type ℓ}
@@ -110,8 +114,8 @@ module _ (K : GpdEndo) where
 
   -- TODO: check vibe
   pentagon-core : {x y z w : hGpd}
-    (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) (h : HGpd[ z , w ])
-    {m : HGpd[ x , z ]} (p : m ≡ f ⋆ g) →
+    (f : HGpd [ x , y ]) (g : HGpd [ y , z ]) (h : HGpd [ z , w ])
+    {m : HGpd [ x , z ]} (p : m ≡ f ⋆ g) →
     K₁ f ◃ sym (K.F-seq g h)
       ∙ sym (K.F-seq f (g ⋆ h)) ∙ K₂ (sym p ▹ h)
     ≡ sym (K₂ p ∙ K.F-seq f g) ▹ K₁ h ∙ sym (K.F-seq m h)
@@ -144,9 +148,9 @@ module _ (K : GpdEndo) where
 
   -- TODO: check vibe
   pentagon-core-whiskered : {x y z w : hGpd}
-    (f : HGpd[ x , y ]) (g : HGpd[ y , z ]) (h : HGpd[ z , w ])
-    {m : HGpd[ x , z ]} (p : m ≡ f ⋆ g)
-    {B : Type ℓ} (k : (Carrier (K.F₀ w)) → B) →
+    (f : HGpd [ x , y ]) (g : HGpd [ y , z ]) (h : HGpd [ z , w ])
+    {m : HGpd [ x , z ]} (p : m ≡ f ⋆ g)
+    {B : Type ℓ} (k : (⟨ K.F₀ w ⟩) → B) →
     K₁ f ◃ sym (K.F-seq g h) ▹ k
       ∙ sym (K.F-seq f (g ⋆ h)) ▹ k ∙ K₂ (sym p ▹ h) ▹ k
     ≡ refl ∙ sym (K₂ p ∙ K.F-seq f g) ▹ (K₁ h ⋆ k)
@@ -203,7 +207,7 @@ module _ (J : GpdEndo) where
   private module J = GpdEndo J
 
   -- TODO: check vibe
-  mapped-id : {x y : hGpd} (f : HGpd[ x , y ]) →
+  mapped-id : {x y : hGpd} (f : HGpd [ x , y ]) →
     Square ((sym (J.str .F-seq {x} {y} {y} f id) ∙ refl ∙ J.str .F-seq {x} {x} {y} id f) ∙ refl)
       (refl {x = J.str .F-hom {x} {y} f})
       (J.str .F-hom {x} {y} f ◃ J.str .F-id {y}) (J.str .F-id {x} ▹ J.str .F-hom {x} {y} f)

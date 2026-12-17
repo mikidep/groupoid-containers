@@ -1,3 +1,6 @@
+-- BEGIN VIBE
+open import Cubical.WildCat.FullSub using (⟨_⟩)
+-- END VIBE
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
@@ -35,7 +38,9 @@ private module GC where
 open import Cubical.WildCat.Functor.Instances.GpdEndoComp
   using (compWild)
 opaque
-  unfolding 
+  -- BEGIN VIBE
+  unfolding
+  -- END VIBE
     Extent 
     EC.Id
     isMonoidalGpdCont
@@ -47,32 +52,27 @@ opaque
   open import Prelude.ExtraGpdLaws
   open import Reflection.Reassoc
   open import Cubical.LU2C.Instances.Groupoids ℓ-zero
-  open NotHGpd
 
-  mStrΣ : Σ _ (MonoidalFunctorStr 
-    GpdContMC.mStr 
-    GpdEndoMC.mStr) 
-  mStrΣ .fst = Extent
-  mStrΣ .snd = record where
-    F-𝟙 = foldET {F = EC.Id} {G = ⟦ GpdContMC.𝟙 ⟧} record where
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  mStr : MonoidalFunctorStr GpdContMC.mStr GpdEndoMC.mStr Extent
+  mStr = record where
+    F-𝟙 = record where
       fst = record where
         N-ob _ x = tt , λ _ → x
         N-hom f = refl
-      snd = record where
+      snd = GpdEndoTransConv.fromStrict {F = EC.Id} {G = ⟦ GpdContMC.𝟙 ⟧} record where
         N-hom-id = sym (lUnit _)
         N-hom-seq _ _ = lUnit _
     F-⊗ = record where
-      N-ob (F , G) = foldET {F = ⟦ F ⟧ EC.⨾₀ ⟦ G ⟧} {G = ⟦ F GC.⨾₀ G ⟧}
-        record where
+      N-ob (F , G) = record where
         module F = GpdCont F
         module G = GpdCont G
-        -- BEGIN VIBE
         -- Flatten a G-shape of F-shapes; its positions are pairs (p , q).
         fst = record where
-          N-ob X = Tensor.flatten F.str G.str (Carrier X)
+          N-ob X = Tensor.flatten F.str G.str (⟨ X ⟩)
           N-hom f = refl
-        -- END VIBE
-        snd = record where
+        snd = GpdEndoTransConv.fromStrict {F = ⟦ F ⟧ EC.⨾₀ ⟦ G ⟧} {G = ⟦ F GC.⨾₀ G ⟧} record where
           N-hom-id = reassoc!
           N-hom-seq _ _ = reassoc!
       N-hom {x} {y} (α , β) = PseudonatTrans≡ 
@@ -84,9 +84,8 @@ opaque
         {β = GpdEndoMC._⋆_ (N-ob x)
           (Extent.F-hom (GC._⨾_.F-hom {x} {y} (α , β)))}
         (funExt λ X → refl) 
-        -- BEGIN VIBE
         λ {X} {Y} f → Tensor.tensor-natural
           (GpdCont.str (x .fst)) (GpdCont.str (x .snd))
           (GpdCont.str (y .fst)) (GpdCont.str (y .snd))
-          α β {Carrier X} {Carrier Y} f
-        -- END VIBE
+          α β {⟨ X ⟩} {⟨ Y ⟩} f
+  -- END VIBE

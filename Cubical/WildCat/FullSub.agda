@@ -13,14 +13,14 @@ open WildCat using (ob)
 ℙ : {ℓ : Level} → Type ℓC → Type (ℓ-max ℓC (ℓ-suc ℓ))
 ℙ {ℓ} X = X → Type ℓ
 
+opaque
+  -- TODO: check vibe
+  ⟨_⟩ : {ℓ ℓ' : Level} {A : Type ℓ} {B : A → Type ℓ'} → Σ A B → A
+  ⟨_⟩ = fst
+
 -- BEGIN VIBE
 module _ (C : WildCat ℓC ℓC') where
   private module C = WildCat C
-  opaque
-    -- TODO: check vibe
-    ⟨_⟩ : {ℓ : Level} {P : ℙ {ℓ = ℓ} C.ob} → Σ _ P → C.ob
-    ⟨_⟩ = fst
-
   -- TODO: check vibe
   FullSubWildCat : {ℓ : Level} (P : ℙ {ℓ = ℓ} C.ob) → WildCat (ℓ-max ℓC ℓ) ℓC'
   FullSubWildCat P = record where

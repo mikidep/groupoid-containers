@@ -21,6 +21,6 @@ module _
   where
 
   PropRestricts : LU2C _ _
-  PropRestricts = foldC record where
+  PropRestricts = record where
     fst = FullSubWildCat WC P
     snd = restricts
