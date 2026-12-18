@@ -35,12 +35,10 @@ private module GC where
   module _⨾_ = WildFunctor _⨾_
   _⨾₀_ = curry _⨾_.F-ob
 
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp
-  using (compWild)
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp using (compWild)
+
 opaque
-  -- BEGIN VIBE
   unfolding
-  -- END VIBE
     Extent 
     EC.Id
     isMonoidalGpdCont

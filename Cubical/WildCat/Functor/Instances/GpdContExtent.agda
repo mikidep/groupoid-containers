@@ -25,13 +25,6 @@ open CC.Extent hiding (Ext₁)
 module Cubical.WildCat.Functor.Instances.GpdContExtent where
 
 private module ExtentComps where
-  -- BEGIN VIBE
-  private opaque
-    -- TODO: check vibe
-    extent-isGpd : {F : Container} (g : IsGpdCont F) {X : Type}
-      → isGroupoid X → isGroupoid (⟦ F ⟧₀ X)
-    extent-isGpd g {X} = isGpd⟦-⟧₀ {X = X} g
-
   opaque
     unfolding Pseudofunctor.str GpdCont.isGpdCont
 
@@ -43,7 +36,7 @@ private module ExtentComps where
       fst = record where
         F-ob X = record where
           fst = ⟦ F.str ⟧₀ (⟨ X ⟩)
-          snd = extent-isGpd F.isGpdCont (X .snd)
+          snd = isGpd⟦-⟧₀ F.isGpdCont (X .snd)
         F-hom = ⟦ F.str ⟧₁
         F-id = refl
         F-seq f g = refl
@@ -59,7 +52,8 @@ private module ExtentComps where
       fst = record where
         N-ob X = CC.Extent.Ext₁ α (⟨ X ⟩)
         N-hom f = refl
-      snd = GpdEndoTransConv.fromStrict {F = ⟦ F ⟧} {G = ⟦ G ⟧} record where
+      snd = GpdEndoTransConv.fromStrict 
+        {F = ⟦ F ⟧} {G = ⟦ G ⟧} record where
         N-hom-id {x} = sym (lUnit _)
         N-hom-seq f g = ∙l lUnit _
     -- END VIBE
@@ -79,10 +73,7 @@ private module ExtentComps where
       {α = Ext₁ (α M.⋆ β)} {β = compGpdEndoTrans (Ext₁ α) (Ext₁ β)}
       refl λ _ → lUnit refl
     
-opaque
-  unfolding ExtentComps.⟦_⟧
-
-  Extent : WildFunctor GpdContWildCat GpdEndoWildCat
-  Extent = record where
-    open ExtentComps using (F-id; F-seq)
-      renaming (⟦_⟧ to F-ob; Ext₁ to F-hom)
+Extent : WildFunctor GpdContWildCat GpdEndoWildCat
+Extent = record where
+  open ExtentComps using (F-id; F-seq)
+    renaming (⟦_⟧ to F-ob; Ext₁ to F-hom)

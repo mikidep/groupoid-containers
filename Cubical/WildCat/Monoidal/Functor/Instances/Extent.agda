@@ -45,7 +45,7 @@ open import Cubical.WildCat.Functor.Instances.GpdEndoComp
   using (compWild)
 opaque
   unfolding 
-    isMonoidalGpdCont
+    -- isMonoidalGpdCont
     -- WFE.Extent 
     -- EC.Id
     -- compWild
@@ -64,13 +64,15 @@ opaque
   -- BEGIN VIBE
   Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.mStr = mStr
   -- END VIBE
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = makeNatTransPath 
-    -- TODO: does Yoneda apply somehow?
-    (funExt λ F → PseudonatTrans≡ 
-      (funExt₂ λ X x → {!  !}) 
+  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = goal where
+    goal : ? 
+    goal = makeNatTransPath 
+      -- TODO: does Yoneda apply somehow?
+      (funExt λ F → PseudonatTrans≡ 
+        (funExt₂ λ X x → {!  !}) 
+        {! !}
+        ) 
       {! !}
-      ) 
-    {! !}
   Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗rUnit = {! !}
   Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗assoc = {! !}
   Extent .snd .IsStrongMonoidal.isIsoF-𝟙 = {! !}

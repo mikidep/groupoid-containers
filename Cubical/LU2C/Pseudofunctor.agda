@@ -61,6 +61,6 @@ module Pseudofunctor {C : LU2C ℓC ℓC'} {D : LU2C ℓD ℓD'}
     -- TODO: check vibe
     isPseudofunctor : IsPseudofunctor str
     isPseudofunctor = F .snd
-  open NotF str public
-  open IsPseudofunctor isPseudofunctor public
+  open NotF (F .fst) public
+  open IsPseudofunctor (F .snd) public
 -- END VIBE

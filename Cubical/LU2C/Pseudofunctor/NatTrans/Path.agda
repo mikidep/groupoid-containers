@@ -42,8 +42,9 @@ module _
   private module D = LU2C D
   open Not2C D
 
-  open Pseudofunctor F using (F₀; F₁; F₂)
-  open Pseudofunctor G using () renaming 
+  import Cubical.WildCat.AsLU2C.Functor.Notation as NotF
+  open NotF (Pseudofunctor.str F) using (F₀; F₁; F₂)
+  open NotF (Pseudofunctor.str G) using () renaming 
     ( F₀ to G₀
     ; F₁ to G₁
     ; F₂ to G₂

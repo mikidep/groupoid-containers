@@ -90,7 +90,8 @@ module GpdEndoConv {F : WildFunctor (HGpd .fst) (HGpd .fst)} where
 -- TODO: check vibe
 module GpdEndo (F : GpdEndo) where
   open GpdEndoConv
-  open Pseudofunctor F hiding (F-IdL; F-IdR; F-Assoc) public
+  open Pseudofunctor F using (str; isPseudofunctor) public
+  open NotF str public
   open import Cubical.WildCat.AsLU2C.Functor.Properties {F = str} public
   open IsPseudoGpdEndo (toStrict isPseudofunctor) public
 -- END VIBE
