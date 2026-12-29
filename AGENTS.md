@@ -8,8 +8,31 @@
 ## Workspace usage
 
 - Use temp directory in /tmp/codex-work when experimenting and testing instead of stopping and asking for permission for intermediate steps
+- Do not edit the workspace unless I instruct you to do so. If I ask a question, or to figure out some information, that is not an automatic permission to implement a fix. You may always experiment in sandboxes.
 - Include flake.nix in the sandboxes so I can drop into them with a coherent dev env
 - Keep updates to the main workspace atomic
+
+## Style and readability
+
+- Readable types, readable terms, especially when I ask you to figure out obtuse goal types or equation endpoints. Don't make me go "well, duh", but also do not give me a normalised mess down to cubical primitives.
+- We are not programming, we are constructing proofs. Seek elegance and readability unless it obviously affects performance.
+- Use my module helpers to bring in scope things with appropriate names, that can be used to write readable goals and proof terms.
+- E.g. take the following LLM generated code.
+  ```agda
+  open GpdEndoTrans (compWild .F-hom (F-𝟙 , idGpdEndoTrans ⟦ F ⟧))
+        using () renaming (N-ob to α₀; N-hom to α□)
+  ```
+  In order to understand what α₀ is on usage site, I have to:
+    - figure out that α is not a name for a freely given nat. trans.
+      and is instead a shorthand for a construction;
+    - go back to this line, and recall what compWild implements and 
+      what its action on arrows (in what category??) is.
+  Instead, I would write:
+  ```agda
+  F-𝟙▹⟦F⟧ = F-𝟙 EC.⨾₁ idGpdEndoTrans ⟦ F ⟧
+  open GpdEndoTrans F-𝟙▹⟦F⟧
+      using () renaming (N-ob to F-𝟙▹⟦F⟧₀; N-hom to F-𝟙▹⟦F⟧□)
+  ```
 
 ## Writing proofs
 

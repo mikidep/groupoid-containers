@@ -24,6 +24,7 @@ open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.Path
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.WildCat.AsLU2C.Instances
+
 -- BEGIN VIBE
 open NotWC (TypeCat ℓ-zero)
 -- END VIBE
@@ -47,11 +48,7 @@ open Pseudofunctor Extent using () renaming
 
 
 opaque
-  -- BEGIN VIBE
-  unfolding LU2C.str GpdCont.isGpdCont
-  -- END VIBE
-    Extent
-    PseudonatTrans≡
+  unfolding LU2C.str GpdCont.isGpdCont Extent
 
   ⟦F⟧ ⟦G⟧ : GpdEndo
   ⟦F⟧ = ⟦ F ⟧
@@ -74,13 +71,13 @@ opaque
     where
     open GpdEndoTrans α using () renaming
       (N-ob to α₀)
-    米→ :
+    よ→ :
       (A : hGpd)
       → (∀ (X : hGpd) → (HGpd [ A , X ]) → ⟨ ⟦G⟧₀ X ⟩)
       → ⟨ ⟦G⟧₀ A ⟩
-    米→ A nat = nat A (idfun _)
+    よ→ A nat = nat A (idfun _)
     goal : ∀ (s : S) → Σ S′ (λ σs → P′ σs → P s)
-    goal s = 米→ 
+    goal s = よ→ 
       (P s , F.isGpdP) λ X Ps→X → α₀ X (s , Ps→X)
       -- TODO: look into this
 

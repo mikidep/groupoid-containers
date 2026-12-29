@@ -11,8 +11,13 @@
   Supplied proofs use Prelude.Reassoc's normal forms: right-associated paths
   with a final refl. See Reflection.ReassocTests for regression examples.
 
-  Shared subterms remain opaque on the first attempt. Only if necessary do we
-  unfold and distribute them; normalising the goal's type is the last resort.
+  -- BEGIN VIBE
+  Shared paths remain opaque on the first attempt. For equalities between
+  projections of the same name, try the typed normalised view first. This
+  avoids rechecking the enclosing records at each whiskering. The normalised
+  view also recognises inline symmetry; explicit witnesses retain their
+  original normal forms.
+  -- END VIBE
 -}
 module Reflection.Reassoc where
 
@@ -65,6 +70,10 @@ private
   -- Rechecking a reflected goal with reduce creates many redundant metas.
   -- inferType already gives its elaborated _≡_ or PathP application.
   endpoints : R.Term → R.TC (R.Term × R.Term)
+  -- BEGIN VIBE
+  endpoints t@(R.def n (harg _ ∷ harg _ ∷ harg x ∷ harg _ ∷ harg z ∷ varg _ ∷ varg _ ∷ [])) =
+    if R.primQNameEquality n (quote _∙_) then R.returnTC (x , z) else R.inferType t >>= pathEnds
+  -- END VIBE
   endpoints t = R.inferType t >>= pathEnds
 
   -- Some goals hide their composites in record projections or pattern
@@ -157,17 +166,37 @@ private
   merge constant q = R.returnTC q
   merge p constant = R.returnTC p
   merge (varying p) (varying q) =
+    -- BEGIN VIBE
+    if sameSyntax p q then R.returnTC (varying p) else
+    -- END VIBE
     R.runSpeculative (R.noConstraints (R.unify p q) >> R.returnTC (varying p , false))
 
+  -- BEGIN VIBE
+  -- An inlined sym may be inside the whisker, e.g. λ i x → g (p (~ i) x).
+  -- Remember the orientation when abstracting over the interval argument.
+  -- TODO: check vibe
+  data Direction : Type where
+    forward backward unrelated : Direction
+
+  -- TODO: check vibe
+  direction : ℕ → R.Arg R.Term → Direction
+  direction d (varg (R.var n [])) = if sameNat d n then forward else unrelated
+  direction d (varg (R.def neg (varg (R.var n []) ∷ []))) =
+    if R.primQNameEquality neg (quote ~_) then
+      (if sameNat d n then backward else unrelated)
+    else unrelated
+  direction _ _ = unrelated
+
+  -- TODO: check vibe
   intervalArgs : ℕ → List (R.Arg R.Term)
-    → R.TC (List (R.Arg R.Term) × List (R.Arg R.Term))
+    → R.TC (List (R.Arg R.Term) × Bool × List (R.Arg R.Term))
   intervalArgs _ [] = cannotFactor
-  intervalArgs d (varg (R.var n []) ∷ args) with sameNat d n
-  ... | true = R.returnTC ([] , args)
-  ... | false = liftTC (λ { (before , after) → varg (v n) ∷ before , after })
+  intervalArgs d (a ∷ args) with direction d a
+  ... | forward = R.returnTC ([] , false , args)
+  ... | backward = R.returnTC ([] , true , args)
+  ... | unrelated = liftTC (λ { (before , rev , after) → a ∷ before , rev , after })
       (intervalArgs d args)
-  intervalArgs d (a ∷ args) =
-    liftTC (λ { (before , after) → a ∷ before , after }) (intervalArgs d args)
+  -- END VIBE
 
   -- INLINE cong/whiskering is often reflected as λ i → f (p i).
   -- Factor p out, reusing the interval binder as the argument of f. Tracking
@@ -210,8 +239,11 @@ private
     scanApp : ℕ → ℕ → (List (R.Arg R.Term) → R.Term) → List (R.Arg R.Term)
       → R.TC (Variation × R.Term)
     scanApp fuel d head args =
-      (intervalArgs d args >>= λ { (before , after) →
-        strengthen (suc d) 0 (head before) >>= λ p →
+      -- BEGIN VIBE
+      (intervalArgs d args >>= λ { (before , rev , after) →
+        strengthen (suc d) 0 (head before) >>= λ t →
+        let p = if rev then R.def (quote sym) (t v∷ []) else t in
+        -- END VIBE
         -- This is only a test: discard its temporary elaboration state.
         R.runSpeculative
           (R.noConstraints (endpoints p) >> R.returnTC (tt , false)) >>
@@ -244,8 +276,10 @@ private
 
   -- Reuse the already elaborated carriers of a mapped path. Leaving these
   -- as fresh implicit metas makes checking nested function paths expensive.
-  pathType : R.Term → R.TC (R.Term × R.Term)
-  pathType p = R.noConstraints (R.inferType p) >>= λ where
+  -- BEGIN VIBE
+  -- TODO: check vibe
+  inferCarrier : R.Term → R.TC (R.Term × R.Term)
+  inferCarrier p = R.noConstraints (R.inferType p) >>= λ where
     (R.def n (harg ℓ ∷ harg A ∷ _)) →
       if R.primQNameEquality n (quote _≡_) then R.returnTC (ℓ , A) else cannotFactor
     (R.def n (harg ℓ ∷ varg (R.lam _ (R.abs _ A)) ∷ _)) →
@@ -253,58 +287,95 @@ private
         liftTC (ℓ ,_) (strengthen 1 0 A) else cannotFactor
     _ → cannotFactor
 
+  -- TODO: check vibe
+  pathType : R.Term → R.TC (R.Term × R.Term)
+  pathType p@(R.def n (harg ℓ ∷ harg A ∷ _)) =
+    if R.primQNameEquality n (quote _∙_) then R.returnTC (ℓ , A) else inferCarrier p
+  pathType p = inferCarrier p
+  -- END VIBE
+
   hiddenArg : R.Term → R.Arg R.Term
   hiddenArg t = R.arg (R.arg-info R.hidden (R.modality R.relevant R.quantity-ω)) t
 
-  -- An inline lambda may not reveal its codomain without an expected type.
-  -- Its known domain still pins the binders when we check the congruence.
-  typedMapPath : R.Term → R.Term → R.Term → R.Term → R.TC R.Term
-  typedMapPath original f p p′ =
-    pathType p >>= λ { (ℓ , A) →
-    (pathType original <|> R.returnTC (R.unknown , R.unknown)) >>= λ { (ℓ′ , B) →
-    R.returnTC (R.def (quote congTerm)
-      (hiddenArg ℓ ∷ hiddenArg ℓ′ ∷ hiddenArg A ∷ hiddenArg B ∷ p′ v∷ f v∷ [])) } }
+  -- BEGIN VIBE
+  -- An enclosing composition knows the target carrier even when its
+  -- argument is a lambda. Delay inference until we need a congruence.
+  -- TODO: check vibe
+  Carrier = R.TC (R.Term × R.Term)
 
+  -- Supplying just the carriers is not enough for a tree of refl′ nodes:
+  -- none of those nodes determines the input to the reflected function.
+  -- TODO: check vibe
+  typedMapPath : Bool → Carrier → R.Term → R.Term → R.Term → R.TC R.Term
+  typedMapPath pin expected f p p′ =
+    pathType p >>= λ { (ℓ , A) →
+    (expected <|> R.returnTC (R.unknown , R.unknown)) >>= λ { (ℓ′ , B) →
+    (if pin then (endpoints p >>= λ { (x , y) → R.returnTC (hiddenArg x ∷ hiddenArg y ∷ []) })
+     else R.returnTC []) >>= λ indices →
+    R.returnTC (R.def (quote congTerm)
+      (hiddenArg ℓ ∷ hiddenArg ℓ′ ∷ hiddenArg A ∷ hiddenArg B ∷
+       indices ++ (p′ v∷ f v∷ []))) } }
+
+-- The surface pass keeps inverses atomic, in particular for reassoc-with.
+-- Only the normalised pass needs to reconstruct fully inlined whiskers.
+private module Reify (typed : Bool) where
   -- Fuel bounds unfolding of user definitions, not just the surface syntax.
   mutual
     reify : List R.Term → ℕ → R.Term → R.TC R.Term
-    reify _ zero _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
-    reify frozen fuel p =
-      if shared p frozen then leaf p else expand frozen fuel p
+    reify frozen fuel p = reifyAt frozen fuel (pathType p) p
 
-    expand : List R.Term → ℕ → R.Term → R.TC R.Term
-    expand _ zero _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
-    expand frozen (suc fuel) p@(R.lam _ _) = reifyHead frozen fuel p p
-    expand frozen (suc fuel) p@(R.var _ _) = leaf p
+    -- TODO: check vibe
+    reifyAt : List R.Term → ℕ → Carrier → R.Term → R.TC R.Term
+    reifyAt _ zero _ _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
+    reifyAt frozen fuel expected p =
+      if shared p frozen then leaf p else expand frozen fuel expected p
+
+    expand : List R.Term → ℕ → Carrier → R.Term → R.TC R.Term
+    expand _ zero _ _ = R.typeError [ R.strErr "reassoc: path expression is too deeply nested" ]
+    expand frozen (suc fuel) expected p@(R.lam _ _) = reifyHead frozen fuel expected p p
+    expand frozen (suc fuel) expected p@(R.var _ _) = leaf p
     -- reduce rechecks its argument: avoid repeatedly checking entire composites.
-    expand frozen (suc fuel) p@(R.def n _) =
-      if R.primQNameEquality n (quote _∙_) then reifyHead frozen fuel p p else
-      if R.primQNameEquality n (quote cong) then reifyHead frozen fuel p p else
-      if R.primQNameEquality n (quote congS) then reifyHead frozen fuel p p else
-      if R.primQNameEquality n (quote cong₂) then reifyHead frozen fuel p p else
-      if R.primQNameEquality n (quote refl) then reifyHead frozen fuel p p else
-      if R.primQNameEquality n (quote sym) then reifyHead frozen fuel p p else
-      inspect p >>= reifyHead frozen fuel p
-    expand frozen (suc fuel) p = inspect p >>= reifyHead frozen fuel p
+    expand frozen (suc fuel) expected p@(R.def n _) =
+      let head = reifyHead frozen fuel expected p in
+      if R.primQNameEquality n (quote _∙_) then head p else
+      if R.primQNameEquality n (quote cong) then head p else
+      if R.primQNameEquality n (quote congS) then head p else
+      if R.primQNameEquality n (quote cong₂) then head p else
+      if R.primQNameEquality n (quote refl) then head p else
+      if R.primQNameEquality n (quote sym) then head p else
+      inspect p >>= head
+    expand frozen (suc fuel) expected p = inspect p >>= reifyHead frozen fuel expected p
 
-    reifyHead : List R.Term → ℕ → R.Term → R.Term → R.TC R.Term
-    reifyHead frozen fuel original (R.def n args) =
+    reifyHead : List R.Term → ℕ → Carrier → R.Term → R.Term → R.TC R.Term
+    reifyHead frozen fuel expected original (R.def n args) =
       (if R.primQNameEquality n (quote _∙_) then composition (visible args) else
       if R.primQNameEquality n (quote refl) then R.returnTC (R.con (quote Q.refl′) []) else
       if R.primQNameEquality n (quote cong) then congruence (visible args) else
       if R.primQNameEquality n (quote congS) then congruence (visible args) else
       if R.primQNameEquality n (quote cong₂) then binary (visible args) else
+      if R.primQNameEquality n (quote sym) then (if typed then inverse (visible args) else leaf original) else
       leaf original)
       where
+      -- TODO: check vibe
+      inverse : List R.Term → R.TC R.Term
+      inverse (p ∷ []) = reifyAt frozen fuel expected p >>= λ p′ →
+        R.returnTC (R.con (quote Q.sym′) (p′ v∷ []))
+      inverse _ = leaf original
+
+      -- TODO: check vibe
+      carrier : List (R.Arg R.Term) → Carrier
+      carrier (harg ℓ ∷ harg A ∷ _) = R.returnTC (ℓ , A)
+      carrier _ = expected
+
       composition : List R.Term → R.TC R.Term
       composition (p ∷ q ∷ []) =
-        reify frozen fuel p >>= λ p′ →
-        reify frozen fuel q >>= λ q′ →
+        reifyAt frozen fuel (carrier args) p >>= λ p′ →
+        reifyAt frozen fuel (carrier args) q >>= λ q′ →
         R.returnTC (R.con (quote Q._∙′_) (p′ v∷ q′ v∷ []))
       composition _ = leaf original
 
       congruence : List R.Term → R.TC R.Term
-      congruence (f ∷ p ∷ []) = reify frozen fuel p >>= mapped original f p
+      congruence (f ∷ p ∷ []) = reify frozen fuel p >>= mapped expected original f p
       congruence _ = leaf original
 
       binary : List R.Term → R.TC R.Term
@@ -312,57 +383,81 @@ private
         reflexive p >>= λ pRefl →
         if pRefl then (
           endpoints p >>= λ { (x , _) →
-          reify frozen fuel q >>= mapped original (R.def (quote _$_) (f v∷ x v∷ [])) q })
+          reify frozen fuel q >>= mapped expected original (R.def (quote _$_) (f v∷ x v∷ [])) q })
         else (
           reflexive q >>= λ qRefl →
           if qRefl then (
             endpoints q >>= λ { (y , _) →
-            reify frozen fuel p >>= mapped original (R.def (quote flip) (f v∷ y v∷ [])) p })
+            reify frozen fuel p >>= mapped expected original (R.def (quote flip) (f v∷ y v∷ [])) p })
           else leaf original)
       binary _ = leaf original
-    reifyHead frozen fuel original (R.lam R.visible (R.abs _ body)) =
+    reifyHead frozen fuel expected original (R.lam R.visible (R.abs _ body)) =
       (scan fuel 0 body >>= λ where
+        (varying p , R.var zero []) → reifyAt frozen fuel expected p
         (varying p , body′) →
-          reify frozen fuel p >>= mapped original (vlam "x" body′) p
+          reify frozen fuel p >>= mapped expected original (vlam "x" body′) p
         (constant , _) → R.returnTC (R.con (quote Q.refl′) []))
       <|> leaf original
-    reifyHead _ _ original _ = leaf original
+    reifyHead _ _ _ original _ = leaf original
 
     -- A congruence of one atom is still one atom. Keeping its original
     -- elaborated term avoids rebuilding nested whiskers and their implicit
     -- category arguments. Congruences over composites still distribute.
-    mapped : R.Term → R.Term → R.Term → R.Term → R.TC R.Term
-    mapped original f p p′@(R.con n _) =
+    mapped : Carrier → R.Term → R.Term → R.Term → R.Term → R.TC R.Term
+    mapped expected original f p p′@(R.con n _) =
       if R.primQNameEquality n (quote Q.↑_) then leaf original else
       if R.primQNameEquality n (quote Q.refl′) then R.returnTC p′ else
-      (typedMapPath original f p p′ <|> R.returnTC (mapPath f p′))
-    mapped original f p p′ =
-      typedMapPath original f p p′ <|> R.returnTC (mapPath f p′)
+      buildMap expected original f p p′
+    mapped expected original f p p′ = buildMap expected original f p p′
+
+    -- TODO: check vibe
+    buildMap : Carrier → R.Term → R.Term → R.Term → R.Term → R.TC R.Term
+    buildMap expected original f p p′ =
+      typedMapPath typed (if typed then expected <|> pathType original else pathType original) f p p′
+        <|> R.returnTC (mapPath f p′)
 
     leaf : R.Term → R.TC R.Term
     leaf p = waitForMetas p >> R.returnTC (atom p)
 
 reassocMacro : R.Term → R.Term → R.TC Unit
 reassocMacro proof hole = R.withNormalisation false (
-  solve (R.inferType hole) <|> solve (normalisedType hole))
+  ((R.inferType hole >>= ends) <|> (normalisedType hole >>= ends)) >>= λ { (p , q) →
+    if hiddenComposite p q then normal <|> surface p q else surface p q <|> normal })
   where
-  -- Never accept a generated proof with residual higher-order constraints:
-  -- these otherwise accumulate and prevent the next fallback from running.
-  attempt : List R.Term → List R.Term → R.Term → R.Term → R.TC Unit
-  attempt frozenP frozenQ p q =
-    reify frozenP 256 p >>= λ p′ →
-    reify frozenQ 256 q >>= λ q′ →
+  -- TODO: check vibe
+  ends : R.Type → R.TC (R.Term × R.Term)
+  ends ty = waitForMetas ty >> pathEnds ty
+
+  -- For two applications of the same wrapper (e.g. record projections),
+  -- reducing once is cheaper than reconstructing each enclosing record.
+  -- TODO: check vibe
+  hiddenComposite : R.Term → R.Term → Bool
+  hiddenComposite (R.def n _) (R.def m _) =
+    if R.primQNameEquality n (quote _∙_) then false else
+    if R.primQNameEquality n (quote cong) then false else
+    if R.primQNameEquality n (quote congS) then false else
+    if R.primQNameEquality n (quote cong₂) then false else
+    if R.primQNameEquality n (quote sym) then false else R.primQNameEquality n m
+  hiddenComposite _ _ = false
+
+  -- TODO: check vibe
+  attempt : Bool → List R.Term → List R.Term → R.Term → R.Term → R.TC Unit
+  attempt typed frozenP frozenQ p q =
+    Reify.reify typed frozenP 256 p >>= λ p′ →
+    Reify.reify typed frozenQ 256 q >>= λ q′ →
     R.noConstraints (R.unify hole (R.def (quote Q.reassoc) (p′ v∷ q′ v∷ proof v∷ [])))
 
-  solve : R.TC R.Type → R.TC Unit
-  solve ty = ty >>= λ ty →
-    -- The family of a PathP goal may still depend on an inferred component
-    -- path (e.g. while checking a record's unit laws). Wait for that path
-    -- instead of rejecting constraints that belong to the caller.
-    waitForMetas ty >> pathEnds ty >>= λ { (p , q) →
-    -- A common composite may also occur distributed elsewhere in the goal.
-    -- Retry without freezing it before resorting to normalising the goal.
-    attempt (frontier 256 q) (frontier 256 p) p q <|> attempt [] [] p q }
+  -- TODO: check vibe
+  surface : R.Term → R.Term → R.TC Unit
+  surface p q = attempt false (frontier 256 q) (frontier 256 p) p q <|> attempt false [] [] p q
+
+  -- TODO: check vibe
+  normal : R.TC Unit
+  normal = normalisedType hole >>= ends >>= λ { (p , q) →
+    attempt true [] [] p q <|> surface p q }
+
+open Reify false using (reify)
+-- END VIBE
 
 -- Generate a function whose ordinary argument is the normal-form witness.
 -- Quoting that witness as a macro argument elaborates it too early: the

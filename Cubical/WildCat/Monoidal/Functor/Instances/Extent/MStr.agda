@@ -45,7 +45,6 @@ opaque
     compWild
 
   private module Extent = WildFunctor Extent
-  open Extent using () renaming (F-ob to ⟦_⟧)
 
   open import Prelude.ExtraGpdLaws
   open import Reflection.Reassoc
@@ -53,8 +52,8 @@ opaque
 
   -- BEGIN VIBE
   -- TODO: check vibe
-  mStr : MonoidalFunctorStr GpdContMC.mStr GpdEndoMC.mStr Extent
-  mStr = record where
+  mStr′ : MonoidalFunctorStr GpdContMC.mStr GpdEndoMC.mStr Extent
+  mStr′ = record where
     F-𝟙 = record where
       fst = record where
         N-ob _ x = tt , λ _ → x
@@ -66,24 +65,18 @@ opaque
       N-ob (F , G) = record where
         module F = GpdCont F
         module G = GpdCont G
-        -- Flatten a G-shape of F-shapes; its positions are pairs (p , q).
         fst = record where
-          N-ob X = Tensor.flatten F.str G.str (⟨ X ⟩)
+          N-ob X = Tensor.flatten F.str G.str ⟨ X ⟩
           N-hom f = refl
-        snd = GpdEndoTransConv.fromStrict {F = ⟦ F ⟧ EC.⨾₀ ⟦ G ⟧} {G = ⟦ F GC.⨾₀ G ⟧} record where
+        snd = GpdEndoTransConv.fromStrict 
+          {F = ⟦ F ⟧ EC.⨾₀ ⟦ G ⟧} {G = ⟦ F GC.⨾₀ G ⟧} 
+          record where
           N-hom-id = reassoc!
           N-hom-seq _ _ = reassoc!
       N-hom {x} {y} (α , β) = PseudonatTrans≡ 
-        -- TODO: rewrite this ilusti
-        {α = GpdEndoMC._⋆_
-          (compWild ℓ-zero .WildFunctor.F-hom
-            (Extent.F-hom {x .fst} {y .fst} α , Extent.F-hom {x .snd} {y .snd} β))
-          (N-ob y)}
-        {β = GpdEndoMC._⋆_ (N-ob x)
-          (Extent.F-hom (GC._⨾_.F-hom {x} {y} (α , β)))}
         (funExt λ X → refl) 
         λ {X} {Y} f → Tensor.tensor-natural
           (GpdCont.str (x .fst)) (GpdCont.str (x .snd))
           (GpdCont.str (y .fst)) (GpdCont.str (y .snd))
-          α β {⟨ X ⟩} {⟨ Y ⟩} f
+          α β f
   -- END VIBE

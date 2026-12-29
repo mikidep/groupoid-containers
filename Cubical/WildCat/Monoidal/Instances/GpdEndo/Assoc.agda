@@ -118,73 +118,69 @@ module _ {F G H F′ G′ H′ : GpdEndo}
               {f = F₁ f} {α₀ y} {α₀ x} {F′₁ f} (α□ f))
             (β□ (F′₁ f))
 
-          opaque
-            unfolding component
-            -- TODO: check vibe
-            source-normal :
-              H₁ (G₁ (F₁ f)) ⋆ source.N-ob y
-              ≡ source.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
-            source-normal =
-              (Paste.upper-image ▹ H₁ (β₀ (F′₀ y))
-                ∙ H₁ (G₁ (α₀ x)) ◃ Paste.lower-image) ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ (H₁ (G₁ (α₀ x)) ⋆ H₁ (β₀ (F′₀ x))) ◃ γ□ (G′₁ (F′₁ f))
-            -- TODO: check vibe
-            target-normal :
-              H₁ (G₁ (F₁ f)) ⋆ target.N-ob y
-              ≡ target.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
-            target-normal =
-              Paste.pasted-image ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ H₁ (G₁ (α₀ x) ⋆ β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))
-
-            -- TODO: check vibe
-            source-normalize : source.N-hom f ∙ refl ≡ source-normal
-            source-normalize =
-              source.N-hom f ∙ refl
-                  ≡⟨ ∙r ∙r cong (_▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y))))
-                    ( ∙r symDistr (H₂ (G.F-seq (F₁ f) (α₀ y)))
-                        (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y)))
-                    ∙ map-comparison (H₁ {x = G₀ (F₀ x)} {G₀ (F′₀ y)})
-                        (sym (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y))))
-                        (sym (G.F-seq (F₁ f) (α₀ y))) (G₂ (α□ f))
-                        (G.F-seq (α₀ x) (F′₁ f))
-                        (H.F-seq (G₁ (α₀ x)) (G₁ (F′₁ f)))
-                    ) ⟩
-              (Paste.upper-image ▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y)))
-                ∙ H₁ (G₁ (α₀ x)) ◃
-                  (Paste.lower-image ▹ γ₀ (G′₀ (F′₀ y))
-                    ∙ H₁ (β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))))
-              ∙ refl
-                  ≡⟨ whisker-pasting
-                    {top = H₁ (G₁ (F₁ f))} {bottom = H′₁ (G′₁ (F′₁ f))}
-                    (H₁ (G₁ (α₀ x))) (H₁ (β₀ (F′₀ x))) (γ₀ (G′₀ (F′₀ y)))
-                    {upper₁ = H₁ (G₁ (α₀ y))} {last₀ = γ₀ (G′₀ (F′₀ x))}
-                    Paste.upper-image Paste.lower-image (γ□ (G′₁ (F′₁ f))) ⟩
-              source-normal
-                  ∎
-
-            -- TODO: check vibe
-            normalized-square : Square source-normal target-normal
-              (H₁ (G₁ (F₁ f)) ◃ component y)
-              (component x ▹ H′₁ (G′₁ (F′₁ f)))
-            normalized-square i =
-              Paste.square i ▹ γ₀ (G′₀ (F′₀ y))
-              ∙ sym (H.F-seq (G₁ (α₀ x)) (β₀ (F′₀ x))) i ◃ γ□ (G′₁ (F′₁ f))
-
-        opaque
-          unfolding component source-normal target-normal
           -- TODO: check vibe
-          naturality :
-            H₁ (G₁ (F₁ f)) ◃ component y ∙ (refl ∙ target.N-hom f)
-            ≡ (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
-          naturality =
-            H₁ (G₁ (F₁ f)) ◃ component y ∙ (refl ∙ target.N-hom f)
-                ≡⟨ ∙l sym (lUnit target-normal) ⟩
-            H₁ (G₁ (F₁ f)) ◃ component y ∙ target-normal
-                ≡⟨ Square→compPath normalized-square ⟩
-            source-normal ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
-                ≡⟨ ∙r sym source-normalize ⟩
-            (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
+          source-normal :
+            H₁ (G₁ (F₁ f)) ⋆ source.N-ob y
+            ≡ source.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
+          source-normal =
+            (Paste.upper-image ▹ H₁ (β₀ (F′₀ y))
+              ∙ H₁ (G₁ (α₀ x)) ◃ Paste.lower-image) ▹ γ₀ (G′₀ (F′₀ y))
+            ∙ (H₁ (G₁ (α₀ x)) ⋆ H₁ (β₀ (F′₀ x))) ◃ γ□ (G′₁ (F′₁ f))
+          -- TODO: check vibe
+          target-normal :
+            H₁ (G₁ (F₁ f)) ⋆ target.N-ob y
+            ≡ target.N-ob x ⋆ H′₁ (G′₁ (F′₁ f))
+          target-normal =
+            Paste.pasted-image ▹ γ₀ (G′₀ (F′₀ y))
+            ∙ H₁ (G₁ (α₀ x) ⋆ β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))
+
+          -- TODO: check vibe
+          source-normalize : source.N-hom f ∙ refl ≡ source-normal
+          source-normalize =
+            source.N-hom f ∙ refl
+                ≡⟨ ∙r ∙r cong (_▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y))))
+                  ( ∙r symDistr (H₂ (G.F-seq (F₁ f) (α₀ y)))
+                      (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y)))
+                  ∙ map-comparison (H₁ {x = G₀ (F₀ x)} {G₀ (F′₀ y)})
+                      (sym (H.F-seq (G₁ (F₁ f)) (G₁ (α₀ y))))
+                      (sym (G.F-seq (F₁ f) (α₀ y))) (G₂ (α□ f))
+                      (G.F-seq (α₀ x) (F′₁ f))
+                      (H.F-seq (G₁ (α₀ x)) (G₁ (F′₁ f)))
+                  ) ⟩
+            (Paste.upper-image ▹ (H₁ (β₀ (F′₀ y)) ⋆ γ₀ (G′₀ (F′₀ y)))
+              ∙ H₁ (G₁ (α₀ x)) ◃
+                (Paste.lower-image ▹ γ₀ (G′₀ (F′₀ y))
+                  ∙ H₁ (β₀ (F′₀ x)) ◃ γ□ (G′₁ (F′₁ f))))
+            ∙ refl
+                ≡⟨ whisker-pasting
+                  {top = H₁ (G₁ (F₁ f))} {bottom = H′₁ (G′₁ (F′₁ f))}
+                  (H₁ (G₁ (α₀ x))) (H₁ (β₀ (F′₀ x))) (γ₀ (G′₀ (F′₀ y)))
+                  {upper₁ = H₁ (G₁ (α₀ y))} {last₀ = γ₀ (G′₀ (F′₀ x))}
+                  Paste.upper-image Paste.lower-image (γ□ (G′₁ (F′₁ f))) ⟩
+            source-normal
                 ∎
+
+          -- TODO: check vibe
+          normalized-square : Square source-normal target-normal
+            (H₁ (G₁ (F₁ f)) ◃ component y)
+            (component x ▹ H′₁ (G′₁ (F′₁ f)))
+          normalized-square i =
+            Paste.square i ▹ γ₀ (G′₀ (F′₀ y))
+            ∙ sym (H.F-seq (G₁ (α₀ x)) (β₀ (F′₀ x))) i ◃ γ□ (G′₁ (F′₁ f))
+
+        -- TODO: check vibe
+        naturality :
+          H₁ (G₁ (F₁ f)) ◃ component y ∙ (refl ∙ target.N-hom f)
+          ≡ (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
+        naturality =
+          H₁ (G₁ (F₁ f)) ◃ component y ∙ (refl ∙ target.N-hom f)
+              ≡⟨ ∙l sym (lUnit target-normal) ⟩
+          H₁ (G₁ (F₁ f)) ◃ component y ∙ target-normal
+              ≡⟨ Square→compPath normalized-square ⟩
+          source-normal ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
+              ≡⟨ ∙r sym source-normalize ⟩
+          (source.N-hom f ∙ refl) ∙ component x ▹ H′₁ (G′₁ (F′₁ f))
+              ∎
 
 module _ (F G H : GpdEndo) where
   opaque

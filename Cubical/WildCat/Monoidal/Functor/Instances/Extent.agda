@@ -20,6 +20,7 @@ open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ-zero
 open import Cubical.WildCat.Monoidal.Base
 open import Cubical.WildCat.Monoidal.Functor.Base
 open import Cubical.WildCat.Monoidal.Functor.Definition.IsMonoidal
+import Cubical.WildCat.Monoidal.Functor.Definition.Endpoints as Endpoints
 open import Cubical.WildCat.Monoidal.Instances.GpdCont
 open import Cubical.WildCat.Monoidal.Instances.GpdEndo ℓ-zero
 import Cubical.LU2C.GpdEndo.Constructions ℓ-zero as EC
@@ -41,14 +42,19 @@ private module GC where
 
 open import Cubical.WildCat.Monoidal.Functor.Instances.Extent.MStr
 
-open import Cubical.WildCat.Functor.Instances.GpdEndoComp
+open import Cubical.WildCat.Functor.Instances.GpdEndoComp ℓ-zero
   using (compWild)
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.LUnit ℓ-zero as LUnit
+-- BEGIN VIBE
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.RUnit ℓ-zero as RUnit
+import Cubical.WildCat.Monoidal.Instances.GpdEndo.Assoc ℓ-zero as Assoc
+-- END VIBE
+
 opaque
-  unfolding 
-    -- isMonoidalGpdCont
-    -- WFE.Extent 
-    -- EC.Id
-    -- compWild
+  unfolding mStr′ LUnit.⊗lUnit LUnit.⊗lUnit-ob WFE.Ext₁
+  -- BEGIN VIBE
+    RUnit.⊗rUnit RUnit.⊗rUnit-ob Assoc.⊗assoc Assoc.⊗assoc-ob EC.Id
+  -- END VIBE
 
   private module Extent = WildFunctor WFE.Extent
   open Extent using () renaming (F-ob to ⟦_⟧)
@@ -58,25 +64,33 @@ opaque
   open import Prelude.ExtraGpdLaws
   open import Reflection.Reassoc
   open import Cubical.Functions.FunExtEquiv
+  open IsStrongMonoidal using (isMonoidal; isIsoF-𝟙; isIsoF-⊗)
+  open IsMonoidal using (mStr; F-⊗lUnit; F-⊗rUnit; F-⊗assoc)
+
+  open Not2C HGpd
+  module Edp = Endpoints mStr′
+  open WildNatTrans
+  open import Cubical.WildCat.FullSub using (⟨_⟩)
+  open WildFunctor using (F-hom)
+  open WildNatIso using (trans)
+  open import Cubical.LU2C.GpdEndo.NatTrans.Constructions ℓ-zero using (idGpdEndoTrans)
+  open import Cubical.WildCat.Monoidal.Functor.Definition.Structure
+  open MonoidalFunctorStr mStr′
 
   Extent : StrongMonoidalFunctor GpdContMonCat GpdEndoMonCat
   Extent .fst = WFE.Extent
-  -- BEGIN VIBE
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.mStr = mStr
-  -- END VIBE
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗lUnit = goal where
-    goal : ? 
-    goal = makeNatTransPath 
-      -- TODO: does Yoneda apply somehow?
-      (funExt λ F → PseudonatTrans≡ 
-        (funExt₂ λ X x → {!  !}) 
-        {! !}
-        ) 
-      {! !}
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗rUnit = {! !}
-  Extent .snd .IsStrongMonoidal.isMonoidal .IsMonoidal.F-⊗assoc = {! !}
-  Extent .snd .IsStrongMonoidal.isIsoF-𝟙 = {! !}
-  Extent .snd .IsStrongMonoidal.isIsoF-⊗ = {! !}
+  Extent .snd .isMonoidal .mStr = mStr′
+  Extent .snd .isMonoidal .F-⊗lUnit = makeNatTransPath
+    (funExt λ F → PseudonatTrans≡ refl λ f → reassoc!)
+    {! !}
+  Extent .snd .isMonoidal .F-⊗rUnit = makeNatTransPath
+    (funExt λ F → PseudonatTrans≡ refl λ f → reassoc!)
+    {! !}
+  Extent .snd .isMonoidal .F-⊗assoc = makeNatTransPath
+    (funExt λ { (F , G , H) → PseudonatTrans≡ refl λ f → reassoc! })
+    {! !}
+  Extent .snd .isIsoF-𝟙 = {! !}
+  Extent .snd .isIsoF-⊗ = {! !}
 
 -- -- Extent .snd .isMonoidal .mStr .F-⊗ .N-ob (F , G) .snd .N-hom-id {X} =
 -- --     sym (▹-∙ {k = F-⊗X} refl refl) 

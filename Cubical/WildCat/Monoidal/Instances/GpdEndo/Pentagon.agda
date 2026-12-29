@@ -56,8 +56,8 @@ private
     private opaque
       unfolding compWild _⨾₁_
         Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom
-        gpdEndo-id-left gpdEndo-id-right gpdEndo-associative-raw
-        PseudonatTrans≡ componentPath Ob.Object.pentagon-ob Ob.Object.component Hm.Hom.algebra
+        gpdEndo-associative-raw componentPath Ob.Object.pentagon-ob
+        Ob.Object.component Hm.Hom.algebra
       -- TODO: check vibe
       frameβ : (X : hGpd) → Algebra.algebra X .fst ≡ actual X
       frameβ X = refl

@@ -38,7 +38,6 @@ private
 
       opaque
         unfolding
-          PseudonatTrans≡
           gpdEndo-associative-raw 
         -- The five projected edges are constant. Check the boundaries at
         -- X and x, so conversion only sees the resulting object component.
@@ -57,8 +56,7 @@ private
 
 private opaque
   unfolding
-    gpdEndo-id-left gpdEndo-id-right
-    gpdEndo-associative-raw PseudonatTrans≡
+    gpdEndo-associative-raw
   -- TODO: check vibe
 
   triangle-goal : ∀ {F G H : GpdEndo}

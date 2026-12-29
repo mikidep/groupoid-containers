@@ -53,42 +53,41 @@ module _
   open WildNatTrans
 
   -- BEGIN VIBE
-  opaque
-    -- TODO: check vibe
-    PseudonatTrans≡ : {α β : PseudonatTrans F G}
-      (N-ob≡ : fst α .N-ob ≡ fst β .N-ob)
-      (N-hom≡ : ∀ {x y} (f : C.Hom[ x , y ]) →
-        PathP (λ i → F₁ f ⋆ N-ob≡ i _ ≡ N-ob≡ i _ ⋆ G₁ f)
-          (fst α .N-hom f) (fst β .N-hom f))
-      → α ≡ β
-    PseudonatTrans≡ N-ob≡ N-hom≡ = Σ≡Prop
-      (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
-      (makeNatTransPath N-ob≡ N-hom≡)
+  -- TODO: check vibe
+  PseudonatTrans≡ : {α β : PseudonatTrans F G}
+    (N-ob≡ : fst α .N-ob ≡ fst β .N-ob)
+    (N-hom≡ : ∀ {x y} (f : C.Hom[ x , y ]) →
+      PathP (λ i → F₁ f ⋆ N-ob≡ i _ ≡ N-ob≡ i _ ⋆ G₁ f)
+        (fst α .N-hom f) (fst β .N-hom f))
+    → α ≡ β
+  PseudonatTrans≡ N-ob≡ N-hom≡ = Σ≡Prop
+    (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
+    (makeNatTransPath N-ob≡ N-hom≡)
 
-    -- TODO: check vibe
-    PseudonatTrans□ :
-      {α β γ δ : PseudonatTrans F G}
-      {p : α ≡ β}
-      {q : γ ≡ δ}
-      {r : α ≡ γ}
-      {s : β ≡ δ}
-      → (ob□ : Square
-        (cong N-ob (cong fst p))
-        (cong N-ob (cong fst q))
-        (cong N-ob (cong fst r))
-        (cong N-ob (cong fst s)))
-      → Square p q r s
-    PseudonatTrans□ ob□ = ΣSquareProp
-      (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
-      (natTransSquareGpdHom D.isGpdHom ob□)
-      where
-      open import Prelude.Square
+  -- TODO: check vibe
+  PseudonatTrans□ :
+    {α β γ δ : PseudonatTrans F G}
+    {p : α ≡ β}
+    {q : γ ≡ δ}
+    {r : α ≡ γ}
+    {s : β ≡ δ}
+    → (ob□ : Square
+      (cong N-ob (cong fst p))
+      (cong N-ob (cong fst q))
+      (cong N-ob (cong fst r))
+      (cong N-ob (cong fst s)))
+    → Square p q r s
+  PseudonatTrans□ ob□ = ΣSquareProp
+    (λ _ → isPropIsPseudonat {isGpdHomD = D.isGpdHom})
+    (natTransSquareGpdHom D.isGpdHom ob□)
+    where
+    open import Prelude.Square
 
-    -- TODO: check vibe
-    isGroupoidPseudonatTrans : isGroupoid (PseudonatTrans F G)
-    isGroupoidPseudonatTrans = isGroupoidΣ
-      (isGroupoidWildNatTransGpdHom D.isGpdHom)
-      λ _ → isProp→isOfHLevelSuc 2 (isPropIsPseudonat {isGpdHomD = D.isGpdHom})
-      where
-      open import Cubical.Foundations.HLevels
+  -- TODO: check vibe
+  isGroupoidPseudonatTrans : isGroupoid (PseudonatTrans F G)
+  isGroupoidPseudonatTrans = isGroupoidΣ
+    (isGroupoidWildNatTransGpdHom D.isGpdHom)
+    λ _ → isProp→isOfHLevelSuc 2 (isPropIsPseudonat {isGpdHomD = D.isGpdHom})
+    where
+    open import Cubical.Foundations.HLevels
   -- END VIBE

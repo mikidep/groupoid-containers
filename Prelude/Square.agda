@@ -11,6 +11,9 @@ private
   variable
     ℓ ℓ' : Level
 
+reflSquare : {A : Type ℓ} {x : A} → Square (refl {x = x}) refl refl refl
+reflSquare = refl
+
 module _
   {ℓA ℓB} {A : Type ℓA} {B : A → (i j : I) → Type ℓB}
   {f₀₀ : ∀ a → B a i0 i0}

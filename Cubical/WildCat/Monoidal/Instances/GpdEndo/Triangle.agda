@@ -162,11 +162,10 @@ private
 
     opaque
       unfolding compWild _⨾₁_ Id
-        Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom
-        RUnit.⊗rUnit RUnit.⊗rUnit-ob RUnit.⊗rUnit-hom
-        LUnit.⊗lUnit LUnit.⊗lUnit-ob LUnit.⊗lUnit-hom
-        gpdEndo-id-left gpdEndo-id-right gpdEndo-associative-raw
-        PseudonatTrans≡ componentPath triangle-ob component
+        Assoc.⊗assoc Assoc.⊗assoc-ob Assoc.⊗assoc-hom RUnit.⊗rUnit
+        RUnit.⊗rUnit-ob RUnit.⊗rUnit-hom LUnit.⊗lUnit LUnit.⊗lUnit-ob
+        LUnit.⊗lUnit-hom gpdEndo-associative-raw componentPath triangle-ob
+        component
       -- Check each edge after evaluating it at X and x. Projecting the
       -- already-pasted path would make conversion inspect its transports.
       -- TODO: check vibe

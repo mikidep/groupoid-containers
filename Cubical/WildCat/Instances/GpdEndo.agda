@@ -42,22 +42,21 @@ assoc-pasting : ∀ {a₀ a₁ b₀ b₁ c₀ c₁ d₀ d₁ : Type ℓ}
       ∙ (upper₀ ⋆ lower₀) ◃ last-square
 assoc-pasting upper₀ lower₀ last₁ upper-square lower-square last-square = reassoc!
 
-opaque
-  -- TODO: check vibe
-  gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G)
-    → compGpdEndoTrans (idGpdEndoTrans F) α ≡ α
-  gpdEndo-id-left {F} {G} α =
-    PseudonatTrans≡ 
-      {α = compGpdEndoTrans (idGpdEndoTrans F) α} {β = α}
-      refl λ {x} {y} f → sym (lUnit _)
+-- TODO: check vibe
+gpdEndo-id-left : {F G : GpdEndo} (α : GpdEndoTrans F G)
+  → compGpdEndoTrans (idGpdEndoTrans F) α ≡ α
+gpdEndo-id-left {F} {G} α =
+  PseudonatTrans≡ 
+    {α = compGpdEndoTrans (idGpdEndoTrans F) α} {β = α}
+    refl λ {x} {y} f → sym (lUnit _)
 
-  -- TODO: check vibe
-  gpdEndo-id-right : {F G : GpdEndo} (α : GpdEndoTrans F G)
-    → compGpdEndoTrans α (idGpdEndoTrans G) ≡ α
-  gpdEndo-id-right {F} {G} α =
-    PseudonatTrans≡ 
-      {α = compGpdEndoTrans α (idGpdEndoTrans G)} {β = α}
-      refl λ {x} {y} f → sym (rUnit _)
+-- TODO: check vibe
+gpdEndo-id-right : {F G : GpdEndo} (α : GpdEndoTrans F G)
+  → compGpdEndoTrans α (idGpdEndoTrans G) ≡ α
+gpdEndo-id-right {F} {G} α =
+  PseudonatTrans≡ 
+    {α = compGpdEndoTrans α (idGpdEndoTrans G)} {β = α}
+    refl λ {x} {y} f → sym (rUnit _)
 
 module _ {F G H K : GpdEndo} (α : GpdEndoTrans F G) (β : GpdEndoTrans G H)
   (γ : GpdEndoTrans H K) where
