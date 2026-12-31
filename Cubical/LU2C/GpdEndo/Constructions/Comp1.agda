@@ -18,6 +18,8 @@ open import Cubical.LU2C.GpdEndo.Constructions.Comp0 ℓ
 open import Cubical.LU2C.GpdEndo.NatTrans.Base ℓ
 open import Cubical.LU2C.Instances.Groupoids ℓ
 
+import Cubical.WildCat.AsLU2C.Functor.Notation as NotF
+
 open GpdEndo using () renaming (str to ⟨_⟩)
 
 -- BEGIN VIBE
@@ -35,6 +37,8 @@ module _ {F F′ G G′ : GpdEndo}
   private module G′ = GpdEndo G′
   private FG = compEndoWild F G
   private F′G′ = compEndoWild F′ G′
+  private module FG = NotF FG
+  private module F′G′ = NotF F′G′
 
   open F using (F₀; F₁; F₂)
   open F′ using () renaming 
@@ -51,6 +55,16 @@ module _ {F F′ G G′ : GpdEndo}
     ( F₀ to G′₀
     ; F₁ to G′₁
     ; F₂ to G′₂
+    )
+  open FG using () renaming 
+    ( F₀ to FG₀
+    ; F₁ to FG₁
+    ; F₂ to FG₂
+    )
+  open F′G′ using () renaming 
+    ( F₀ to F′G′₀
+    ; F₁ to F′G′₁
+    ; F₂ to F′G′₂
     )
 
   private module α = GpdEndoTrans α
@@ -72,16 +86,29 @@ module _ {F F′ G G′ : GpdEndo}
     opaque
       unfolding Pseudofunctor.str _⨾₀_
 
-      N-ob : ∀ x → HGpd [ G₀ (F₀ x) , G′₀ (F′₀ x) ]
-      N-ob x = G₁ (α₀ x) ⋆ β₀ (F′₀ x)
+      N-ob 
+        N-ob′ 
+        : ∀ x → HGpd [ FG₀ x , F′G′₀ x ]
 
-      N-hom
-        : ∀ {x y} (f : HGpd [ x , y ])
-        → G₁ (F₁ f) ⋆ G₁ (α₀ y) ⋆ β₀ (F′₀ y)
-          ≡ G₁ (α₀ x) ⋆ β₀ (F′₀ x) ⋆ G′₁ (F′₁ f)
+      N-ob x = G₁ (α₀ x) ⋆ β₀ (F′₀ x)
+      N-ob′ x = β₀ (F₀ x) ⋆ G′₁ (α₀ x)
+
+      N-ob-uniq : ∀ x → N-ob x ≡ N-ob′ x
+      N-ob-uniq x = β□ (α₀ x)
+
+      N-hom : ∀ {x y} (f : HGpd [ x , y ])
+        → FG₁ f ⋆ N-ob y ≡ N-ob x ⋆ F′G′₁ f
       N-hom {x} {y} f =
         G.F□ (α□ f) ▹ β₀ (F′₀ y)
         ∙ G₁ (α₀ x) ◃ β□ (F′₁ f)
+
+      N-hom′ : ∀ {x y} (f : HGpd [ x , y ])
+        → FG₁ f ⋆ N-ob′ y ≡ N-ob′ x ⋆ F′G′₁ f
+      N-hom′ {x} {y} f = 
+        β□ (F₁ f) ▹ G′₁ (α₀ y) 
+        ∙ β₀ (F₀ x) ◃ G′.F□ (α□ f) 
+
+      -- They will be equal over N-ob-uniq
 
       str : WildNatTrans _ _ ⟨ F ⨾₀ G ⟩ ⟨ F′ ⨾₀ G′ ⟩
       str = record where
@@ -94,7 +121,7 @@ module _ {F F′ G G′ : GpdEndo}
       strictGoal = record where
         N-hom-id {x} =
           N-hom {x} {x} id
-          ∙ N-ob x ◃ (WildFunctor.F-id F′G′ {x})
+          ∙ N-ob x ◃ F′G′.F-id {x}
               ≡⟨ reassoc! ⟩
           G.F□ (α□ {x} {x} id) ▹ β₀ (F′₀ x)
           ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ id) ∙ β₀ (F′₀ x) ◃ G′₂ F′.F-id)
@@ -115,12 +142,12 @@ module _ {F F′ G G′ : GpdEndo}
           (G.F□ (α□ id) ∙ G₁ (α₀ x) ◃ (G₂ F′.F-id ∙ G.F-id))
           ▹ β₀ (F′₀ x)
               ≡⟨ cong (_▹ β₀ (F′₀ x)) (map-id {F = F} {F′} α G {x}) ⟩
-          (WildFunctor.F-id FG {x}) ▹ N-ob x
+          FG.F-id {x} ▹ N-ob x
               ∎
 
       -- TODO: check vibe
         N-hom-seq {x} {y} {z} f g =
-          N-hom {x} {z} (f ⋆ g) ∙ N-ob x ◃ WildFunctor.F-seq F′G′ {x} {y} {z} f g
+          N-hom {x} {z} (f ⋆ g) ∙ N-ob x ◃ F′G′.F-seq {x} {y} {z} f g
               ≡⟨ reassoc! ⟩
           G.F□ (α□ (f ⋆ g)) ▹ β₀ (F′₀ z)
           ∙ G₁ (α₀ x) ◃ ((β□ (F′₁ (f ⋆ g)) ∙ β₀ (F′₀ x) ◃ G′₂ (F′.F-seq f g))
@@ -144,26 +171,26 @@ module _ {F F′ G G′ : GpdEndo}
           ∙ G₁ (α₀ x) ◃ G₁ (F′₁ f) ◃ β□ (F′₁ g)
           ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
               ≡⟨ ∙r cong (_▹ β₀ (F′₀ z)) (map-seq {F = F} {F′} α G f g) ⟩
-          (WildFunctor.F-seq FG {x} {y} {z} f g ▹ G₁ (α₀ z)
+          (FG.F-seq {x} {y} {z} f g ▹ G₁ (α₀ z)
             ∙ G₁ (F₁ f) ◃ G.F□ (α□ g) ∙ G.F□ (α□ f) ▹ G₁ (F′₁ g)) ▹ β₀ (F′₀ z)
           ∙ G₁ (α₀ x) ◃ G₁ (F′₁ f) ◃ β□ (F′₁ g)
           ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
               ≡⟨ reassoc! ⟩
-          WildFunctor.F-seq FG {x} {y} {z} f g ▹ G₁ (α₀ z) ▹ β₀ (F′₀ z)
+          FG.F-seq {x} {y} {z} f g ▹ G₁ (α₀ z) ▹ β₀ (F′₀ z)
           ∙ G₁ (F₁ f) ◃ G.F□ (α□ g) ▹ β₀ (F′₀ z)
           ∙ (G.F□ (α□ f) ▹ G₁ (F′₁ g) ▹ β₀ (F′₀ z)
             ∙ G₁ (α₀ x) ◃ G₁ (F′₁ f) ◃ β□ (F′₁ g))
           ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
               ≡⟨ ∙l ∙l ∙r sym (whisk-interchange (G.F□ (α□ f)) (β□ (F′₁ g))) ⟩
-          WildFunctor.F-seq FG {x} {y} {z} f g ▹ G₁ (α₀ z) ▹ β₀ (F′₀ z)
+          FG.F-seq {x} {y} {z} f g ▹ G₁ (α₀ z) ▹ β₀ (F′₀ z)
           ∙ G₁ (F₁ f) ◃ G.F□ (α□ g) ▹ β₀ (F′₀ z)
           ∙ (G₁ (F₁ f) ◃ G₁ (α₀ y) ◃ β□ (F′₁ g)
             ∙ G.F□ (α□ f) ▹ β₀ (F′₀ y) ▹ G′₁ (F′₁ g))
           ∙ G₁ (α₀ x) ◃ β□ (F′₁ f) ▹ G′₁ (F′₁ g)
               ≡⟨ reassoc! ⟩
-          WildFunctor.F-seq FG {x} {y} {z} f g ▹ N-ob z
-          ∙ WildFunctor.F-hom FG {x} {y} f ◃ N-hom {y} {z} g
-          ∙ N-hom {x} {y} f ▹ WildFunctor.F-hom F′G′ {y} {z} g
+          FG.F-seq {x} {y} {z} f g ▹ N-ob z
+          ∙ FG₁ {x} {y} f ◃ N-hom {y} {z} g
+          ∙ N-hom {x} {y} f ▹ F′G′₁ {y} {z} g
               ∎
       -- END VIBE
     -- END VIBE

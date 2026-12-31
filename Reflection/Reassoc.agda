@@ -28,7 +28,7 @@ open import Cubical.Data.Nat.Base using (ℕ; zero; suc; _+_; _∸_)
 open import Cubical.Data.Unit.Base using (Unit; tt)
 open import Cubical.Data.Bool using (Bool; true; false; if_then_else_)
 open import Cubical.Data.Sigma using (_×_; _,_; fst; snd)
-open import Reflection.Base
+open import Reflection.Helpers.Base
 open import Reflection.Reassoc.Syntax using (sameSyntax)
 import Agda.Builtin.Reflection as R
 import Prelude.Reassoc as Q
